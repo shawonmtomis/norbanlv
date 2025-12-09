@@ -69,9 +69,9 @@ class StoreYarnReceiptRequest extends FormRequest
                             
                             $totalBtbYarnReceived = $existingBtbYarnReceived + $value;
                             
-                            // Allow 10% over-receipt for specific BTB LC
-                            if ($totalBtbYarnReceived > ($btbLc->btb_lc_qty_kgs * 1.1)) {
-                                $fail("Total yarn received for this BTB LC ({$totalBtbYarnReceived} Kgs) exceeds BTB LC quantity ({$btbLc->btb_lc_qty_kgs} Kgs) by more than 10% tolerance.");
+                            // No over-receipt allowed for BTB LC (0% tolerance)
+                            if ($totalBtbYarnReceived > $btbLc->btb_lc_qty_kgs) {
+                                $fail("Total yarn received for this BTB LC ({$totalBtbYarnReceived} Kgs) cannot exceed BTB LC quantity ({$btbLc->btb_lc_qty_kgs} Kgs).");
                             }
                         }
                     }
