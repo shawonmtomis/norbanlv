@@ -1,0 +1,22 @@
+<?php
+
+namespace App\Http\Requests\Shipments;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class StorePaymentRcvcStatusRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    public function rules(): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:255', 'unique:payment_rcvc_statuses,name'],
+            'description' => ['nullable', 'string'],
+            'is_active' => ['boolean'],
+        ];
+    }
+}

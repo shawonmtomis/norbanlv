@@ -1,0 +1,228 @@
+//
+// tables.scss
+//
+
+// Custom table Small head
+.thead-sm {
+    > * > * {
+        padding: $table-cell-padding-y-sm $table-cell-padding-x-sm !important;
+    }
+}
+
+// Custom Table
+.table-custom {
+    tfoot > tr > th:first-child, 
+    thead > tr > th:first-child, 
+    tr th:first-child, 
+    tr td:first-child {
+        padding-left: calc($table-cell-padding-y * 1.5) !important;
+    }
+
+    tfoot > tr > th:last-child, 
+    thead > tr > th:last-child, 
+    tr th:last-child, 
+    tr td:last-child {
+        padding-right: calc($table-cell-padding-y * 1.5) !important;
+    }
+}
+
+// Tables fluid
+.table-nowrap {
+    th,
+    td {
+        white-space: nowrap;
+    }
+}
+
+// Table select
+.table-select:has(.form-check-input:checked) {
+    tr:has(.form-check-input:checked) {
+        background-color: rgba(var(--#{$prefix}warning-rgb), 0.1);
+    }
+}
+
+// Table with Dropdown
+.table tr>td .dropdown {
+    position: static;
+}
+
+// Excel like table styles
+.table-excel {
+    border-collapse: collapse;
+    border-spacing: 0;
+    font-size: smaller;
+    width: 100%;
+    background: #fff;
+    font-family: var(--#{$prefix}font-sans-serif);
+    color: #27282a; // dark gray text
+}
+.table-excel th,
+.table-excel td {
+    border: 1px solid #d1d5db; // light gray border similar to Excel gridlines
+    padding: 6px 8px;
+    vertical-align: middle;
+    white-space: auto;
+}
+.table-excel thead th {
+    background: #f3f4f6; // light header background
+    color: #111827;
+    font-weight: 600;
+    text-align: left;
+    border-bottom: 2px solid #cbd5e1;
+}
+.table-excel tbody tr:hover {
+    background: #f9fafb; // subtle hover for rows
+}
+.table-excel tfoot th {
+    background: #f8fafc;
+}
+
+/* Sticky header for long tables */
+.table-excel thead th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+/* Monospace numbers for better alignment */
+.table-excel td.num, .table-excel th.num {
+    font-family: var(--#{$prefix}font-monospace);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+// Remove bootstrap stripe background in excel tables to keep gridlines uniform
+.table.table-excel.table-striped tbody tr:nth-child(even) {
+    background-color: transparent;
+}
+
+/* Excel-like selected row (for table-select behavior) */
+.table-excel tr.selected {
+    background: rgba(3, 49, 122, 0.06); /* blue-ish selection */
+}
+
+/* Corporate form field styling for table inputs & selects */
+.table-excel .form-control,
+.table-excel .form-select,
+.table-excel input[type="text"],
+.table-excel input[type="number"],
+.table-excel input[type="date"],
+.table-excel input[type="search"],
+.table-excel textarea {
+    /* Make table inputs a bit slimmer and compact */
+    padding: 4px 6px;
+    height: 30px; /* compact but usable height */
+    border: 1px solid #e6e9ee; /* light corporate border */
+    border-radius: 2px;
+    font-size: 11px;
+    background-color: #fff;
+    color: #111827;
+    box-shadow: none;
+    transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
+}
+.table-excel .form-control:focus,
+.table-excel .form-select:focus,
+.table-excel input[type="text"]:focus,
+.table-excel input[type="number"]:focus,
+.table-excel input[type="date"]:focus {
+    outline: none;
+    border-color: #2563eb; /* corporate blue */
+}
+
+/* Select2 inside table: selection area and dropdown arrow */
+.table-excel .select2-container--bootstrap-5 .select2-selection {
+    padding: 4px 8px;
+    min-height: 32px;
+    border-radius: 6px;
+    border: 1px solid #e6e9ee;
+    background: #fff;
+}
+.table-excel .select2-container--bootstrap-5 .select2-selection__rendered {
+    color: #111827;
+}
+.table-excel .select2-container--bootstrap-5 .select2-selection__arrow {
+    top: 4px;
+}
+
+/* Select2 token chips (tags) styling for corporate look */
+.table-excel .select2-selection__choice {
+    background-color: #eef2ff; /* pale blue token */
+    border: 1px solid rgba(37,99,235,0.12);
+    color: #0b1f4d;
+    padding: 0 6px;
+    margin-right: 4px;
+    border-radius: 4px;
+}
+.table-excel .select2-selection__choice__remove {
+    color: rgba(11,31,77,0.5);
+    
+}
+
+/* Compact header filters: small font and subtle placeholder color */
+.table-excel thead th .form-control,
+.table-excel thead th .form-select {
+    padding: 6px 8px;
+    height: 20px;
+    font-size: 11px;
+}
+
+/* Tables in print: keep gridlines */
+@media print {
+    .table-excel th, .table-excel td {
+        border: 1px solid #b8bfd0 !important;
+    }
+}
+
+/* Corporate field class used across filters and inline table fields */
+.corporate-field {
+    display: inline-block;
+    padding: 6px 10px;
+    height: 36px;
+    border: 1px solid #e6e9ee;
+    border-radius: 8px;
+    background: #fff;
+    color: #111827;
+    transition: border-color .12s ease-in-out, box-shadow .12s ease-in-out;
+}
+.corporate-field:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 4px rgba(37,99,235,0.08);
+}
+
+/* Hide native number input spinners (arrows) within Excel tables for a cleaner UX */
+.table-excel input[type="number"] {
+    appearance: textfield;
+    -moz-appearance: textfield; /* Firefox */
+    -webkit-appearance: textfield; /* Webkit fallback */
+}
+.table-excel input[type="number"]::-webkit-outer-spin-button,
+.table-excel input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+/* Edge / IE */
+.table-excel input[type="number"]::-ms-clear,
+.table-excel input[type="number"]::-ms-expand {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+/* Make small/inline fields even more compact when using form-control-sm */
+.table-excel .form-control.form-control-sm,
+.table-excel .form-select.form-select-sm,
+.table-excel input.form-control-sm[type="number"] {
+    padding: 3px 5px;
+    height: 28px;
+    font-size: 11px;
+    line-height: 1.2;
+}
+
+/* Ensure numeric inputs in table cells are not too wide by default */
+.table-excel td input[type="number"],
+.table-excel td input[type="text"],
+.table-excel td .form-select {
+    min-width: 60px;
+    max-width: 160px;
+}

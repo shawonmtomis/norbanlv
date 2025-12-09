@@ -1,0 +1,322 @@
+@extends('layouts.vertical', ['title' => 'Add New Supplier'])
+
+@section('content')
+    @include('layouts.partials.page-title', ['subtitle' => 'System Management', 'title' => 'Add New Supplier'])
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title mb-0">
+                        <i class="ti ti-building-store me-2"></i>Create New Supplier
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form action="{{ route('system.suppliers.store') }}" method="POST" enctype="multipart/form-data">
+                        @csrf
+                        
+                        <!-- Basic Information -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-uppercase text-muted mb-3">
+                                    <i class="ti ti-info-circle me-1"></i>Basic Information
+                                </h5>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="name" class="form-label">Supplier Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control @error('name') is-invalid @enderror" id="name" name="name" value="{{ old('name') }}" required>
+                                @error('name')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-3">
+                                <label for="supplier_type" class="form-label">Supplier Type <span class="text-danger">*</span></label>
+                                <select class="form-select @error('supplier_type') is-invalid @enderror" id="supplier_type" name="supplier_type" required>
+                                    <option value="">Select Type</option>
+                                    <option value="Knit" {{ old('supplier_type') == 'Knit' ? 'selected' : '' }}>Knit</option>
+                                    <option value="Woven" {{ old('supplier_type') == 'Woven' ? 'selected' : '' }}>Woven</option>
+                                    <option value="Accessories" {{ old('supplier_type') == 'Accessories' ? 'selected' : '' }}>Accessories</option>
+                                </select>
+                                @error('supplier_type')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-3">
+                                <label for="status" class="form-label">Status <span class="text-danger">*</span></label>
+                                <select class="form-select @error('status') is-invalid @enderror" id="status" name="status" required>
+                                    <option value="active" {{ old('status', 'active') == 'active' ? 'selected' : '' }}>Active</option>
+                                    <option value="inactive" {{ old('status') == 'inactive' ? 'selected' : '' }}>Inactive</option>
+                                    <option value="pending" {{ old('status') == 'pending' ? 'selected' : '' }}>Pending</option>
+                                </select>
+                                @error('status')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="category" class="form-label">Category</label>
+                                <input type="text" class="form-control @error('category') is-invalid @enderror" id="category" name="category" value="{{ old('category') }}" placeholder="e.g., Yarn Supplier, Fabric Mill">
+                                @error('category')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="supplier_code" class="form-label">Supplier Code <small class="text-muted">(Auto-generated if empty)</small></label>
+                                <input type="text" class="form-control @error('supplier_code') is-invalid @enderror" id="supplier_code" name="supplier_code" value="{{ old('supplier_code') }}" placeholder="Leave empty for auto-generation">
+                                @error('supplier_code')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <!-- Contact Information -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-uppercase text-muted mb-3">
+                                    <i class="ti ti-phone me-1"></i>Contact Information
+                                </h5>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="contact_person" class="form-label">Contact Person</label>
+                                <input type="text" class="form-control @error('contact_person') is-invalid @enderror" id="contact_person" name="contact_person" value="{{ old('contact_person') }}">
+                                @error('contact_person')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="phone" class="form-label">Phone</label>
+                                <input type="text" class="form-control @error('phone') is-invalid @enderror" id="phone" name="phone" value="{{ old('phone') }}">
+                                @error('phone')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="mobile" class="form-label">Mobile</label>
+                                <input type="text" class="form-control @error('mobile') is-invalid @enderror" id="mobile" name="mobile" value="{{ old('mobile') }}">
+                                @error('mobile')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="email" class="form-label">Email</label>
+                                <input type="email" class="form-control @error('email') is-invalid @enderror" id="email" name="email" value="{{ old('email') }}">
+                                @error('email')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="website" class="form-label">Website</label>
+                                <input type="url" class="form-control @error('website') is-invalid @enderror" id="website" name="website" value="{{ old('website') }}" placeholder="https://example.com">
+                                @error('website')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <!-- Address Information -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-uppercase text-muted mb-3">
+                                    <i class="ti ti-map-pin me-1"></i>Address Information
+                                </h5>
+                            </div>
+
+                            <div class="col-md-12">
+                                <label for="address" class="form-label">Address</label>
+                                <textarea class="form-control @error('address') is-invalid @enderror" id="address" name="address" rows="2">{{ old('address') }}</textarea>
+                                @error('address')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="city" class="form-label">City</label>
+                                <input type="text" class="form-control @error('city') is-invalid @enderror" id="city" name="city" value="{{ old('city') }}">
+                                @error('city')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="state" class="form-label">State/Division</label>
+                                <input type="text" class="form-control @error('state') is-invalid @enderror" id="state" name="state" value="{{ old('state') }}">
+                                @error('state')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="country" class="form-label">Country</label>
+                                <input type="text" class="form-control @error('country') is-invalid @enderror" id="country" name="country" value="{{ old('country', 'Bangladesh') }}">
+                                @error('country')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="postal_code" class="form-label">Postal Code</label>
+                                <input type="text" class="form-control @error('postal_code') is-invalid @enderror" id="postal_code" name="postal_code" value="{{ old('postal_code') }}">
+                                @error('postal_code')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <!-- Business Information -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-uppercase text-muted mb-3">
+                                    <i class="ti ti-building me-1"></i>Business Information
+                                </h5>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="tax_number" class="form-label">Tax Number</label>
+                                <input type="text" class="form-control @error('tax_number') is-invalid @enderror" id="tax_number" name="tax_number" value="{{ old('tax_number') }}">
+                                @error('tax_number')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="vat_number" class="form-label">VAT Number</label>
+                                <input type="text" class="form-control @error('vat_number') is-invalid @enderror" id="vat_number" name="vat_number" value="{{ old('vat_number') }}">
+                                @error('vat_number')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="trade_license" class="form-label">Trade License</label>
+                                <input type="text" class="form-control @error('trade_license') is-invalid @enderror" id="trade_license" name="trade_license" value="{{ old('trade_license') }}">
+                                @error('trade_license')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-12">
+                                <label for="bank_details" class="form-label">Bank Details</label>
+                                <textarea class="form-control @error('bank_details') is-invalid @enderror" id="bank_details" name="bank_details" rows="3" placeholder="Bank name, account details, etc.">{{ old('bank_details') }}</textarea>
+                                @error('bank_details')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <!-- Files -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-uppercase text-muted mb-3">
+                                    <i class="ti ti-file me-1"></i>Files & Documents
+                                </h5>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="logo" class="form-label">Company Logo</label>
+                                <input type="file" class="form-control @error('logo') is-invalid @enderror" id="logo" name="logo" accept="image/*">
+                                <div class="form-text">Accepted formats: JPG, PNG, GIF, SVG. Max size: 2MB</div>
+                                @error('logo')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="documents" class="form-label">Documents</label>
+                                <input type="file" class="form-control @error('documents.*') is-invalid @enderror" id="documents" name="documents[]" multiple accept=".pdf,.doc,.docx,.xls,.xlsx">
+                                <div class="form-text">Accepted formats: PDF, DOC, DOCX, XLS, XLSX. Max size per file: 10MB</div>
+                                @error('documents.*')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <!-- Notes -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-uppercase text-muted mb-3">
+                                    <i class="ti ti-notes me-1"></i>Additional Information
+                                </h5>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="notes" class="form-label">Public Notes</label>
+                                <textarea class="form-control @error('notes') is-invalid @enderror" id="notes" name="notes" rows="4" placeholder="Public notes about this supplier">{{ old('notes') }}</textarea>
+                                @error('notes')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="internal_notes" class="form-label">Internal Notes</label>
+                                <textarea class="form-control @error('internal_notes') is-invalid @enderror" id="internal_notes" name="internal_notes" rows="4" placeholder="Internal notes (not visible to supplier)">{{ old('internal_notes') }}</textarea>
+                                @error('internal_notes')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-flex gap-2">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="ti ti-check me-1"></i>Create Supplier
+                                    </button>
+                                    <a href="{{ route('system.suppliers.index') }}" class="btn btn-secondary">
+                                        <i class="ti ti-x me-1"></i>Cancel
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+@endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-generate supplier code based on type
+    const typeSelect = document.getElementById('supplier_type');
+    const codeInput = document.getElementById('supplier_code');
+    
+    typeSelect.addEventListener('change', function() {
+        if (this.value && !codeInput.value) {
+            const year = new Date().getFullYear();
+            let prefix = '';
+            
+            switch(this.value) {
+                case 'Knit': prefix = 'KNT'; break;
+                case 'Woven': prefix = 'WVN'; break;
+                case 'Accessories': prefix = 'ACC'; break;
+            }
+            
+            // This would typically make an AJAX call to get the next sequence number
+            // For demo, just showing format
+            codeInput.placeholder = `e.g., ${prefix}${year}0001`;
+        }
+    });
+
+    // File upload preview
+    const logoInput = document.getElementById('logo');
+    logoInput.addEventListener('change', function() {
+        const file = this.files[0];
+        if (file) {
+            // Add preview functionality here if needed
+            console.log('Logo selected:', file.name);
+        }
+    });
+});
+</script>
+@endpush

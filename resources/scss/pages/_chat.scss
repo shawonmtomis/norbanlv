@@ -1,0 +1,577 @@
+/*
+ * WhatsApp‑style chat interface
+ *
+ * Colours and layout variables are defined using CSS custom properties.
+ * These are overridden when the body element has theme classes
+ * (e.g. theme‑dark, theme‑blue, theme‑green) so that users can
+ * personalise their chat experience.  The chat container itself
+ * uses flexbox to mirror WhatsApp Web's split layout.
+ */
+:root {
+    --wa-bg: #efeae2;
+    --wa-panel: #f0f2f5;
+    --wa-panel-2: #ffffff;
+    --wa-border: #e5e7eb;
+    --wa-mine: #d9fdd3;
+    --wa-theirs: #ffffff;
+    --wa-text: #0f172a;
+    --wa-muted: #64748b;
+    --wa-radius: 10px;
+}
+body.theme-dark {
+    --wa-bg: #0b141a;
+    --wa-panel: #202c33;
+    --wa-panel-2: #111b21;
+    --wa-border: #2a3942;
+    --wa-mine: #005c4b;
+    --wa-theirs: #202c33;
+    --wa-text: #e9edef;
+    --wa-muted: #9aa3a9;
+}
+body.theme-blue {
+    /* Blue theme only changes the sender bubble for a subtle accent */
+    --wa-mine: #cfe8ff;
+}
+body.theme-green {
+    --wa-mine: #d9fdd3;
+}
+/* Online/offline indicator on chat avatar in header */
+.wa-chat-avatar {
+    position: relative;
+}
+.wa-chat-avatar.online::after,
+.wa-chat-avatar.offline::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid var(--wa-panel);
+}
+.wa-chat-avatar.online::after {
+    background: #34c759;
+}
+.wa-chat-avatar.offline::after {
+    background: #bdc1c6;
+}
+/* Chat container layout */
+.wa-app {
+    display: flex;
+    width: 100%;
+    height: calc(100vh - 180px);
+    background: var(--wa-bg);
+    border-radius: var(--wa-radius);
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+/* Sidebar listing conversations */
+.wa-sidebar {
+    width: 320px;
+    background: var(--wa-panel);
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--wa-border);
+}
+.wa-sidebar-header {
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.wa-sidebar-header .wa-search {
+    flex: 1;
+    border: none;
+    padding: 8px 10px;
+    border-radius: var(--wa-radius);
+    background: var(--wa-panel-2);
+}
+.wa-sidebar-header .wa-search:focus {
+    outline: none;
+}
+.wa-conv-list {
+    flex: 1;
+    overflow-y: auto;
+}
+.wa-conv-item {
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--wa-border);
+    transition: background 0.15s ease-in-out;
+}
+.wa-conv-item:hover {
+    background: rgba(0, 0, 0, 0.04);
+}
+.wa-conv-item.active {
+    background: rgba(0, 0, 0, 0.08);
+}
+.wa-conv-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #ccc;
+}
+/* Avatar wrapper for status indicator */
+.wa-avatar-wrapper {
+    position: relative;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+}
+.wa-avatar-wrapper img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+.online-dot, .offline-dot {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid var(--wa-panel);
+}
+.online-dot { background: #34c759; } /* green dot */
+.offline-dot { background: #bdc1c6; } /* grey dot */
+.wa-conv-body {
+    flex: 1;
+    min-width: 0;
+}
+.wa-conv-title {
+    font-weight: 600;
+    color: var(--wa-text);
+    line-height: 1.2;
+}
+.wa-conv-snippet {
+    font-size: 13px;
+    color: var(--wa-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.wa-conv-time {
+    font-size: 11px;
+    color: var(--wa-muted);
+    text-align: right;
+}
+/* Main chat area */
+.wa-chat {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--wa-bg);
+}
+.wa-chat-header {
+    height: 60px;
+    background: var(--wa-panel);
+    border-bottom: 1px solid var(--wa-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 15px;
+}
+.wa-chat-header-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+.wa-chat-header-title .wa-chat-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #ccc;
+}
+.wa-chat-header-title .wa-chat-name {
+    font-weight: 600;
+    color: var(--wa-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 180px;
+}
+.wa-chat-header-actions button {
+    border: none;
+    background: transparent;
+    color: var(--wa-muted);
+    font-size: 18px;
+    line-height: 1;
+}
+.wa-chat-header-actions button:hover {
+    color: var(--wa-text);
+}
+/* Messages list */
+.wa-messages {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.wa-bubble {
+    max-width: 75%;
+    padding: 8px 10px;
+    border-radius: var(--wa-radius);
+    position: relative;
+    font-size: 15px;
+    line-height: 1.4;
+    word-wrap: break-word;
+    display: inline-block;
+}
+.wa-bubble.mine {
+    align-self: flex-end;
+    background: var(--wa-mine);
+    border-top-right-radius: 0;
+}
+.wa-bubble.theirs {
+    align-self: flex-start;
+    background: var(--wa-theirs);
+    border-top-left-radius: 0;
+}
+/* Deleted message bubble */
+.wa-bubble.deleted {
+    background: var(--wa-panel-2);
+    color: var(--wa-muted);
+    font-style: italic;
+}
+.wa-meta {
+    font-size: 11px;
+    color: var(--wa-muted);
+    text-align: right;
+    margin-top: 2px;
+}
+.wa-text {
+    white-space: pre-wrap;
+}
+.wa-img {
+    max-width: 280px;
+    border-radius: var(--wa-radius);
+    margin-bottom: 4px;
+}
+.wa-file {
+    display: inline-block;
+    background: var(--wa-panel-2);
+    padding: 6px 8px;
+    border-radius: var(--wa-radius);
+    margin-bottom: 4px;
+    color: var(--wa-text);
+    text-decoration: none;
+}
+/* Conversation actions */
+.wa-conv-item {
+    position: relative;
+}
+.wa-conv-item .conv-actions {
+    margin-left: auto;
+}
+.conv-actions .btn {
+    padding: 0 6px;
+}
+.conv-actions .dropdown-menu {
+    min-width: 200px;
+}
+/* Message menu */
+.message-container {
+    position: relative;
+}
+.message-action-btn {
+    background: transparent;
+    border: none;
+    color: var(--wa-muted);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+.message-action-btn:hover {
+    color: var(--wa-text);
+}
+.dropdown-menu.reaction-menu {
+    padding: 0.5rem;
+    width: 240px;
+}
+.reaction-row {
+    display: flex;
+    gap: 8px;
+    padding: 4px 8px;
+}
+.reaction-row span {
+    cursor: pointer;
+    font-size: 20px;
+}
+.reply-preview {
+    background: var(--wa-panel);
+}
+/* Composer */
+.wa-composer {
+    height: 60px;
+    background: var(--wa-panel);
+    border-top: 1px solid var(--wa-border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 15px;
+}
+.wa-composer input[type="text"] {
+    flex: 1;
+    border: none;
+    padding: 8px 12px;
+    border-radius: var(--wa-radius);
+    background: var(--wa-theirs);
+    color: var(--wa-text);
+}
+.wa-composer input[type="text"]:focus {
+    outline: none;
+}
+.wa-composer button {
+    border: none;
+    background: transparent;
+    font-size: 20px;
+    line-height: 1;
+    color: var(--wa-muted);
+    padding: 4px;
+}
+.wa-composer button:hover {
+    color: var(--wa-text);
+}
+/* Offcanvas and modal adjustments */
+.offcanvas-body ul.list-group {
+    max-height: 50vh;
+    overflow-y: auto;
+}
+.wa-member-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-right: 8px;
+}
+/* Reply snippet inside message bubble */
+.reply-snippet {
+    font-size: 12px;
+    padding-left: 6px;
+    border-left: 4px solid var(--wa-border);
+    margin-bottom: 4px;
+    color: var(--wa-muted);
+}
+/* When a reply includes an image thumbnail, style the image */
+.reply-snippet img {
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    object-fit: cover;
+    margin-right: 6px;
+    vertical-align: middle;
+}
+/* Reaction summary row */
+.reaction-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+}
+.reaction-summary span {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 6px;
+    border-radius: var(--wa-radius);
+    font-size: 12px;
+    background: var(--wa-panel-2);
+    border: 1px solid var(--wa-border);
+    color: var(--wa-text);
+    cursor: pointer;
+}
+.reaction-summary span.active {
+    background: var(--wa-mine);
+    color: var(--wa-text);
+}
+/* Highlight for selected rows in New Chat modal */
+#newChatList .selected {
+    background-color: rgba(0, 0, 0, 0.05);
+}
+/* Delete confirmation bubble */
+.delete-confirm {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    background: var(--wa-panel);
+    border: 1px solid var(--wa-border);
+    border-radius: var(--wa-radius);
+    padding: 6px 8px;
+    z-index: 1000;
+    min-width: 120px;
+    font-size: 14px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+.delete-confirm p {
+    margin: 0 0 6px 0;
+}
+.delete-confirm .btn {
+    padding: 2px 8px;
+    font-size: 12px;
+}
+/* Mention suggestions dropdown items */
+#mentionSuggestions .mention-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    cursor: pointer;
+}
+#mentionSuggestions .mention-item:hover {
+    background-color: var(--wa-panel);
+}
+#mentionSuggestions .mention-item img {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+/* Pinned messages section */
+.wa-pinned {
+    background: var(--wa-panel);
+    border-bottom: 1px solid var(--wa-border);
+    padding: 6px 12px;
+}
+.wa-pinned.d-none {
+    display: none;
+}
+.wa-pinned-title {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--wa-muted);
+    margin-bottom: 4px;
+}
+.wa-pinned-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 0;
+    gap: 8px;
+}
+.wa-pinned-item span {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    color: var(--wa-text);
+}
+.wa-pinned-item .pinned-actions button {
+    border: none;
+    background: transparent;
+    color: var(--wa-muted);
+    font-size: 14px;
+}
+.wa-pinned-item .pinned-actions button:hover {
+    color: var(--wa-text);
+}
+/* Status icons within message meta */
+.wa-meta {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.wa-meta .status-icon i {
+    font-size: 12px;
+    /* ensure icons do not overlap and stay inline */
+    display: inline-block;
+}
+.wa-meta .status-icon.read i {
+    color: #34c759;
+}
+.wa-meta .status-icon.sent i {
+    color: var(--wa-muted);
+}
+/* When displaying two checkmarks together, slightly overlay the second */
+.wa-meta .status-icon i + i {
+    margin-left: -2px;
+}
+/* Pinned indicator on message bubble */
+.pinned-icon {
+    color: #eab308;
+    font-size: 12px;
+    margin-right: 4px;
+}
+/* Read-by popup overlay */
+.read-by-popup {
+    position: absolute;
+    background: var(--wa-panel-2);
+    border: 1px solid var(--wa-border);
+    border-radius: var(--wa-radius);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    padding: 8px;
+    z-index: 2000;
+    min-width: 200px;
+}
+.read-by-popup h6 {
+    font-size: 12px;
+    font-weight: 600;
+    margin: 0 0 4px 0;
+    color: var(--wa-muted);
+}
+.read-by-popup ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-height: 200px;
+    overflow-y: auto;
+}
+.read-by-popup li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    font-size: 13px;
+    color: var(--wa-text);
+}
+.read-by-popup li + li {
+    border-top: 1px solid var(--wa-border);
+}
+.read-by-popup img {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+/* Highlight message when navigating from pinned or reply */
+.message-container.highlight {
+    animation: flash-bg 1.5s ease-in-out;
+}
+@keyframes flash-bg {
+    0% { background-color: rgba(255, 255, 0, 0.4); }
+    50% { background-color: rgba(255, 255, 0, 0.1); }
+    100% { background-color: transparent; }
+}
+/* Search overlay for message search */
+.search-overlay {
+    position: absolute;
+    right: 20px;
+    top: 70px;
+    width: 280px;
+    background: var(--wa-panel-2);
+    border: 1px solid var(--wa-border);
+    border-radius: var(--wa-radius);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    z-index: 3000;
+}
+.search-overlay.d-none {
+    display: none;
+}
+.search-overlay #searchResults div {
+    padding: 6px 8px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--wa-text);
+}
+.search-overlay #searchResults div:hover {
+    background-color: var(--wa-panel);
+}
