@@ -1,9 +1,0 @@
-vendor/
-node_modules/
-.env
-.env.*
-/public/storage
-/storage/*.key
-.idea
-.vscode
-.DS_Store
