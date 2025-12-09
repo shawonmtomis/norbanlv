@@ -16,11 +16,14 @@ class LcYarnReceipt extends Model
         'btmea_no',
         'yarn_received_qty',
         'received_date',
+        'entry_date',
+        'remarks',
     ];
 
     protected $casts = [
         'yarn_received_qty' => 'decimal:3',
         'received_date' => 'date',
+        'entry_date' => 'date',
     ];
 
     // Relationships

@@ -25,6 +25,7 @@ class BtbLc extends Model
         'yarn_qty_in_ud',
         'rmg_qty_in_ud',
         'status',
+        'remarks',
     ];
 
     protected $casts = [

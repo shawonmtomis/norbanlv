@@ -30,6 +30,7 @@ class ExportBill extends Model
         'bank_bill_date',
         'master_lc_no',
         'master_lc_date',
+        'remarks',
     ];
 
     protected $casts = [

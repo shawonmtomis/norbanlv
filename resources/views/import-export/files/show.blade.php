@@ -114,8 +114,8 @@
                                         <td>{{ $exportLc->export_lc_date->format('d M Y') }}</td>
                                         <td>{{ number_format($exportLc->order_qty) }} Pcs</td>
                                         <td>${{ number_format($exportLc->order_value, 2) }}</td>
-                                        <td>{{ number_format($exportLc->yarn_required, 3) }} Kgs</td>
-                                        <td>{{ $exportLc->per_pcs_yarn ? number_format($exportLc->per_pcs_yarn, 3) . ' Kgs' : '-' }}</td>
+                                        <td>{{ number_format($exportLc->yarn_required, 2) }} Kgs</td>
+                                        <td>{{ $exportLc->per_pcs_yarn ? number_format($exportLc->per_pcs_yarn, 2) . ' Kgs' : '-' }}</td>
                                         <td>
                                             <div class="btn-group btn-group-sm">
                                                 <a href="{{ route('import-export.files.export-lcs.edit', [$file, $exportLc]) }}" class="btn btn-outline-primary btn-sm">
@@ -134,7 +134,7 @@
                                         <th colspan="2">Total</th>
                                         <th>{{ number_format($file->exportLcs->sum('order_qty')) }} Pcs</th>
                                         <th>${{ number_format($file->exportLcs->sum('order_value'), 2) }}</th>
-                                        <th>{{ number_format($file->exportLcs->sum('yarn_required'), 3) }} Kgs</th>
+                                        <th>{{ number_format($file->exportLcs->sum('yarn_required'), 2) }} Kgs</th>
                                         <th colspan="2">-</th>
                                     </tr>
                                 </tfoot>
@@ -182,7 +182,7 @@
         <div class="card border-{{ $file->yarn_balance_color }} summary-card">
             <div class="card-body text-center p-2">
                 <h5 class="text-muted">Yarn Required</h5>
-                <h3>{{ number_format($file->yarn_required, 3) }} Kgs</h3>
+                <h3>{{ number_format($file->yarn_required, 2) }} Kgs</h3>
             </div>
         </div>
     </div>
@@ -192,7 +192,7 @@
         <div class="card border-{{ $file->yarn_balance_color }} summary-card">
             <div class="card-body text-center p-2">
                 <h5 class="text-muted">Yarn Received</h5>
-                <h3>{{ number_format($file->getTotalYarnReceived(), 3) }} Kgs</h3>
+                <h3>{{ number_format($file->getTotalYarnReceived(), 2) }} Kgs</h3>
             </div>
         </div>
     </div>
@@ -213,7 +213,7 @@
             <div class="card-body text-center p-2">
                 <h5 class="text-muted">Yarn Balance</h5>
                 <h3 class="text-{{ $file->yarn_balance_color }}">
-                    {{ number_format($yarnBalance, 3) }} Kgs
+                    {{ number_format($yarnBalance, 2) }} Kgs
                 </h3>
             </div>
         </div>
@@ -237,7 +237,7 @@
                 <div class="card-body">
                     @if($btbLcsWithSummary->count() > 0)
                         <div class="table-responsive" style="overflow-x: auto; white-space: nowrap;">
-                            <table class="table table-bordered table-hover" style="min-width: 1200px;">
+                            <table class="table table-bordered table-hover" style="min-width: 1300px;">
                                 <thead>
                                     <tr>
                                         <th style="min-width: 120px;">BTB LC No</th>
@@ -250,6 +250,7 @@
                                         <th style="min-width: 120px;">Yarn Received</th>
                                         <th style="min-width: 100px;">Balance</th>
                                         <th style="min-width: 100px;">Status</th>
+                                        <th style="min-width: 200px;">Remarks</th>
                                         <th style="min-width: 100px;">Actions</th>
                                     </tr>
                                 </thead>
@@ -261,16 +262,17 @@
                                             <td>{{ $btbLc->btb_lc_date->format('d M Y') }}</td>
                                             <td>{{ $btbLc->exportLc ? $btbLc->exportLc->export_lc_no : 'N/A' }}</td>
                                             <td>{{ $btbLc->supplier ? $btbLc->supplier->name : 'N/A' }}</td>
-                                            <td>{{ number_format($btbLc->btb_lc_qty_kgs, 3) }}</td>
+                                            <td>{{ number_format($btbLc->btb_lc_qty_kgs, 2) }}</td>
                                             <td>${{ number_format($btbLc->btb_lc_value, 2) }}</td>
-                                            <td>{{ number_format($btbLc->rmg_qty, 3) }}</td>
-                                            <td>{{ number_format($item['yarn_received'], 3) }}</td>
-                                            <td>{{ number_format($item['yarn_balance'], 3) }}</td>
+                                            <td>{{ number_format($btbLc->rmg_qty, 2) }}</td>
+                                            <td>{{ number_format($item['yarn_received'], 2) }}</td>
+                                            <td>{{ number_format($item['yarn_balance'], 2) }}</td>
                                             <td>
                                                 <span class="badge bg-{{ $btbLc->status_badge }}">
                                                     {{ ucfirst($btbLc->status) }}
                                                 </span>
                                             </td>
+                                            <td>{{ $btbLc->remarks ?? 'N/A' }}</td>
                                             <td>
                                                 <a href="{{ route('import-export.files.btb-lcs.edit', [$file, $btbLc]) }}" class="btn btn-sm btn-outline-primary">
                                                     <i class="ti ti-pencil"></i>
@@ -294,7 +296,7 @@
                                         <th>{{ number_format($file->btbLcs->sum('rmg_qty'), 3) }}</th>
                                         <th>{{ number_format($file->getTotalYarnReceived(), 3) }}</th>
                                         <th>{{ number_format($yarnBalance, 3) }}</th>
-                                        <th colspan="2"></th>
+                                        <th colspan="3"></th>
                                     </tr>
                                 </tfoot>
                             </table>
@@ -303,6 +305,79 @@
                         <div class="alert alert-info mb-0">
                             <i class="ti ti-info-circle me-2"></i>No BTB LC added yet. 
                             <a href="{{ route('import-export.files.btb-lcs.create', $file) }}" class="alert-link">Add BTB LC</a>
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Yarn Receipts Summary Table -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="card-title mb-0">
+                        <i class="ti ti-package-import me-2"></i>Yarn Receipts Summary ({{ $file->yarnReceipts->count() }})
+                    </h4>
+                    <a href="{{ route('import-export.files.yarn-receipts.create', $file) }}" class="btn btn-sm btn-primary">
+                        <i class="ti ti-plus me-1"></i>Add Yarn Receipt
+                    </a>
+                </div>
+                <div class="card-body">
+                    @if($file->yarnReceipts->count() > 0)
+                        <div class="table-responsive" style="overflow-x: auto; white-space: nowrap;">
+                            <table class="table table-bordered table-hover" style="min-width: 1000px;">
+                                <thead>
+                                    <tr>
+                                        <th style="min-width: 150px;">BTB LC</th>
+                                        <th style="min-width: 120px;">Yarn Received Qty (Kgs)</th>
+                                        <th style="min-width: 120px;">Received Date</th>
+                                        <th style="min-width: 120px;">Bill Entry No</th>
+                                        <th style="min-width: 120px;">BTMEA No</th>
+                                        <th style="min-width: 120px;">Entry Date</th>
+                                        <th style="min-width: 200px;">Remarks</th>
+                                        <th style="min-width: 100px;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach($file->yarnReceipts as $receipt)
+                                        <tr>
+                                            <td>{{ $receipt->btbLc ? $receipt->btbLc->btb_lc_no : 'N/A' }}</td>
+                                            <td>{{ number_format($receipt->yarn_received_qty, 2) }}</td>
+                                            <td>{{ $receipt->received_date ? $receipt->received_date->format('d M Y') : 'N/A' }}</td>
+                                            <td>{{ $receipt->bill_entry_no ?? 'N/A' }}</td>
+                                            <td>{{ $receipt->btmea_no ?? 'N/A' }}</td>
+                                            <td>{{ $receipt->entry_date ? $receipt->entry_date->format('d M Y') : 'N/A' }}</td>
+                                            <td>{{ $receipt->remarks ?? 'N/A' }}</td>
+                                            <td>
+                                                <a href="{{ route('import-export.files.yarn-receipts.edit', [$file, $receipt]) }}" class="btn btn-sm btn-outline-primary">
+                                                    <i class="ti ti-pencil"></i>
+                                                </a>
+                                                <form action="{{ route('import-export.files.yarn-receipts.destroy', [$file, $receipt]) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure?')">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                        <i class="ti ti-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                                <tfoot>
+                                    <tr class="table-success">
+                                        <th>Total</th>
+                                        <th>{{ number_format($file->getTotalYarnReceived(), 2) }} Kgs</th>
+                                        <th colspan="6"></th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    @else
+                        <div class="alert alert-info mb-0">
+                            <i class="ti ti-info-circle me-2"></i>No Yarn Receipt added yet. 
+                            <a href="{{ route('import-export.files.yarn-receipts.create', $file) }}" class="alert-link">Add Yarn Receipt</a>
                         </div>
                     @endif
                 </div>
@@ -325,7 +400,7 @@
                 <div class="card-body">
                     @if($file->exportBills->count() > 0)
                         <div class="table-responsive" style="overflow-x: auto; white-space: nowrap;">
-                            <table class="table table-bordered table-hover" style="min-width: 1800px;">
+                            <table class="table table-bordered table-hover" style="min-width: 2000px;">
                                 <thead>
                                     <tr>
                                         <th style="min-width: 120px;">Invoice No</th>
@@ -346,6 +421,7 @@
                                         <th style="min-width: 110px;">Bank Bill Date</th>
                                         <th style="min-width: 120px;">Master LC No</th>
                                         <th style="min-width: 120px;">Master LC Date</th>
+                                        <th style="min-width: 200px;">Remarks</th>
                                         <th style="min-width: 100px;">Actions</th>
                                     </tr>
                                 </thead>
@@ -357,7 +433,7 @@
                                             <td>{{ $bill->exp_no ?? 'N/A' }}</td>
                                             <td>{{ $bill->exp_date ? $bill->exp_date->format('d M Y') : 'N/A' }}</td>
                                             <td>{{ number_format($bill->export_qty) }}</td>
-                                            <td>{{ number_format($bill->net_weight, 3) }}</td>
+                                            <td>{{ number_format($bill->net_weight, 2) }}</td>
                                             <td>${{ number_format($bill->invoice_value, 2) }}</td>
                                             <td>${{ number_format($bill->realized_amount, 2) }}</td>
                                             <td>{{ $bill->realization_date ? $bill->realization_date->format('d M Y') : 'N/A' }}</td>
@@ -370,6 +446,7 @@
                                             <td>{{ $bill->bank_bill_date ? $bill->bank_bill_date->format('d M Y') : 'N/A' }}</td>
                                             <td>{{ $bill->master_lc_no ?? 'N/A' }}</td>
                                             <td>{{ $bill->master_lc_date ? $bill->master_lc_date->format('d M Y') : 'N/A' }}</td>
+                                            <td>{{ $bill->remarks ?? 'N/A' }}</td>
                                             <td>
                                                 <a href="{{ route('import-export.files.export-bills.edit', [$file, $bill]) }}" class="btn btn-sm btn-outline-primary">
                                                     <i class="ti ti-pencil"></i>
@@ -389,7 +466,7 @@
                                     <tr class="table-info">
                                         <th colspan="4">Total</th>
                                         <th>{{ number_format($file->getTotalExportQty()) }}</th>
-                                        <th>{{ number_format($file->exportBills->sum('net_weight'), 3) }}</th>
+                                        <th>{{ number_format($file->exportBills->sum('net_weight'), 2) }}</th>
                                         <th>${{ number_format($file->getTotalInvoiceValue(), 2) }}</th>
                                         <th>${{ number_format($file->getTotalRealizedAmount(), 2) }}</th>
                                         <th colspan="1"></th>

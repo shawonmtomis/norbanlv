@@ -82,6 +82,16 @@ class StoreYarnReceiptRequest extends FormRequest
                 'date',
                 'before_or_equal:today'
             ],
+            'entry_date' => [
+                'nullable',
+                'date',
+                'before_or_equal:today'
+            ],
+            'remarks' => [
+                'nullable',
+                'string',
+                'max:1000'
+            ],
         ];
     }
 

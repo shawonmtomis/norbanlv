@@ -117,6 +117,14 @@
                             </div>
                         </div>
 
+                        <div class="mb-3">
+                            <label for="remarks" class="form-label">Remarks</label>
+                            <textarea class="form-control @error('remarks') is-invalid @enderror" id="remarks" name="remarks" rows="3" placeholder="Enter any remarks...">{{ old('remarks', $btbLc->remarks) }}</textarea>
+                            @error('remarks')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
                         <div class="d-flex gap-2">
                             <button type="submit" class="btn btn-primary">Update BTB LC</button>
                             <a href="{{ route('import-export.files.show', $file) }}" class="btn btn-secondary">Cancel</a>

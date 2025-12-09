@@ -27,8 +27,8 @@ class StoreBtbLcRequest extends FormRequest
             
             // Calculate existing BTB LC total for this file
             $existingBtbTotal = \App\Models\ImportExport\BtbLc::where('file_id', $fileId)
-                ->when($this->route('btbLc'), function ($query) {
-                    return $query->where('id', '!=', $this->route('btbLc')->id);
+                ->when($this->route('btb_lc'), function ($query) {
+                    return $query->where('id', '!=', $this->route('btb_lc')->id);
                 })
                 ->sum('btb_lc_qty_kgs');
         }
@@ -43,7 +43,7 @@ class StoreBtbLcRequest extends FormRequest
                 // Ensure BTB LC No is unique per file
                 \Illuminate\Validation\Rule::unique('btb_lcs', 'btb_lc_no')
                     ->where('file_id', $fileId)
-                    ->ignore($this->route('btbLc')?->id)
+                    ->ignore($this->route('btb_lc')?->id)
             ],
             'btb_lc_date' => 'required|date',
             'accessories_item' => 'nullable|string|max:255',
@@ -75,6 +75,7 @@ class StoreBtbLcRequest extends FormRequest
             'ud_amd_no' => 'nullable|string|max:100',
             'yarn_qty_in_ud' => 'nullable|numeric|min:0',
             'rmg_qty_in_ud' => 'nullable|numeric|min:0',
+            'remarks' => 'nullable|string|max:1000',
         ];
     }
 

@@ -24,7 +24,7 @@ class StoreExportBillRequest extends FormRequest
                 // Ensure invoice no is unique per file
                 \Illuminate\Validation\Rule::unique('export_bills', 'invoice_no')
                     ->where('file_id', $fileId)
-                    ->ignore($this->route('exportBill')?->id)
+                    ->ignore($this->route('export_bill')?->id)
             ],
             'invoice_date' => 'required|date',
             'exp_no' => 'nullable|string|max:100',
@@ -82,6 +82,7 @@ class StoreExportBillRequest extends FormRequest
             'shipping_bill_date' => 'nullable|date',
             'bank_bill_date' => 'nullable|date',
             'master_lc_date' => 'nullable|date',
+            'remarks' => 'nullable|string|max:1000',
         ];
     }
 
