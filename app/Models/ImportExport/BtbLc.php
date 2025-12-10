@@ -91,7 +91,7 @@ class BtbLc extends Model
         }
     }
 
-    // Accessors
+    // Accessories
     public function getStatusBadgeAttribute(): string
     {
         return match($this->status) {

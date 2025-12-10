@@ -8,7 +8,7 @@
 
 ## Developer
 
-Md Shawonoor Rahman, Md Safayet Al Hossain
+Md Shawonoor Rahman, Md Safayet Al Hossain,  Md Jakir Hossain
 
 ## License
 
