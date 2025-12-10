@@ -21,7 +21,7 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        border-radius: 12px;
+        border-radius: 4px;
         padding: 16px;
         height: 110px;
         color: #fff;

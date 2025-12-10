@@ -40,153 +40,18 @@
                 <input type="search" class="form-control topbar-search" name="search" placeholder="Search for something...">
                 <i data-lucide="search" class="app-search-icon text-muted"></i>
             </div>
-
-            <!-- Mega Menu Dropdown -->
-            <div class="topbar-item d-none d-md-flex">
-                <div class="dropdown">
-                    <button class="topbar-link btn fw-medium btn-link dropdown-toggle drop-arrow-none" data-bs-toggle="dropdown" data-bs-offset="0,16" type="button" aria-haspopup="false" aria-expanded="false">
-                        Boom Boom! 😍<i class="ti ti-chevron-down ms-1"></i>
-                    </button>
-                    <div class="dropdown-menu dropdown-menu-xxl p-0">
-                        <div class="h-100" style="max-height: 380px;" data-simplebar>
-                            <div class="row g-0">
-                                <div class="col-12">
-                                    <div class="p-3 text-center bg-light bg-opacity-50">
-                                        <h4 class="mb-0 fs-lg fw-semibold">Welcome to <span class="text-primary">INSPINIA+</span> Admin Theme.</h4>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="row g-0">
-                                <div class="col-md-4">
-                                    <div class="p-3">
-                                        <h5 class="mb-2 fw-semibold fs-sm dropdown-header">Dashboard & Analytics</h5>
-                                        <ul class="list-unstyled megamenu-list">
-                                            <li>
-                                                <a href="javascript:void(0);" class="dropdown-item">Sales Dashboard</a>
-                                            </li>
-                                            <li>
-                                                <a href="javascript:void(0);" class="dropdown-item">Marketing Dashboard</a>
-                                            </li>
-                                            <li>
-                                                <a href="javascript:void(0);" class="dropdown-item">Finance Overview</a>
-                                            </li>
-                                            <li>
-                                                <a href="javascript:void(0);" class="dropdown-item">User Analytics</a>
-                                            </li>
-                                            <li>
-                                                <a href="javascript:void(0);" class="dropdown-item">Traffic Insights</a>
-                                            </li>
-                                            <li>
-                                                <a href="javascript:void(0);" class="dropdown-item">Performance Metrics</a>
-                                            </li>
-                                            <li>
-                                                <a href="javascript:void(0);" class="dropdown-item">Conversion Tracking</a>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                </div>
-
-                                <div class="col-md-4">
-                                    <div class="p-3">
-                                        <h5 class="mb-2 fw-semibold fs-sm dropdown-header">Project Management</h5>
-                                        <ul class="list-unstyled megamenu-list">
-                                            <li>
-                                                <a href="javascript:void(0);" class="dropdown-item">Task Overview</a>
-                                            </li>
-                                            <li>
-                                                <a href="javascript:void(0);" class="dropdown-item">Kanban Board</a>
-                                            </li>
-                                            <li>
-                                                <a href="javascript:void(0);" class="dropdown-item">Gantt Chart</a>
-                                            </li>
-                                            <li>
-                                                <a href="javascript:void(0);" class="dropdown-item">Team Collaboration</a>
-                                            </li>
-                                            <li>
-                                                <a href="javascript:void(0);" class="dropdown-item">Project Milestones</a>
-                                            </li>
-                                            <li>
-                                                <a href="javascript:void(0);" class="dropdown-item">Workflow Automation</a>
-                                            </li>
-                                            <li>
-                                                <a href="javascript:void(0);" class="dropdown-item">Timesheets & Reports</a>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                </div>
-
-                                <div class="col-md-4">
-                                    <div class="p-3">
-                                        <h5 class="mb-2 fw-semibold fs-sm dropdown-header">User Management</h5>
-                                        <ul class="list-unstyled megamenu-list">
-                                            <li>
-                                                <a href="javascript:void(0);" class="dropdown-item">User Profiles</a>
-                                            </li>
-                                            <li>
-                                                <a href="javascript:void(0);" class="dropdown-item">Access Control</a>
-                                            </li>
-                                            <li>
-                                                <a href="javascript:void(0);" class="dropdown-item">Role Permissions</a>
-                                            </li>
-                                            <li>
-                                                <a href="javascript:void(0);" class="dropdown-item">Activity Logs</a>
-                                            </li>
-                                            <li>
-                                                <a href="javascript:void(0);" class="dropdown-item">Security Settings</a>
-                                            </li>
-                                            <li>
-                                                <a href="javascript:void(0);" class="dropdown-item">User Groups</a>
-                                            </li>
-                                            <li>
-                                                <a href="javascript:void(0);" class="dropdown-item">Authentication & Login</a>
-                                            </li>
-                                        </ul>
-                                    </div> <!-- end dropdown-->
-                                </div> <!-- end col-->
-                            </div> <!-- end row-->
-
-                        </div> <!-- end .h-100-->
-                    </div> <!-- .dropdown-menu-->
-                </div> <!-- .dropdown-->
-            </div> <!-- end topbar-item -->
-        </div> <!-- .d-flex-->
-
+                <div class="topbar-item d-none d-md-flex">
+                    
+            </div>
+        </div>
         <div class="d-flex align-items-center gap-2">
-            <!-- Language Dropdown -->
-            <div class="topbar-item">
-                <div class="dropdown">
-                    <button class="topbar-link fw-bold" data-bs-toggle="dropdown" data-bs-offset="0,21" type="button" aria-haspopup="false" aria-expanded="false">
-                        <img src="/images/flags/us.svg" alt="user-image" class="w-100 rounded me-2" height="18" id="selected-language-image"> EN
-                    </button>
-                    <div class="dropdown-menu dropdown-menu-end">
-                        <a href="javascript:void(0);" class="dropdown-item" data-translator-lang="en" title="English">
-                            <img src="/images/flags/us.svg" alt="English" class="me-1 rounded" height="18" data-translator-image>
-                            <span class="align-middle">English</span>
-                        </a>
-                        <a href="javascript:void(0);" class="dropdown-item" data-translator-lang="de" title="German">
-                            <img src="/images/flags/de.svg" alt="German" class="me-1 rounded" height="18" data-translator-image>
-                            <span class="align-middle">Deutsch</span>
-                        </a>
-                        <a href="javascript:void(0);" class="dropdown-item" data-translator-lang="it" title="Italian">
-                            <img src="/images/flags/it.svg" alt="Italian" class="me-1 rounded" height="18" data-translator-image>
-                            <span class="align-middle">Italiano</span>
-                        </a>
-                        <a href="javascript:void(0);" class="dropdown-item" data-translator-lang="es" title="Spanish">
-                            <img src="/images/flags/es.svg" alt="Spanish" class="me-1 rounded" height="18" data-translator-image>
-                            <span class="align-middle">Español</span>
-                        </a>
-                        <a href="javascript:void(0);" class="dropdown-item" data-translator-lang="ru" title="Russian">
-                            <img src="/images/flags/ru.svg" alt="Russian" class="me-1 rounded" height="18" data-translator-image>
-                            <span class="align-middle">Русский</span>
-                        </a>
-                        <a href="javascript:void(0);" class="dropdown-item" data-translator-lang="hi" title="Hindi">
-                            <img src="/images/flags/in.svg" alt="Hindi" class="me-1 rounded" height="18" data-translator-image>
-                            <span class="align-middle">हिन्दी</span>
-                        </a>
-                    </div> <!-- end dropdown-menu-->
-                </div> <!-- end dropdown-->
-            </div> <!-- end topbar item-->
-
+            <!-- Clock -->
+            <div id="topbar-time"
+                style="
+                    font-family:'calibri', monospace;
+                    color: #1c7102ff;
+                    font-size:20px;">
+            </div>
             <!-- Messages Dropdown -->
             <div class="topbar-item">
                 <div class="dropdown">
@@ -625,22 +490,6 @@
                     </div>
                 </div>
             </div>
-
-            <!-- Button Trigger Customizer Offcanvas -->
-            <div class="topbar-item d-none d-sm-flex">
-                <button class="topbar-link" data-bs-toggle="offcanvas" data-bs-target="#theme-settings-offcanvas" type="button">
-                    <i data-lucide="settings" class="fs-xxl"></i>
-                </button>
-            </div>
-
-            <!-- Light/Dark Mode Button -->
-            <div class="topbar-item d-none d-sm-flex">
-                <button class="topbar-link" id="light-dark-mode" type="button">
-                    <i data-lucide="moon" class="fs-xxl mode-light-moon"></i>
-                    <i data-lucide="sun" class="fs-xxl mode-light-sun"></i>
-                </button>
-            </div>
-
             <!-- User Dropdown -->
             <div class="topbar-item nav-user">
                 <div class="dropdown">
@@ -688,3 +537,27 @@
     </div>
 </header>
 <!-- Topbar End -->
+<script>
+(function () {
+    const el = document.getElementById('topbar-time');
+    if (!el) return;
+
+    function pad(n) { return n < 10 ? '0' + n : n; }
+
+    function updateClock() {
+        const now = new Date();
+
+        let hh = now.getHours();
+        const mm = pad(now.getMinutes());
+        const ss = pad(now.getSeconds());
+        const ampm = hh >= 12 ? 'PM' : 'AM';
+        hh = hh % 12 || 12;
+
+        el.textContent = `${pad(hh)}:${mm}:${ss} ${ampm}`;
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+})();
+</script>
+

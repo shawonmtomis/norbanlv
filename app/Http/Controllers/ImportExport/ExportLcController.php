@@ -37,6 +37,10 @@ class ExportLcController extends Controller
 
             $exportLc = ExportLc::create($validatedData);
 
+            // Log Export LC creation activity
+            $remarks = "Export LC created - {$validatedData['export_lc_no']} (Order: {$validatedData['order_qty']} pcs, Value: $" . number_format($validatedData['order_value'], 2) . ") - File status updated";
+            $file->logActivity($remarks, Auth::id());
+
             // Update file status if this is the first export LC
             if ($file->exportLcs->count() === 1 && $file->status === 'created') {
                 $file->updateStatus('export_lc_opened', 'Export LC created', Auth::id());
@@ -85,7 +89,23 @@ class ExportLcController extends Controller
             }
         }
 
+        $oldOrderQty = $exportLc->order_qty;
+        $oldOrderValue = $exportLc->order_value;
+        
         $exportLc->update($validatedData);
+
+        // Log Export LC update activity
+        $changes = [];
+        if ($oldOrderQty != $validatedData['order_qty']) {
+            $changes[] = "Order Qty: {$oldOrderQty} → {$validatedData['order_qty']} pcs";
+        }
+        if ($oldOrderValue != $validatedData['order_value']) {
+            $changes[] = "Order Value: $" . number_format($oldOrderValue, 2) . " → $" . number_format($validatedData['order_value'], 2);
+        }
+        
+        $changeText = !empty($changes) ? ' (' . implode(', ', $changes) . ')' : '';
+        $remarks = "Export LC updated - {$validatedData['export_lc_no']}{$changeText} - File recalculated";
+        $file->logActivity($remarks, Auth::id());
 
         return redirect()->route('import-export.files.show', $file)
             ->with('success', 'Export LC updated successfully.');
@@ -101,14 +121,22 @@ class ExportLcController extends Controller
             abort(404);
         }
 
+        $exportLcInfo = $exportLc->export_lc_no;
+        $orderQty = $exportLc->order_qty;
+        $orderValue = $exportLc->order_value;
+        
         $exportLc->delete();
+
+        // Log Export LC deletion activity
+        $remarks = "Export LC deleted - {$exportLcInfo} (Order: {$orderQty} pcs, Value: $" . number_format($orderValue, 2) . ") - File status updated";
+        $file->logActivity($remarks, Auth::id());
 
         // Update file status - if no more Export LCs remain, set status back to 'created'
         $file->refresh();
         if ($file->exportLcs()->count() === 0) {
             $file->updateStatus('created', 'Last Export LC deleted', Auth::id());
         } else {
-            $file->updateStatus(null, 'Export LC deleted: ' . $exportLc->export_lc_no, Auth::id());
+            $file->updateStatus(null, 'Export LC deleted: ' . $exportLcInfo, Auth::id());
         }
 
         return redirect()->route('import-export.files.show', $file)

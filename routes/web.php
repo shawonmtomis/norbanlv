@@ -244,6 +244,7 @@ Route::group(['prefix' => '/', 'middleware' => 'auth'], function () {
             Route::post('btb-lcs/sync', [App\Http\Controllers\ImportExport\BtbLcController::class, 'syncFromErp'])->name('api.btb-lcs.sync');
             Route::post('yarn-receipts/sync', [App\Http\Controllers\ImportExport\YarnReceiptController::class, 'syncFromErp'])->name('api.yarn-receipts.sync');
             Route::post('export-bills/sync', [App\Http\Controllers\ImportExport\ExportBillController::class, 'syncFromErp'])->name('api.export-bills.sync');
+            Route::get('btb-lc-balance', [App\Http\Controllers\ImportExport\YarnReceiptController::class, 'getBtbLcBalance'])->name('api.btb-lc-balance');
         });
     });
     

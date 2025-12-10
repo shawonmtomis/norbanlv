@@ -172,5 +172,38 @@ class YarnReceiptController extends Controller
             ], 500);
         }
     }
+
+    /**
+     * Get BTB LC balance for yarn receipt form.
+     */
+    public function getBtbLcBalance(Request $request)
+    {
+        $request->validate([
+            'btb_lc_id' => 'required|integer|exists:btb_lcs,id'
+        ]);
+
+        try {
+            $btbLc = \App\Models\ImportExport\BtbLc::findOrFail($request->btb_lc_id);
+            
+            // Calculate already received quantity for this BTB LC
+            $receivedQty = $btbLc->yarnReceipts()->sum('yarn_received_qty');
+            
+            // Calculate balance (LC Quantity - Already Received)
+            $balance = $btbLc->btb_lc_qty_kgs - $receivedQty;
+            
+            return response()->json([
+                'success' => true,
+                'lc_qty' => $btbLc->btb_lc_qty_kgs,
+                'received_qty' => $receivedQty,
+                'balance_qty' => $balance,
+                'lc_no' => $btbLc->btb_lc_no,
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error fetching BTB LC balance: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
 }
 

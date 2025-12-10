@@ -55,8 +55,14 @@ class ExportLc extends Model
             // Update file's total yarn_required from all Export LCs
             if ($exportLc->file) {
                 $totalYarnRequired = $exportLc->file->exportLcs()->sum('yarn_required') ?: 0;
-                $exportLc->file->yarn_required = $totalYarnRequired > 0 ? $totalYarnRequired : null;
-                $exportLc->file->save();
+                $currentYarnRequired = $exportLc->file->yarn_required;
+                $newYarnRequired = $totalYarnRequired > 0 ? $totalYarnRequired : null;
+                
+                // Only save if yarn_required actually changed to prevent infinite loops
+                if ($currentYarnRequired != $newYarnRequired) {
+                    $exportLc->file->yarn_required = $newYarnRequired;
+                    $exportLc->file->saveQuietly();
+                }
             }
         });
 
@@ -64,8 +70,14 @@ class ExportLc extends Model
             // Update file's total yarn_required when Export LC is deleted
             if ($exportLc->file) {
                 $totalYarnRequired = $exportLc->file->exportLcs()->sum('yarn_required') ?: 0;
-                $exportLc->file->yarn_required = $totalYarnRequired > 0 ? $totalYarnRequired : null;
-                $exportLc->file->save();
+                $currentYarnRequired = $exportLc->file->yarn_required;
+                $newYarnRequired = $totalYarnRequired > 0 ? $totalYarnRequired : null;
+                
+                // Only save if yarn_required actually changed to prevent infinite loops
+                if ($currentYarnRequired != $newYarnRequired) {
+                    $exportLc->file->yarn_required = $newYarnRequired;
+                    $exportLc->file->saveQuietly();
+                }
             }
         });
     }

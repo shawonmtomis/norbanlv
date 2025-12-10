@@ -36,8 +36,13 @@ class ExportBillController extends Controller
 
             $exportBill = ExportBill::create($validatedData);
 
+            // Log Export Bill creation activity
+            $realizedText = isset($validatedData['realized_amount']) && $validatedData['realized_amount'] > 0 
+                ? ", Realized: $" . number_format($validatedData['realized_amount'], 2) : '';
+            $remarks = "Export bill created - {$validatedData['invoice_no']} (Qty: {$validatedData['export_qty']} pcs, Value: $" . number_format($validatedData['invoice_value'], 2) . "{$realizedText}) - File financial status updated";
+            $file->logActivity($remarks, Auth::id());
+
             // Update file status based on business logic
-            $file->refresh(); // Reload relationships
             
             // Check if this is the first export bill
             if ($file->status === 'yarn_received') {
@@ -92,8 +97,20 @@ class ExportBillController extends Controller
 
         $exportBill->update($validatedData);
 
+        // Log Export Bill update activity
+        $changes = [];
+        if ($oldInvoiceValue != $validatedData['invoice_value']) {
+            $changes[] = "Invoice Value: $" . number_format($oldInvoiceValue, 2) . " → $" . number_format($validatedData['invoice_value'], 2);
+        }
+        if ($oldRealizedAmount != ($validatedData['realized_amount'] ?? 0)) {
+            $changes[] = "Realized: $" . number_format($oldRealizedAmount, 2) . " → $" . number_format($validatedData['realized_amount'] ?? 0, 2);
+        }
+        
+        $changeText = !empty($changes) ? ' (' . implode(', ', $changes) . ')' : '';
+        $remarks = "Export bill updated - {$validatedData['invoice_no']}{$changeText} - File financial status recalculated";
+        $file->logActivity($remarks, Auth::id());
+
         // Update file status based on realization changes
-        $file->refresh(); // Reload relationships
         $this->updateRealizationStatus($file, 'Export bill updated: ' . $validatedData['invoice_no'] . ' (Realized: ' . $oldRealizedAmount . ' → ' . ($validatedData['realized_amount'] ?? 0) . ')');
 
         return redirect()->route('import-export.files.show', $file)
@@ -111,13 +128,17 @@ class ExportBillController extends Controller
         }
 
         $billInfo = $exportBill->invoice_no;
+        $deletedQty = $exportBill->export_qty;
         $deletedValue = $exportBill->invoice_value;
         $deletedRealized = $exportBill->realized_amount;
         
         $exportBill->delete();
 
+        // Log Export Bill deletion activity
+        $remarks = "Export bill deleted - {$billInfo} (Qty: {$deletedQty} pcs, Value: $" . number_format($deletedValue, 2) . ", Realized: $" . number_format($deletedRealized, 2) . ") - File financial status updated";
+        $file->logActivity($remarks, Auth::id());
+
         // Update file status after deletion
-        $file->refresh(); // Reload relationships
         
         // If no export bills remain, update status accordingly
         if ($file->exportBills->isEmpty()) {
@@ -179,8 +200,12 @@ class ExportBillController extends Controller
                 'master_lc_no' => $request->master_lc_no,
             ]);
 
+            // Log Export Bill sync activity
+            $realizedText = $realizedAmount > 0 ? ", Realized: $" . number_format($realizedAmount, 2) : '';
+            $remarks = "Export bill synchronized from ERP system - {$request->invoice_no} (Qty: {$request->export_qty} pcs, Value: $" . number_format($request->invoice_value, 2) . "{$realizedText}) - File financial status updated";
+            $file->logActivity($remarks, auth()->id() ?? 1);
+
             // Update file status
-            $file->refresh();
             if ($file->status === 'yarn_received') {
                 $file->updateStatus('export_bills_added', 'Export bill synced from ERP: ' . $request->invoice_no, auth()->id() ?? 1);
             }

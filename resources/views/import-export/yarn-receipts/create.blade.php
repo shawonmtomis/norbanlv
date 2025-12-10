@@ -77,6 +77,13 @@
                                 @error('yarn_received_qty')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
+                                
+                                <!-- BTB LC Balance Display -->
+                                <div id="btb-balance-info" class="mt-2" style="display: none;">
+                                    <small class="text-primary fw-bold">
+                                        Pending Balance: <span id="balance-qty">0</span> Kgs
+                                    </small>
+                                </div>
                             </div>
                             <div class="col-md-6">
                                 <label for="entry_date" class="form-label">Entry Date</label>
@@ -104,5 +111,129 @@
             </div>
         </div>
     </div>
+@endsection
+
+@section('script-bottom')
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Script loaded');
+    
+    const dropdown = document.getElementById('btb_lc_id');
+    const balanceDiv = document.getElementById('btb-balance-info');
+    const balanceSpan = document.getElementById('balance-qty');
+    const yarnQtyInput = document.getElementById('yarn_received_qty');
+    
+    console.log('Elements found:', {
+        dropdown: !!dropdown,
+        balanceDiv: !!balanceDiv,
+        balanceSpan: !!balanceSpan,
+        yarnQtyInput: !!yarnQtyInput
+    });
+    
+    if (dropdown) {
+        // Debug dropdown options
+        console.log('Dropdown options:');
+        for (let i = 0; i < dropdown.options.length; i++) {
+            const option = dropdown.options[i];
+            console.log(`  ${i}: value="${option.value}" text="${option.text}"`);
+        }
+        
+        dropdown.addEventListener('change', function() {
+            const selectedValue = this.value;
+            const selectedText = this.options[this.selectedIndex].text;
+            
+            console.log('BTB LC Selected:', {
+                value: selectedValue,
+                text: selectedText
+            });
+            
+            if (selectedValue) {
+                // Show loading
+                console.log('Showing balance div...');
+                balanceDiv.style.display = 'block';
+                balanceSpan.textContent = 'Loading...';
+                
+                // API call
+                const apiUrl = '/apps/import-export/api/btb-lc-balance?btb_lc_id=' + selectedValue;
+                console.log('Calling API:', apiUrl);
+                
+                fetch(apiUrl)
+                    .then(response => {
+                        console.log('Response status:', response.status);
+                        console.log('Response headers:', response.headers);
+                        return response.json();
+                    })
+                    .then(data => {
+                        console.log('API Response:', data);
+                        if (data.success) {
+                            const balance = parseFloat(data.balance_qty);
+                            balanceSpan.textContent = balance.toFixed(2);
+                            console.log('Balance set to:', balance.toFixed(2));
+                            
+                            // Set max validation
+                            yarnQtyInput.setAttribute('max', balance);
+                            
+                            // Color coding
+                            if (balance <= 0) {
+                                balanceSpan.parentElement.className = 'text-warning fw-bold';
+                            } else {
+                                balanceSpan.parentElement.className = 'text-primary fw-bold';
+                            }
+                        } else {
+                            console.error('API Error:', data.message);
+                            balanceSpan.textContent = 'Error: ' + data.message;
+                            balanceSpan.parentElement.className = 'text-danger fw-bold';
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Fetch Error:', error);
+                        balanceSpan.textContent = 'Failed to load';
+                        balanceSpan.parentElement.className = 'text-danger fw-bold';
+                    });
+            } else {
+                console.log('No BTB LC selected, hiding balance');
+                balanceDiv.style.display = 'none';
+                yarnQtyInput.removeAttribute('max');
+            }
+        });
+        
+        // Quantity validation
+        yarnQtyInput.addEventListener('input', function() {
+            const enteredQty = parseFloat(this.value);
+            const maxQty = parseFloat(this.getAttribute('max'));
+            
+            if (maxQty && enteredQty > maxQty) {
+                this.classList.add('is-invalid');
+                
+                // Remove existing feedback
+                const existingFeedback = this.parentElement.querySelector('.qty-validation-feedback');
+                if (existingFeedback) {
+                    existingFeedback.remove();
+                }
+                
+                // Add validation message
+                const feedback = document.createElement('div');
+                feedback.className = 'invalid-feedback qty-validation-feedback';
+                feedback.textContent = `Quantity cannot exceed pending balance (${maxQty.toFixed(2)} Kgs)`;
+                this.parentElement.appendChild(feedback);
+            } else {
+                this.classList.remove('is-invalid');
+                const feedback = this.parentElement.querySelector('.qty-validation-feedback');
+                if (feedback) {
+                    feedback.remove();
+                }
+            }
+        });
+        
+        // Auto-trigger if pre-selected
+        if (dropdown.value) {
+            console.log('Pre-selected value found:', dropdown.value);
+            dropdown.dispatchEvent(new Event('change'));
+        }
+    } else {
+        console.error('BTB LC dropdown not found!');
+    }
+});
+</script>
 @endsection
 

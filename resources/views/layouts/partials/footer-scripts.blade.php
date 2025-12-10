@@ -7,3 +7,4 @@
 <!-- Page-level scripts -->
 @yield('script')
 @yield('scripts')
+@yield('script-bottom')

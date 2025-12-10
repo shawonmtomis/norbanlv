@@ -32,6 +32,11 @@ class BtbLcController extends Controller
 
             $btbLc = BtbLc::create($validatedData);
 
+            // Log BTB LC creation activity
+            $supplierName = $btbLc->supplier ? $btbLc->supplier->name : 'N/A';
+            $remarks = "BTB LC created - {$validatedData['btb_lc_no']} (Supplier: {$supplierName}, Qty: {$validatedData['btb_lc_qty_kgs']} kgs, Value: $" . number_format($validatedData['btb_lc_value'], 2) . ") - File status updated";
+            $file->logActivity($remarks, Auth::id());
+
             // Update file status
             if ($file->status === 'export_lc_opened') {
                 $file->updateStatus('btb_lc_opened', 'First BTB LC created', Auth::id());
@@ -76,9 +81,26 @@ class BtbLcController extends Controller
         }
 
         $validatedData = $request->validated();
+        $oldQty = $btbLc->btb_lc_qty_kgs;
+        $oldValue = $btbLc->btb_lc_value;
+        $oldStatus = $btbLc->status;
+        
         $btbLc->update($validatedData);
+        
+        // Log BTB LC update activity
+        $changes = [];
+        if ($oldQty != $validatedData['btb_lc_qty_kgs']) {
+            $changes[] = "Qty: {$oldQty} → {$validatedData['btb_lc_qty_kgs']} kgs";
+        }
+        if ($oldValue != $validatedData['btb_lc_value']) {
+            $changes[] = "Value: $" . number_format($oldValue, 2) . " → $" . number_format($validatedData['btb_lc_value'], 2);
+        }
+        
+        $changeText = !empty($changes) ? ' (' . implode(', ', $changes) . ')' : '';
+        $remarks = "BTB LC updated - {$validatedData['btb_lc_no']}{$changeText} - File recalculated";
+        $file->logActivity($remarks, Auth::id());
 
-        // Status will be auto-updated by model boot method
+        // Status will be auto-updated by model updateStatus method
 
         return redirect()->route('import-export.files.show', $file)
             ->with('success', 'BTB LC updated successfully.');
@@ -94,7 +116,15 @@ class BtbLcController extends Controller
             abort(404);
         }
 
+        $btbLcInfo = $btbLc->btb_lc_no;
+        $btbLcQty = $btbLc->btb_lc_qty_kgs;
+        $btbLcValue = $btbLc->btb_lc_value;
+        
         $btbLc->delete();
+
+        // Log BTB LC deletion activity
+        $remarks = "BTB LC deleted - {$btbLcInfo} (Qty: {$btbLcQty} kgs, Value: $" . number_format($btbLcValue, 2) . ") - File status updated";
+        $file->logActivity($remarks, Auth::id());
 
         // Update file status if no BTB LCs remain
         if ($file->btbLcs->isEmpty() && $file->status === 'btb_lc_opened') {

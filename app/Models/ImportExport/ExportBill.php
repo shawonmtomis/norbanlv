@@ -70,20 +70,6 @@ class ExportBill extends Model
                 $bill->short_realized_amount = max(0, $bill->invoice_value - $bill->realized_amount);
             }
         });
-
-        static::saved(function ($bill) {
-            // Update file status
-            if ($bill->file) {
-                $bill->file->updateStatus();
-            }
-        });
-
-        static::deleted(function ($bill) {
-            // Update file status
-            if ($bill->file) {
-                $bill->file->updateStatus();
-            }
-        });
     }
 }
 
