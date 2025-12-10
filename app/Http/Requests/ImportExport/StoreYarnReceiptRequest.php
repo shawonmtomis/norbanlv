@@ -42,8 +42,8 @@ class StoreYarnReceiptRequest extends FormRequest
                         if ($file) {
                             $yarnRequired = $file->exportLc?->yarn_required ?? $file->yarn_required ?? 0;
                             $existingYarnReceived = \App\Models\ImportExport\LcYarnReceipt::where('file_id', $fileId)
-                                ->when($this->route('yarnReceipt'), function ($query) {
-                                    return $query->where('id', '!=', $this->route('yarnReceipt')->id);
+                                ->when($this->route('yarn_receipt'), function ($query) {
+                                    return $query->where('id', '!=', $this->route('yarn_receipt')->id);
                                 })
                                 ->sum('yarn_received_qty');
                             
@@ -62,8 +62,8 @@ class StoreYarnReceiptRequest extends FormRequest
                         $btbLc = \App\Models\ImportExport\BtbLc::find($btbLcId);
                         if ($btbLc) {
                             $existingBtbYarnReceived = \App\Models\ImportExport\LcYarnReceipt::where('btb_lc_id', $btbLcId)
-                                ->when($this->route('yarnReceipt'), function ($query) {
-                                    return $query->where('id', '!=', $this->route('yarnReceipt')->id);
+                                ->when($this->route('yarn_receipt'), function ($query) {
+                                    return $query->where('id', '!=', $this->route('yarn_receipt')->id);
                                 })
                                 ->sum('yarn_received_qty');
                             

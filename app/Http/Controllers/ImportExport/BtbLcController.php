@@ -98,7 +98,7 @@ class BtbLcController extends Controller
 
         // Update file status if no BTB LCs remain
         if ($file->btbLcs->isEmpty() && $file->status === 'btb_lc_opened') {
-            $file->updateStatus('export_lc_opened', 'All BTB LCs deleted', Auth::id());
+            $file->updateStatus('export_lc_opened', 'All BTB LCs deleted - Export LC status reverted', Auth::id());
         }
 
         return redirect()->route('import-export.files.show', $file)

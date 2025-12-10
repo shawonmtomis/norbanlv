@@ -289,92 +289,19 @@
                 </a>
                 <div class="collapse" id="sidebarImportExport">
                     <ul class="sub-menu">
-                        <!-- File Management -->
-                        <li class="side-nav-item">
-                            <a data-bs-toggle="collapse" href="#sidebarFiles" aria-expanded="false" aria-controls="sidebarFiles" class="side-nav-link">
-                                <span class="menu-icon"><i class="ti ti-files"></i></span>
-                                <span class="menu-text">File Management</span>
-                                <span class="menu-arrow"></span>
-                            </a>
-                            <div class="collapse" id="sidebarFiles">
-                                <ul class="sub-menu">
-                                    <li class="side-nav-item">
-                                        <a href="{{ route('import-export.files.index') }}" class="side-nav-link">
-                                            <span class="menu-text">All Files</span>
-                                        </a>
-                                    </li>
-                                    <li class="side-nav-item">
-                                        <a href="{{ route('import-export.files.create') }}" class="side-nav-link">
-                                            <span class="menu-text">Add New File</span>
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </li>
-                        
-                        <!-- Export LC -->
-                        <li class="side-nav-item">
-                            <a href="{{ route('import-export.files.index') }}?filter=export_lc" class="side-nav-link">
-                                <span class="menu-icon"><i class="ti ti-credit-card"></i></span>
-                                <span class="menu-text">Export LC</span>
-                            </a>
-                        </li>
-                        
-                        <!-- BTB LC -->
-                        <li class="side-nav-item">
-                            <a href="{{ route('import-export.files.index') }}?filter=btb_lc" class="side-nav-link">
-                                <span class="menu-icon"><i class="ti ti-receipt"></i></span>
-                                <span class="menu-text">BTB LC</span>
-                            </a>
-                        </li>
-                        
-                        <!-- Yarn Receipts -->
-                        <li class="side-nav-item">
-                            <a href="{{ route('import-export.files.index') }}?filter=yarn_receipt" class="side-nav-link">
-                                <span class="menu-icon"><i class="ti ti-package"></i></span>
-                                <span class="menu-text">Yarn Receipts</span>
-                            </a>
-                        </li>
-                        
-                        <!-- Export Bills -->
-                        <li class="side-nav-item">
-                            <a href="{{ route('import-export.files.index') }}?filter=export_bill" class="side-nav-link">
-                                <span class="menu-icon"><i class="ti ti-currency-dollar"></i></span>
-                                <span class="menu-text">Export Bills</span>
-                            </a>
-                        </li>
-                        
-                        <!-- Reports -->
-                        <li class="side-nav-item">
-                            <a data-bs-toggle="collapse" href="#sidebarImportExportReports" aria-expanded="false" aria-controls="sidebarImportExportReports" class="side-nav-link">
-                                <span class="menu-icon"><i class="ti ti-chart-line"></i></span>
-                                <span class="menu-text">Reports</span>
-                                <span class="menu-arrow"></span>
-                            </a>
-                            <div class="collapse" id="sidebarImportExportReports">
-                                <ul class="sub-menu">
-                                    <li class="side-nav-item">
-                                        <a href="{{ route('import-export.files.index') }}?status=pending" class="side-nav-link">
-                                            <span class="menu-text">Pending Files</span>
-                                        </a>
-                                    </li>
-                                    <li class="side-nav-item">
-                                        <a href="{{ route('import-export.files.index') }}?status=completed" class="side-nav-link">
-                                            <span class="menu-text">Completed Files</span>
-                                        </a>
-                                    </li>
-                                    <li class="side-nav-item">
-                                        <a href="{{ route('import-export.files.index') }}?status=realization" class="side-nav-link">
-                                            <span class="menu-text">Realization Summary</span>
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
+                            <li class="side-nav-item">
+                                <a href="{{ route('import-export.files.index') }}" class="side-nav-link">
+                                <span class="menu-text">View All Files</span>
+                                </a>
+                            </li>
+                            <li class="side-nav-item">
+                                <a href="{{ route('import-export.files.create') }}" class="side-nav-link">
+                                <span class="menu-text">Add New File</span>
+                           </a>
                         </li>
                     </ul>
                 </div>
-            </li>
-            
+            </li>            
             <li class="side-nav-item">
                 <a data-bs-toggle="collapse" href="#sidebarAssetManagement" aria-expanded="false" aria-controls="sidebarAssetManagement" class="side-nav-link">
                     <span class="menu-icon"><i class="ti ti-device-desktop"></i></span>

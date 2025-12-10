@@ -157,6 +157,43 @@ class File extends Model
     }
 
     // Status Update Logic
+    
+    /**
+     * Log an activity without changing file status.
+     */
+    public function logActivity(string $remarks, ?int $userId = null): void
+    {
+        try {
+            // Check for recent duplicate logs to prevent spam
+            $recentLog = LcStatusLog::where('file_id', $this->id)
+                ->where('remarks', $remarks)
+                ->where('created_at', '>=', now()->subMinutes(1))
+                ->first();
+                
+            if ($recentLog) {
+                \Log::warning("Duplicate activity log prevented", [
+                    'file_id' => $this->id,
+                    'remarks' => $remarks
+                ]);
+                return;
+            }
+            
+            LcStatusLog::create([
+                'file_id' => $this->id,
+                'status' => $this->status,
+                'new_status' => $this->status, // Same status
+                'remarks' => $remarks,
+                'updated_by' => $userId ?? auth()->id(),
+            ]);
+        } catch (\Exception $e) {
+            \Log::error("Failed to log activity", [
+                'file_id' => $this->id,
+                'remarks' => $remarks,
+                'error' => $e->getMessage()
+            ]);
+        }
+    }
+    
     public function updateStatus(?string $newStatus = null, ?string $remarks = null, ?int $userId = null): void
     {
         if ($newStatus === null) {

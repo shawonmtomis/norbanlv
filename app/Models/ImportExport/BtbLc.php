@@ -74,16 +74,21 @@ class BtbLc extends Model
     public function updateStatus(): void
     {
         $yarnReceived = $this->getYarnReceived();
+        $oldStatus = $this->status;
         
         if ($yarnReceived >= $this->btb_lc_qty_kgs) {
-            $this->status = 'closed';
+            $newStatus = 'closed';
         } elseif ($yarnReceived > 0) {
-            $this->status = 'partial';
+            $newStatus = 'partial';
         } else {
-            $this->status = 'open';
+            $newStatus = 'open';
         }
         
-        $this->save();
+        // Only save if status actually changed to prevent infinite loops
+        if ($oldStatus !== $newStatus) {
+            $this->status = $newStatus;
+            $this->saveQuietly(); // Use saveQuietly to avoid triggering events
+        }
     }
 
     // Accessors
@@ -95,21 +100,6 @@ class BtbLc extends Model
             'open' => 'danger', // Red
             default => 'secondary'
         };
-    }
-
-    // Boot method to update status when saved
-    protected static function boot()
-    {
-        parent::boot();
-
-        static::saved(function ($btbLc) {
-            $btbLc->updateStatus();
-            
-            // Update file status
-            if ($btbLc->file) {
-                $btbLc->file->updateStatus();
-            }
-        });
     }
 }
 

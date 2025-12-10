@@ -31,14 +31,15 @@ class YarnReceiptController extends Controller
 
             $receipt = LcYarnReceipt::create($validatedData);
 
-            // Update file status after yarn receipt creation
-            $file->refresh(); // Reload relationships
-            $file->updateStatus(null, 'Yarn receipt added: ' . ($validatedData['bill_entry_no'] ?? $validatedData['btmea_no']), Auth::id());
-
             // Update BTB LC status if btb_lc_id is provided
             if ($receipt->btb_lc_id) {
                 $receipt->btbLc->updateStatus();
             }
+
+            // Log yarn receipt creation activity (after BTB LC update to avoid conflicts)
+            $receiptInfo = $validatedData['bill_entry_no'] ?? $validatedData['btmea_no'];
+            $remarks = "Yarn receipt created - {$receiptInfo} (Qty: {$validatedData['yarn_received_qty']}) - File yarn balance updated";
+            $file->logActivity($remarks, Auth::id());
 
             return redirect()->route('import-export.files.show', $file)
                 ->with('success', 'Yarn receipt added successfully.');
@@ -78,14 +79,15 @@ class YarnReceiptController extends Controller
         $validatedData = $request->validated();
         $yarnReceipt->update($validatedData);
 
-        // Update file status after yarn receipt update
-        $file->refresh(); // Reload relationships
-        $file->updateStatus(null, 'Yarn receipt updated: ' . ($validatedData['bill_entry_no'] ?? $validatedData['btmea_no']) . ' (Qty: ' . $oldQty . ' → ' . $validatedData['yarn_received_qty'] . ')', Auth::id());
-
         // Update BTB LC status if btb_lc_id is provided
         if ($yarnReceipt->btb_lc_id) {
             $yarnReceipt->btbLc->updateStatus();
         }
+
+        // Log yarn receipt update activity (after BTB LC update to avoid conflicts)
+        $receiptInfo = $validatedData['bill_entry_no'] ?? $validatedData['btmea_no'];
+        $remarks = "Yarn receipt updated - {$receiptInfo} (Qty: {$oldQty} → {$validatedData['yarn_received_qty']}) - File yarn balance recalculated";
+        $file->logActivity($remarks, Auth::id());
 
         return redirect()->route('import-export.files.show', $file)
             ->with('success', 'Yarn receipt updated successfully.');
@@ -107,14 +109,14 @@ class YarnReceiptController extends Controller
         
         $yarnReceipt->delete();
 
-        // Update file status after yarn receipt deletion
-        $file->refresh(); // Reload relationships
-        $file->updateStatus(null, 'Yarn receipt deleted: ' . $receiptInfo . ' (Qty: ' . $deletedQty . ')', Auth::id());
-
         // Update BTB LC status if it was linked
         if ($btbLc) {
             $btbLc->updateStatus();
         }
+
+        // Log yarn receipt deletion activity (after BTB LC update to avoid conflicts)
+        $remarks = "Yarn receipt deleted - {$receiptInfo} (Qty: {$deletedQty}) - File yarn balance recalculated";
+        $file->logActivity($remarks, Auth::id());
 
         return redirect()->route('import-export.files.show', $file)
             ->with('success', 'Yarn receipt deleted successfully.');
@@ -146,14 +148,15 @@ class YarnReceiptController extends Controller
                 'received_date' => $request->received_date ?? now(),
             ]);
 
-            // Update file status after ERP sync
-            $file->refresh();
-            $file->updateStatus(null, 'Yarn receipt synced from ERP: ' . ($request->bill_entry_no ?? $request->btmea_no), auth()->id() ?? 1);
-
             // Update BTB LC status if btb_lc_id is provided
             if ($receipt->btb_lc_id && $receipt->btbLc) {
                 $receipt->btbLc->updateStatus();
             }
+
+            // Log ERP sync activity (after BTB LC update to avoid conflicts)
+            $receiptInfo = $request->bill_entry_no ?? $request->btmea_no;
+            $remarks = "Yarn receipt synchronized from ERP system - {$receiptInfo} (Qty: {$request->yarn_received_qty}) - File updated";
+            $file->logActivity($remarks, auth()->id() ?? 1);
 
             return response()->json([
                 'success' => true,

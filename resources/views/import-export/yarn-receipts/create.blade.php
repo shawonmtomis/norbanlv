@@ -73,7 +73,7 @@
                         <div class="row mb-3">
                             <div class="col-md-6">
                                 <label for="yarn_received_qty" class="form-label">Yarn Received Qty (Kgs) <span class="text-danger">*</span></label>
-                                <input type="number" step="0.001" class="form-control @error('yarn_received_qty') is-invalid @enderror" id="yarn_received_qty" name="yarn_received_qty" value="{{ old('yarn_received_qty') }}" min="0" required>
+                                <input type="number" step="0.01" class="form-control @error('yarn_received_qty') is-invalid @enderror" id="yarn_received_qty" name="yarn_received_qty" value="{{ old('yarn_received_qty') }}" min="0" required>
                                 @error('yarn_received_qty')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror

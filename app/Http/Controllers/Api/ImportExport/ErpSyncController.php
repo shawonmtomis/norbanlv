@@ -234,14 +234,15 @@ class ErpSyncController extends Controller
                 'received_date' => $request->received_date ?? now(),
             ]);
 
-            // Update file status after ERP sync
-            $file->refresh();
-            $file->updateStatus(null, 'Yarn receipt synced from ERP: ' . ($request->bill_entry_no ?? $request->btmea_no), 1);
-
             // Update BTB LC status if btb_lc_id is provided
             if ($receipt->btb_lc_id && $receipt->btbLc) {
                 $receipt->btbLc->updateStatus();
             }
+
+            // Log ERP sync activity (after BTB LC update to avoid conflicts)
+            $receiptInfo = $request->bill_entry_no ?? $request->btmea_no;
+            $remarks = "Yarn receipt synchronized from ERP system - {$receiptInfo} (Qty: {$request->yarn_received_qty}) - File updated";
+            $file->logActivity($remarks, 1);
 
             return response()->json([
                 'success' => true,

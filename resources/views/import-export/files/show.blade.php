@@ -24,7 +24,7 @@
     </div>
 
     <!-- File Info Card -->
-    <div class="row mb-4">
+    <div class="row mb-1">
         <div class="col-12">
             <div class="card">
                 <div class="card-header">
@@ -81,7 +81,7 @@
     </div>
 
     <!-- Export LCs Summary -->
-    <div class="row mb-4">
+    <div class="row mb-1">
         <div class="col-12">
             <div class="card">
                 <div class="card-header d-flex justify-content-between align-items-center">
@@ -151,79 +151,79 @@
         </div>
     </div>
 
-<!-- Yarn Summary Card -->
-<style>
-    .summary-card {
-        padding: 10px 12px !important;
-        border-width: 1.5px !important;
-    }
-    .summary-card h5 {
-        font-size: 14px;
-        margin-bottom: 4px;
-    }
-    .summary-card h3 {
-        font-size: 20px;
-        margin: 0;
-        font-weight: 600;
-    }
-    .balance-badge {
-        position: absolute;
-        top: 6px;
-        right: 10px;
-        font-size: 10px;
-        padding: 3px 6px;
-    }
-</style>
+    <!-- Yarn Summary Card -->
+    <style>
+        .summary-card {
+            padding: 10px 12px !important;
+            border-width: 1.5px !important;
+        }
+        .summary-card h5 {
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+        .summary-card h3 {
+            font-size: 20px;
+            margin: 0;
+            font-weight: 600;
+        }
+        .balance-badge {
+            position: absolute;
+            top: 6px;
+            right: 10px;
+            font-size: 10px;
+            padding: 3px 6px;
+        }
+    </style>
 
-<div class="row mb-4">
+    <div class="row mb-1">
 
-    <!-- Yarn Required -->
-    <div class="col-md-4">
-        <div class="card border-{{ $file->yarn_balance_color }} summary-card">
-            <div class="card-body text-center p-2">
-                <h5 class="text-muted">Yarn Required</h5>
-                <h3>{{ number_format($file->yarn_required, 2) }} Kgs</h3>
+        <!-- Yarn Required -->
+        <div class="col-md-4">
+            <div class="card border-{{ $file->yarn_balance_color }} summary-card">
+                <div class="card-body text-center p-2">
+                    <h5 class="text-muted">Yarn Required</h5>
+                    <h3>{{ number_format($file->yarn_required, 2) }} Kgs</h3>
+                </div>
             </div>
         </div>
-    </div>
 
-    <!-- Yarn Received -->
-    <div class="col-md-4">
-        <div class="card border-{{ $file->yarn_balance_color }} summary-card">
-            <div class="card-body text-center p-2">
-                <h5 class="text-muted">Yarn Received</h5>
-                <h3>{{ number_format($file->getTotalYarnReceived(), 2) }} Kgs</h3>
+        <!-- Yarn Received -->
+        <div class="col-md-4">
+            <div class="card border-{{ $file->yarn_balance_color }} summary-card">
+                <div class="card-body text-center p-2">
+                    <h5 class="text-muted">Yarn Received</h5>
+                    <h3>{{ number_format($file->getTotalYarnReceived(), 2) }} Kgs</h3>
+                </div>
             </div>
         </div>
-    </div>
 
-    <!-- Yarn Balance -->
-    <div class="col-md-4">
-        <div class="card border-{{ $file->yarn_balance_color }} summary-card position-relative">
-            
-            <!-- Top Right Status Badge -->
-            @if($yarnBalance == 0)
-                <span class="badge bg-success balance-badge">Complete</span>
-            @elseif($file->getTotalYarnReceived() > 0)
-                <span class="badge bg-warning balance-badge">Partial</span>
-            @else
-                <span class="badge bg-danger balance-badge">Pending</span>
-            @endif
+        <!-- Yarn Balance -->
+        <div class="col-md-4">
+            <div class="card border-{{ $file->yarn_balance_color }} summary-card position-relative">
+                
+                <!-- Top Right Status Badge -->
+                @if($yarnBalance == 0)
+                    <span class="badge bg-success balance-badge">Complete</span>
+                @elseif($file->getTotalYarnReceived() > 0)
+                    <span class="badge bg-warning balance-badge">Partial</span>
+                @else
+                    <span class="badge bg-danger balance-badge">Pending</span>
+                @endif
 
-            <div class="card-body text-center p-2">
-                <h5 class="text-muted">Yarn Balance</h5>
-                <h3 class="text-{{ $file->yarn_balance_color }}">
-                    {{ number_format($yarnBalance, 2) }} Kgs
-                </h3>
+                <div class="card-body text-center p-2">
+                    <h5 class="text-muted">Yarn Balance</h5>
+                    <h3 class="text-{{ $file->yarn_balance_color }}">
+                        {{ number_format($yarnBalance, 2) }} Kgs
+                    </h3>
+                </div>
             </div>
         </div>
-    </div>
 
-</div>
+    </div>
 
 
     <!-- BTB LC Summary Table -->
-    <div class="row mb-4">
+    <div class="row mb-1">
         <div class="col-12">
             <div class="card">
                 <div class="card-header d-flex justify-content-between align-items-center">
@@ -313,7 +313,7 @@
     </div>
 
     <!-- Yarn Receipts Summary Table -->
-    <div class="row mb-4">
+    <div class="row mb-1">
         <div class="col-12">
             <div class="card">
                 <div class="card-header d-flex justify-content-between align-items-center">
@@ -386,7 +386,7 @@
     </div>
 
     <!-- Export Bills Summary Table -->
-    <div class="row mb-4">
+    <div class="row mb-1">
         <div class="col-12">
             <div class="card">
                 <div class="card-header d-flex justify-content-between align-items-center">
@@ -488,7 +488,7 @@
     </div>
 
     <!-- Financial Realization Summary -->
-    <div class="row mb-4">
+    <div class="row mb-1">
         <div class="col-12">
             <div class="card border-{{ $file->pending_realization_color }}">
                 <div class="card-header">
@@ -530,7 +530,7 @@
     </div>
 
     <!-- Export Balance Summary -->
-    <div class="row mb-4">
+    <div class="row mb-1">
         <div class="col-12">
             <div class="card">
                 <div class="card-header">
@@ -561,7 +561,7 @@
     </div>
 
     <!-- Quick Actions -->
-    <div class="row mb-4">
+    <div class="row mb-1">
         <div class="col-12">
             <div class="card">
                 <div class="card-header">
@@ -598,42 +598,79 @@
     </div>
 
     <!-- Status History -->
-    @if($file->statusLogs && $file->statusLogs->count() > 0)
     <div class="row">
         <div class="col-12">
             <div class="card">
-                <div class="card-header">
+                <div class="card-header d-flex justify-content-between align-items-center">
                     <h4 class="card-title mb-0">
                         <i class="ti ti-history me-2"></i>Status History
                     </h4>
+                    <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#statusHistoryCollapse" aria-expanded="false">
+                        <i class="ti ti-chevron-down"></i>
+                    </button>
                 </div>
-                <div class="card-body">
-                    <div class="timeline">
-                        @foreach($file->statusLogs->sortByDesc('created_at') as $log)
-                            <div class="timeline-item">
-                                <div class="timeline-marker bg-{{ $log->new_status === 'realization_completed' ? 'success' : ($log->new_status === 'created' ? 'secondary' : 'primary') }}"></div>
-                                <div class="timeline-content">
-                                    <h6 class="mb-1">
-                                        <span class="badge bg-{{ $log->new_status === 'realization_completed' ? 'success' : ($log->new_status === 'created' ? 'secondary' : 'primary') }}">
-                                            {{ ucwords(str_replace('_', ' ', $log->new_status)) }}
-                                        </span>
-                                        <small class="text-muted ms-2">{{ $log->created_at->format('d M Y, g:i A') }}</small>
-                                    </h6>
-                                    @if($log->remarks)
-                                        <p class="text-muted mb-1">{{ $log->remarks }}</p>
-                                    @endif
-                                    @if($log->updater)
-                                        <small class="text-muted">Updated by: {{ $log->updater->name }}</small>
-                                    @endif
+                <div class="collapse" id="statusHistoryCollapse">
+                    <div class="card-body">
+                        @if($file->statusLogs && $file->statusLogs->count() > 0)
+                            <div class="timeline">
+                                @foreach($file->statusLogs->sortByDesc('created_at') as $log)
+                                    <div class="timeline-item">
+                                        <div class="timeline-marker bg-{{ $log->new_status === 'realization_completed' || $log->new_status === 'closed' ? 'success' : ($log->new_status === 'created' ? 'secondary' : 'primary') }}"></div>
+                                        <div class="timeline-content">
+                                            <h6 class="mb-1">
+                                                <span class="badge bg-{{ $log->new_status === 'realization_completed' || $log->new_status === 'closed' ? 'success' : ($log->new_status === 'created' ? 'secondary' : 'primary') }}">
+                                                    {{ ucwords(str_replace('_', ' ', $log->new_status)) }}
+                                                </span>
+                                                <small class="text-muted ms-2">{{ $log->created_at->format('d M Y, g:i A') }}</small>
+                                            </h6>
+                                            @if($log->remarks)
+                                                <p class="text-muted mb-1">{{ $log->remarks }}</p>
+                                            @endif
+                                            @if($log->updater)
+                                                <small class="text-muted">Updated by: {{ $log->updater->name }}</small>
+                                            @endif
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @else
+                            <div class="timeline">
+                                <!-- Current Status -->
+                                <div class="timeline-item">
+                                    <div class="timeline-marker bg-{{ $file->status === 'realization_completed' || $file->status === 'closed' ? 'success' : ($file->status === 'created' ? 'secondary' : 'primary') }}"></div>
+                                    <div class="timeline-content">
+                                        <h6 class="mb-1">
+                                            <span class="badge bg-{{ $file->status_badge }}">
+                                                {{ ucwords(str_replace('_', ' ', $file->status)) }}
+                                            </span>
+                                            <small class="text-muted ms-2">Current Status</small>
+                                        </h6>
+                                        <p class="text-muted mb-1">File is currently in {{ ucwords(str_replace('_', ' ', $file->status)) }} status</p>
+                                        <small class="text-muted">Last updated: {{ $file->updated_at->format('d M Y, g:i A') }}</small>
+                                    </div>
+                                </div>
+                                
+                                <!-- Created Status -->
+                                <div class="timeline-item">
+                                    <div class="timeline-marker bg-secondary"></div>
+                                    <div class="timeline-content">
+                                        <h6 class="mb-1">
+                                            <span class="badge bg-secondary">Created</span>
+                                            <small class="text-muted ms-2">{{ $file->created_at->format('d M Y, g:i A') }}</small>
+                                        </h6>
+                                        <p class="text-muted mb-1">File {{ $file->file_no }} was created</p>
+                                        @if($file->creator)
+                                            <small class="text-muted">Created by: {{ $file->creator->name }}</small>
+                                        @endif
+                                    </div>
                                 </div>
                             </div>
-                        @endforeach
+                        @endif
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    @endif
 @endsection
 
 <style>
