@@ -3,25 +3,76 @@
 @section('content')
     @include('layouts.partials.page-title', ['subtitle' => 'Import Export Statement', 'title' => 'File Summary: ' . $file->file_no])
 
-    <div class="row mb-3">
-        <div class="col-12">
-            <div class="d-flex justify-content-between align-items-center">
-                <div>
-                    <span class="badge bg-{{ $file->status_badge }} fs-6 me-2">
-                        {{ ucfirst(str_replace('_', ' ', $file->status)) }}
-                    </span>
-                    <a href="{{ route('import-export.files.edit', $file) }}" class="btn btn-sm btn-outline-primary">
-                        <i class="ti ti-pencil me-1"></i>Edit File
-                    </a>
-                </div>
-                <div>
-                    <a href="{{ route('import-export.files.index') }}" class="btn btn-sm btn-outline-secondary">
-                        <i class="ti ti-arrow-left me-1"></i>Back to List
-                    </a>
-                </div>
+<style>
+    .slim-btn {
+        font-size: 11px !important;
+        padding: 4px 10px !important;
+        line-height: 1.1 !important;
+        border-radius: 3px !important;
+    }
+</style>
+
+<div class="row mb-3">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+
+            <!-- LEFT SIDE : Status Badge -->
+            <div>
+                <span class="badge bg-{{ $file->status_badge }} fs-6">
+                    {{ ucfirst(str_replace('_', ' ', $file->status)) }}
+                </span>
+            </div>
+
+            <!-- RIGHT SIDE : ACTION BUTTONS -->
+            <div class="d-flex gap-1 flex-wrap justify-content-end">
+
+                <a href="{{ route('import-export.files.btb-lcs.create', $file) }}"
+                   class="btn btn-primary slim-btn">
+                    <i class="ti ti-plus"></i> BTB LC
+                </a>
+
+                <a href="{{ route('import-export.files.yarn-receipts.create', $file) }}"
+                   class="btn btn-success slim-btn">
+                    <i class="ti ti-plus"></i> Yarn Receipt
+                </a>
+
+                <a href="{{ route('import-export.files.export-bills.create', $file) }}"
+                   class="btn btn-info slim-btn">
+                    <i class="ti ti-plus"></i> Export Bill
+                </a>
+
+                @if(!$file->exportLc)
+                <a href="{{ route('import-export.files.export-lcs.create', $file) }}"
+                   class="btn btn-warning slim-btn">
+                    <i class="ti ti-plus"></i> Export LC
+                </a>
+                @endif
+
+                <a href="{{ route('import-export.files.export', $file) }}?format=pdf"
+                   class="btn btn-outline-secondary slim-btn">
+                    <i class="ti ti-file-type-pdf"></i> PDF
+                </a>
+
+                <a href="{{ route('import-export.files.export', $file) }}?format=excel"
+                   class="btn btn-outline-secondary slim-btn">
+                    <i class="ti ti-file-type-xls"></i> Excel
+                </a>
+
+                <a href="{{ route('import-export.files.edit', $file) }}"
+                   class="btn btn-outline-primary slim-btn">
+                    <i class="ti ti-pencil"></i> Edit
+                </a>
+
+                <a href="{{ route('import-export.files.index') }}"
+                   class="btn btn-outline-secondary slim-btn">
+                    <i class="ti ti-arrow-left"></i> Back
+                </a>
+
             </div>
         </div>
     </div>
+</div>
+
 
     <!-- File Info Card -->
     <div class="row mb-1">
@@ -32,50 +83,66 @@
                         <i class="ti ti-file me-2"></i>File Information
                     </h4>
                 </div>
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-3">
-                            <p class="mb-1"><strong>File No:</strong></p>
-                            <p class="text-muted">{{ $file->file_no }}</p>
-                        </div>
-                        <div class="col-md-3">
-                            <p class="mb-1"><strong>Factory:</strong></p>
-                            <p class="text-muted">{{ $file->factory ? $file->factory->name : 'N/A' }}</p>
-                        </div>
-                        <div class="col-md-3">
-                            <p class="mb-1"><strong>Buyer:</strong></p>
-                            <p class="text-muted">{{ $file->buyer ? $file->buyer->name : 'N/A' }}</p>
-                        </div>
-                        <div class="col-md-3">
-                            <p class="mb-1"><strong>Item:</strong></p>
-                            <p class="text-muted">{{ $file->item ? $file->item->name : 'N/A' }}</p>
-                        </div>
-                        <div class="col-md-3">
-                            <p class="mb-1"><strong>Bank:</strong></p>
-                            <p class="text-muted">{{ $file->bank ? $file->bank->name : 'N/A' }}</p>
-                        </div>
-                        <div class="col-md-3">
-                            <p class="mb-1"><strong>UD No:</strong></p>
-                            <p class="text-muted">{{ $file->ud_no ?? 'N/A' }}</p>
-                        </div>
-                        <div class="col-md-3">
-                            <p class="mb-1"><strong>UD Date:</strong></p>
-                            <p class="text-muted">{{ $file->ud_date ? $file->ud_date->format('d M Y') : 'N/A' }}</p>
-                        </div>
-                        <div class="col-md-3">
-                            <p class="mb-1"><strong>Job No:</strong></p>
-                            <p class="text-muted">{{ $file->job_no ?? 'N/A' }}</p>
-                        </div>
-                        <div class="col-md-3">
-                            <p class="mb-1"><strong>Shipment Start:</strong></p>
-                            <p class="text-muted">{{ $file->shipment_start_date ? $file->shipment_start_date->format('d M Y') : 'N/A' }}</p>
-                        </div>
-                        <div class="col-md-3">
-                            <p class="mb-1"><strong>Shipment End:</strong></p>
-                            <p class="text-muted">{{ $file->shipment_end_date ? $file->shipment_end_date->format('d M Y') : 'N/A' }}</p>
-                        </div>
-                    </div>
-                </div>
+                <div class="card-body p-2">
+    <div class="row g-0 border">
+        <!-- LEFT SIDE -->
+        <div class="col-md-6 border-end p-2">
+            <div class="row mb-1">
+                <div class="col-5 text-mid">File No :</div>
+                <div class="col-5 fw-bold text-small">{{ $file->file_no }}</div>
+            </div>
+
+            <div class="row mb-1">
+                <div class="col-5 text-mid">Factory :</div>
+                <div class="col-5 fw-bold text-small">{{ $file->factory->name ?? 'N/A' }}</div>
+            </div>
+
+            <div class="row mb-1">
+                <div class="col-5 text-mid">Item :</div>
+                <div class="col-5 fw-bold text-small">{{ $file->item->name ?? 'N/A' }}</div>
+            </div>
+
+            <div class="row mb-1">
+                <div class="col-5 text-mid">UD Date :</div>
+                <div class="col-5 fw-bold text-small">{{ $file->ud_date ? $file->ud_date->format('d M Y') : 'N/A' }}</div>
+            </div>
+
+            <div class="row mb-1">
+                <div class="col-5 text-mid">Shipment Start :</div>
+                <div class="col-5 fw-bold text-small">{{ $file->shipment_start_date ? $file->shipment_start_date->format('d M Y') : 'N/A' }}</div>
+            </div>
+        </div>
+
+        <!-- RIGHT SIDE -->
+        <div class="col-md-6 p-2">
+            <div class="row mb-1">
+                <div class="col-5 text-mid">Buyer :</div>
+                <div class="col-5 fw-bold text-small">{{ $file->buyer->name ?? 'N/A' }}</div>
+            </div>
+
+            <div class="row mb-1">
+                <div class="col-5 text-mid">Bank :</div>
+                <div class="col-5 fw-bold text-small">{{ $file->bank->name ?? 'N/A' }}</div>
+            </div>
+
+            <div class="row mb-1">
+                <div class="col-5 text-mid">UD No :</div>
+                <div class="col-5 fw-bold text-small">{{ $file->ud_no ?? 'N/A' }}</div>
+            </div>
+
+            <div class="row mb-1">
+                <div class="col-5 text-mid">Job No :</div>
+                <div class="col-5 fw-bold text-small">{{ $file->job_no ?? 'N/A' }}</div>
+            </div>
+
+            <div class="row mb-1">
+                <div class="col-5 text-mid">Shipment End :</div>
+                <div class="col-5 fw-bold text-small">{{ $file->shipment_end_date ? $file->shipment_end_date->format('d M Y') : 'N/A' }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
             </div>
         </div>
     </div>
@@ -88,8 +155,8 @@
                     <h4 class="card-title mb-0">
                         <i class="ti ti-file-export me-2"></i>Export LCs Summary ({{ $file->exportLcs->count() }})
                     </h4>
-                    <a href="{{ route('import-export.files.export-lcs.create', $file) }}" class="btn btn-sm btn-primary">
-                        <i class="ti ti-plus me-1"></i>Add Export LC
+                    <a href="{{ route('import-export.files.export-lcs.create', $file) }}" class="btn btn-xs btn-primary" style="font-size: 11px; padding: 2px 6px;">
+                        <i class="ti ti-plus" style="font-size: 10px;"></i>Add Export LC
                     </a>
                 </div>
                 <div class="card-body">
@@ -118,10 +185,10 @@
                                         <td>{{ $exportLc->per_pcs_yarn ? number_format($exportLc->per_pcs_yarn, 2) . ' Kgs' : '-' }}</td>
                                         <td>
                                             <div class="btn-group btn-group-sm">
-                                                <a href="{{ route('import-export.files.export-lcs.edit', [$file, $exportLc]) }}" class="btn btn-outline-primary btn-sm">
+                                                <a href="{{ route('import-export.files.export-lcs.edit', [$file, $exportLc]) }}" class="text-primary btn btn-sm btn-outline-primary p-0 border-0 bg-transparent">
                                                     <i class="ti ti-pencil"></i>
                                                 </a>
-                                                <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteExportLc({{ $exportLc->id }})">
+                                                <button type="button" class="text-danger btn btn-sm btn-outline-danger p-0 border-0 bg-transparent" onclick="deleteExportLc({{ $exportLc->id }})">
                                                     <i class="ti ti-trash"></i>
                                                 </button>
                                             </div>
@@ -230,28 +297,32 @@
                     <h4 class="card-title mb-0">
                         <i class="ti ti-file-import me-2"></i>BTB LC Summary
                     </h4>
-                    <a href="{{ route('import-export.files.btb-lcs.create', $file) }}" class="btn btn-sm btn-primary">
-                        <i class="ti ti-plus me-1"></i>Add BTB LC
+                    <a href="{{ route('import-export.files.btb-lcs.create', $file) }}" class="btn btn-xs btn-primary" style="font-size: 11px; padding: 2px 6px;">
+                        <i class="ti ti-plus" style="font-size: 10px;"></i>Add BTB LC
                     </a>
                 </div>
                 <div class="card-body">
                     @if($btbLcsWithSummary->count() > 0)
                         <div class="table-responsive" style="overflow-x: auto; white-space: nowrap;">
-                            <table class="table table-bordered table-hover" style="min-width: 1300px;">
+                            <table class="table table-bordered table-hover" style="min-width: 1700px;">
                                 <thead>
                                     <tr>
-                                        <th style="min-width: 120px;">BTB LC No</th>
-                                        <th style="min-width: 100px;">Date</th>
+                                        <th style="min-width: 100px;">BTB LC No</th>
+                                        <th style="min-width: 90px;">Date</th>
                                         <th style="min-width: 120px;">Export LC</th>
-                                        <th style="min-width: 120px;">Supplier</th>
-                                        <th style="min-width: 100px;">Qty (Kgs)</th>
-                                        <th style="min-width: 100px;">Value</th>
-                                        <th style="min-width: 100px;">RMG Qty</th>
-                                        <th style="min-width: 120px;">Yarn Received</th>
-                                        <th style="min-width: 100px;">Balance</th>
-                                        <th style="min-width: 100px;">Status</th>
+                                        <th style="min-width: 240px;">Supplier</th>
+                                        <th style="min-width: 100px;">Accessories Item</th>
+                                        <th style="min-width: 80px;">BTB Qtyx (Kgs)</th>
+                                        <th style="min-width: 80px;">BTB LC Value</th>
+                                        <th style="min-width: 80px;">RMG Qty</th>
+                                        <th style="min-width: 100px;">UD AMD No</th>
+                                        <th style="min-width: 70px;">Yarn Qty in UD (Kgs)</th>
+                                        <th style="min-width: 70px;">RMG Qty in UD (Kgs)</th>
+                                        <th style="min-width: 70px;">Yarn Received</th>
+                                        <th style="min-width: 70px;">Balance</th>
+                                        <th style="min-width: 50px;">Status</th>
                                         <th style="min-width: 200px;">Remarks</th>
-                                        <th style="min-width: 100px;">Actions</th>
+                                        <th style="min-width: 50px;">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -262,9 +333,13 @@
                                             <td>{{ $btbLc->btb_lc_date->format('d M Y') }}</td>
                                             <td>{{ $btbLc->exportLc ? $btbLc->exportLc->export_lc_no : 'N/A' }}</td>
                                             <td>{{ $btbLc->supplier ? $btbLc->supplier->name : 'N/A' }}</td>
+                                            <td>{{ $btbLc->accessories_item ?? 'N/A' }}</td>
                                             <td>{{ number_format($btbLc->btb_lc_qty_kgs, 2) }}</td>
                                             <td>${{ number_format($btbLc->btb_lc_value, 2) }}</td>
                                             <td>{{ number_format($btbLc->rmg_qty, 2) }}</td>
+                                            <td>{{ $btbLc->ud_amd_no ?? 'N/A' }}</td>
+                                            <td>{{ $btbLc->yarn_qty_in_ud ? number_format($btbLc->yarn_qty_in_ud, 2) : 'N/A' }}</td>
+                                            <td>{{ $btbLc->rmg_qty_in_ud ? number_format($btbLc->rmg_qty_in_ud, 2) : 'N/A' }}</td>
                                             <td>{{ number_format($item['yarn_received'], 2) }}</td>
                                             <td>{{ number_format($item['yarn_balance'], 2) }}</td>
                                             <td>
@@ -274,13 +349,13 @@
                                             </td>
                                             <td>{{ $btbLc->remarks ?? 'N/A' }}</td>
                                             <td>
-                                                <a href="{{ route('import-export.files.btb-lcs.edit', [$file, $btbLc]) }}" class="btn btn-sm btn-outline-primary">
+                                                <a href="{{ route('import-export.files.btb-lcs.edit', [$file, $btbLc]) }}" class="text-primary btn btn-sm btn-outline-primary p-0 border-0 bg-transparent">
                                                     <i class="ti ti-pencil"></i>
                                                 </a>
                                                 <form action="{{ route('import-export.files.btb-lcs.destroy', [$file, $btbLc]) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure?')">
                                                     @csrf
                                                     @method('DELETE')
-                                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    <button type="submit" class="text-danger btn btn-sm btn-outline-danger p-0 border-0 bg-transparent">
                                                         <i class="ti ti-trash"></i>
                                                     </button>
                                                 </form>
@@ -290,12 +365,15 @@
                                 </tbody>
                                 <tfoot>
                                     <tr class="table-info">
-                                        <th colspan="4">Total</th>
-                                        <th>{{ number_format($file->btbLcs->sum('btb_lc_qty_kgs'), 3) }}</th>
+                                        <th colspan="5">Total</th>
+                                        <th>{{ number_format($file->btbLcs->sum('btb_lc_qty_kgs'), 2) }}</th>
                                         <th>${{ number_format($file->btbLcs->sum('btb_lc_value'), 2) }}</th>
-                                        <th>{{ number_format($file->btbLcs->sum('rmg_qty'), 3) }}</th>
-                                        <th>{{ number_format($file->getTotalYarnReceived(), 3) }}</th>
-                                        <th>{{ number_format($yarnBalance, 3) }}</th>
+                                        <th>{{ number_format($file->btbLcs->sum('rmg_qty'), 2) }}</th>
+                                        <th>-</th>
+                                        <th>{{ $file->btbLcs->sum('yarn_qty_in_ud') ? number_format($file->btbLcs->sum('yarn_qty_in_ud'), 2) : 'N/A' }}</th>
+                                        <th>{{ $file->btbLcs->sum('rmg_qty_in_ud') ? number_format($file->btbLcs->sum('rmg_qty_in_ud'), 2) : 'N/A' }}</th>
+                                        <th>{{ number_format($file->getTotalYarnReceived(), 2) }}</th>
+                                        <th>{{ number_format($yarnBalance, 2) }}</th>
                                         <th colspan="3"></th>
                                     </tr>
                                 </tfoot>
@@ -320,8 +398,8 @@
                     <h4 class="card-title mb-0">
                         <i class="ti ti-package-import me-2"></i>Yarn Receipts Summary ({{ $file->yarnReceipts->count() }})
                     </h4>
-                    <a href="{{ route('import-export.files.yarn-receipts.create', $file) }}" class="btn btn-sm btn-primary">
-                        <i class="ti ti-plus me-1"></i>Add Yarn Receipt
+                    <a href="{{ route('import-export.files.yarn-receipts.create', $file) }}" class="btn btn-xs btn-primary" style="font-size: 11px; padding: 2px 6px;">
+                        <i class="ti ti-plus" style="font-size: 10px;"></i>Add Yarn Receipt
                     </a>
                 </div>
                 <div class="card-body">
@@ -330,14 +408,14 @@
                             <table class="table table-bordered table-hover" style="min-width: 1000px;">
                                 <thead>
                                     <tr>
-                                        <th style="min-width: 150px;">BTB LC</th>
+                                        <th style="min-width: 120px;">BTB LC</th>
                                         <th style="min-width: 120px;">Yarn Received Qty (Kgs)</th>
                                         <th style="min-width: 120px;">Received Date</th>
                                         <th style="min-width: 120px;">Bill Entry No</th>
                                         <th style="min-width: 120px;">BTMEA No</th>
                                         <th style="min-width: 120px;">Entry Date</th>
                                         <th style="min-width: 200px;">Remarks</th>
-                                        <th style="min-width: 100px;">Action</th>
+                                        <th style="min-width: 50px;">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -351,13 +429,13 @@
                                             <td>{{ $receipt->entry_date ? $receipt->entry_date->format('d M Y') : 'N/A' }}</td>
                                             <td>{{ $receipt->remarks ?? 'N/A' }}</td>
                                             <td>
-                                                <a href="{{ route('import-export.files.yarn-receipts.edit', [$file, $receipt]) }}" class="btn btn-sm btn-outline-primary">
+                                                <a href="{{ route('import-export.files.yarn-receipts.edit', [$file, $receipt]) }}" class="text-primary btn btn-sm btn-outline-primary p-0 border-0 bg-transparent">
                                                     <i class="ti ti-pencil"></i>
                                                 </a>
                                                 <form action="{{ route('import-export.files.yarn-receipts.destroy', [$file, $receipt]) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure?')">
                                                     @csrf
                                                     @method('DELETE')
-                                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    <button type="submit" class="text-danger btn btn-sm btn-outline-danger p-0 border-0 bg-transparent">
                                                         <i class="ti ti-trash"></i>
                                                     </button>
                                                 </form>
@@ -393,8 +471,8 @@
                     <h4 class="card-title mb-0">
                         <i class="ti ti-receipt me-2"></i>Export Bills / Invoices Summary
                     </h4>
-                    <a href="{{ route('import-export.files.export-bills.create', $file) }}" class="btn btn-sm btn-primary">
-                        <i class="ti ti-plus me-1"></i>Add Export Bill
+                    <a href="{{ route('import-export.files.export-bills.create', $file) }}" class="btn btn-xs btn-primary" style="font-size: 11px; padding: 2px 6px;">
+                        <i class="ti ti-plus" style="font-size: 10px;"></i>Add Export Bill
                     </a>
                 </div>
                 <div class="card-body">
@@ -403,26 +481,26 @@
                             <table class="table table-bordered table-hover" style="min-width: 2000px;">
                                 <thead>
                                     <tr>
-                                        <th style="min-width: 120px;">Invoice No</th>
-                                        <th style="min-width: 110px;">Invoice Date</th>
-                                        <th style="min-width: 100px;">Exp No</th>
-                                        <th style="min-width: 100px;">Exp Date</th>
-                                        <th style="min-width: 100px;">Export Qty</th>
-                                        <th style="min-width: 110px;">Net Weight</th>
-                                        <th style="min-width: 110px;">Invoice Value</th>
-                                        <th style="min-width: 120px;">Realized Amount</th>
-                                        <th style="min-width: 120px;">Realization Date</th>
-                                        <th style="min-width: 110px;">Short Realized</th>
+                                        <th style="min-width: 100px;">Invoice No</th>
+                                        <th style="min-width: 90px;">Invoice Date</th>
+                                        <th style="min-width: 60px;">Exp No</th>
+                                        <th style="min-width: 90px;">Exp Date</th>
+                                        <th style="min-width: 70px;">Export Qty</th>
+                                        <th style="min-width: 70px;">Net Weight</th>
+                                        <th style="min-width: 70px;">Invoice Value</th>
+                                        <th style="min-width: 70px;">Realized Amount</th>
+                                        <th style="min-width: 70px;">Realization Date</th>
+                                        <th style="min-width: 70px;">Short Realized</th>
                                         <th style="min-width: 100px;">BL/AWB</th>
-                                        <th style="min-width: 110px;">BL/AWB Date</th>
-                                        <th style="min-width: 110px;">Shipping Bill</th>
-                                        <th style="min-width: 130px;">Shipping Bill Date</th>
+                                        <th style="min-width: 90px;">BL/AWB Date</th>
+                                        <th style="min-width: 90px;">Shipping Bill</th>
+                                        <th style="min-width: 90px;">Shipping Bill Date</th>
                                         <th style="min-width: 100px;">Bank Bill</th>
-                                        <th style="min-width: 110px;">Bank Bill Date</th>
+                                        <th style="min-width: 90px;">Bank Bill Date</th>
                                         <th style="min-width: 120px;">Master LC No</th>
-                                        <th style="min-width: 120px;">Master LC Date</th>
+                                        <th style="min-width: 90px;">Master LC Date</th>
                                         <th style="min-width: 200px;">Remarks</th>
-                                        <th style="min-width: 100px;">Actions</th>
+                                        <th style="min-width: 50px;">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -448,13 +526,13 @@
                                             <td>{{ $bill->master_lc_date ? $bill->master_lc_date->format('d M Y') : 'N/A' }}</td>
                                             <td>{{ $bill->remarks ?? 'N/A' }}</td>
                                             <td>
-                                                <a href="{{ route('import-export.files.export-bills.edit', [$file, $bill]) }}" class="btn btn-sm btn-outline-primary">
+                                                <a href="{{ route('import-export.files.export-bills.edit', [$file, $bill]) }}" class="text-primary btn btn-sm btn-outline-primary p-0 border-0 bg-transparent">
                                                     <i class="ti ti-pencil"></i>
                                                 </a>
                                                 <form action="{{ route('import-export.files.export-bills.destroy', [$file, $bill]) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure?')">
                                                     @csrf
                                                     @method('DELETE')
-                                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    <button type="submit" class="text-danger btn btn-sm btn-outline-danger p-0 border-0 bg-transparent">
                                                         <i class="ti ti-trash"></i>
                                                     </button>
                                                 </form>
@@ -559,44 +637,6 @@
             </div>
         </div>
     </div>
-
-    <!-- Quick Actions -->
-    <div class="row mb-1">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header">
-                    <h4 class="card-title mb-0">
-                        <i class="ti ti-bolt me-2"></i>Quick Actions
-                    </h4>
-                </div>
-                <div class="card-body">
-                    <div class="d-flex gap-2 flex-wrap">
-                        <a href="{{ route('import-export.files.btb-lcs.create', $file) }}" class="btn btn-primary">
-                            <i class="ti ti-plus me-1"></i>Add BTB LC
-                        </a>
-                        <a href="{{ route('import-export.files.yarn-receipts.create', $file) }}" class="btn btn-success">
-                            <i class="ti ti-plus me-1"></i>Add Yarn Receipt
-                        </a>
-                        <a href="{{ route('import-export.files.export-bills.create', $file) }}" class="btn btn-info">
-                            <i class="ti ti-plus me-1"></i>Add Export Bill
-                        </a>
-                        @if(!$file->exportLc)
-                            <a href="{{ route('import-export.files.export-lcs.create', $file) }}" class="btn btn-warning">
-                                <i class="ti ti-plus me-1"></i>Add Export LC
-                            </a>
-                        @endif
-                        <a href="{{ route('import-export.files.export', $file) }}?format=pdf" class="btn btn-outline-secondary">
-                            <i class="ti ti-file-type-pdf me-1"></i>Export PDF
-                        </a>
-                        <a href="{{ route('import-export.files.export', $file) }}?format=excel" class="btn btn-outline-secondary">
-                            <i class="ti ti-file-type-xls me-1"></i>Export Excel
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- Status History -->
     <div class="row">
         <div class="col-12">

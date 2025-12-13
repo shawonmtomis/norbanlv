@@ -72,157 +72,6 @@
 
         <ul class="side-nav">
             <li class="side-nav-item">
-                <a data-bs-toggle="collapse" href="#sidebarEcommerce" aria-expanded="false" aria-controls="sidebarEcommerce" class="side-nav-link">
-                    <span class="menu-icon"><i class="ti ti-basket"></i></span>
-                    <span class="menu-text" data-lang="ecommerce">Ecommerce</span>
-                    <span class="menu-arrow"></span>
-                </a>
-                <div class="collapse" id="sidebarEcommerce">
-                    <ul class="sub-menu">
-                        <li class="side-nav-item">
-                            <a data-bs-toggle="collapse" href="#sidebarProducts" aria-expanded="false" aria-controls="sidebarProducts" class="side-nav-link">
-                                <span class="menu-text" data-lang="eco-products">Products</span>
-                                <span class="menu-arrow"></span>
-                            </a>
-                            <div class="collapse" id="sidebarProducts">
-                                <ul class="sub-menu">
-                                    <li class="side-nav-item">
-                                        <a href="{{ route('third', ['apps', 'ecommerce', 'products'])}}" class="side-nav-link">
-                                            <span class="menu-text" data-lang="eco-pro-list">Products</span>
-                                        </a>
-                                    </li>
-                                    <li class="side-nav-item">
-                                        <a href="{{ route('third', ['apps', 'ecommerce', 'product-grid'])}}" class="side-nav-link">
-                                            <span class="menu-text" data-lang="eco-pro-grid">Products Grid</span>
-                                        </a>
-                                    </li>
-                                    <li class="side-nav-item">
-                                        <a href="{{ route('third', ['apps', 'ecommerce', 'product-details'])}}" class="side-nav-link">
-                                            <span class="menu-text" data-lang="eco-pro-details">Product Details</span>
-                                        </a>
-                                    </li>
-                                    <li class="side-nav-item">
-                                        <a href="{{ route('third', ['apps', 'ecommerce', 'add-product'])}}" class="side-nav-link">
-                                            <span class="menu-text" data-lang="eco-pro-add">Add Product</span>
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </li>
-                        <li class="side-nav-item">
-                            <a href="{{ route('third', ['apps', 'ecommerce', 'categories'])}}" class="side-nav-link">
-                                <span class="menu-text" data-lang="eco-categories">Categories</span>
-                            </a>
-                        </li>
-                        <li class="side-nav-item">
-                            <a data-bs-toggle="collapse" href="#sidebarOrders" aria-expanded="false" aria-controls="sidebarOrders" class="side-nav-link">
-                                <span class="menu-text" data-lang="eco-orders">Orders</span>
-                                <span class="menu-arrow"></span>
-                            </a>
-                            <div class="collapse" id="sidebarOrders">
-                                <ul class="sub-menu">
-                                    <li class="side-nav-item">
-                                        <a href="{{ route('third', ['apps', 'ecommerce', 'orders'])}}" class="side-nav-link">
-                                            <span class="menu-text" data-lang="eco-orders-list">Orders</span>
-                                        </a>
-                                    </li>
-                                    <li class="side-nav-item">
-                                        <a href="{{ route('third', ['apps', 'ecommerce', 'order-details'])}}" class="side-nav-link">
-                                            <span class="menu-text" data-lang="eco-order-details">Order Details</span>
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </li>
-                        <li class="side-nav-item">
-                            <a href="{{ route('third', ['apps', 'ecommerce', 'customers'])}}" class="side-nav-link">
-                                <span class="menu-text" data-lang="eco-customers">Customers</span>
-                            </a>
-                        </li>
-
-                        <li class="side-nav-item">
-                            <a data-bs-toggle="collapse" href="#sidebarSellers" aria-expanded="false" aria-controls="sidebarSellers" class="side-nav-link">
-                                <span class="menu-text" data-lang="eco-sellers"> Sellers </span>
-                                <span class="menu-arrow"></span>
-                            </a>
-                            <div class="collapse" id="sidebarSellers">
-                                <ul class="sub-menu">
-                                    <li class="side-nav-item">
-                                        <a href="{{ route('third', ['apps', 'ecommerce', 'sellers'])}}" class="side-nav-link">
-                                            <span class="menu-text" data-lang="eco-sellers-list">Sellers</span>
-                                        </a>
-                                    </li>
-                                    <li class="side-nav-item">
-                                        <a href="{{ route('third', ['apps', 'ecommerce', 'seller-details'])}}" class="side-nav-link">
-                                            <span class="menu-text" data-lang="eco-sellers-details">Sellers Details</span>
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </li>
-
-                        <li class="side-nav-item">
-                            <a href="{{ route('third', ['apps', 'ecommerce', 'review'])}}" class="side-nav-link">
-                                <span class="menu-text" data-lang="eco-reviews">Reviews</span>
-                            </a>
-                        </li>
-
-                        <li class="side-nav-item">
-                            <a data-bs-toggle="collapse" href="#sidebarReports" aria-expanded="false" aria-controls="sidebarReports" class="side-nav-link">
-                                <span class="menu-text" data-lang="eco-reports"> Reports </span>
-                                <span class="menu-arrow"></span>
-                            </a>
-                            <div class="collapse" id="sidebarReports">
-                                <ul class="sub-menu">
-                                    <li class="side-nav-item">
-                                        <a href="{{ route('third', ['apps', 'ecommerce', 'product-view'])}}" class="side-nav-link">
-                                            <span class="menu-text" data-lang="eco-pro-views">Product Views</span>
-                                        </a>
-                                    </li>
-                                    <li class="side-nav-item">
-                                        <a href="{{ route('third', ['apps', 'ecommerce', 'sales'])}}" class="side-nav-link">
-                                            <span class="menu-text" data-lang="eco-pro-sales">Sales</span>
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </li>
-                    </ul>
-                </div>
-            </li>
-
-            <li class="side-nav-item">
-                <a data-bs-toggle="collapse" href="#sidebarEmail" aria-expanded="false" aria-controls="sidebarEmail" class="side-nav-link">
-                    <span class="menu-icon"><i class="ti ti-mail"></i></span>
-                    <span class="menu-text" data-lang="email">Email</span>
-                    <span class="badge text-bg-danger">New</span>
-                    <span class="menu-arrow"></span>
-                </a>
-                <div class="collapse" id="sidebarEmail">
-                    <ul class="sub-menu">
-                        <li class="side-nav-item">
-                            <a href="{{ route('third', ['apps', 'email' ,'inbox'])}}" class="side-nav-link">
-                                <span class="menu-icon"><i class="ti ti-inbox"></i></span>
-                                <span class="menu-text" data-lang="email-inbox">Inbox</span>
-                            </a>
-                        </li>
-                        <li class="side-nav-item">
-                            <a href="{{ route('third', ['apps', 'email' ,'details'])}}" class="side-nav-link">
-                                <span class="menu-icon"><i class="ti ti-mail-opened"></i></span>
-                                <span class="menu-text" data-lang="email-details">Details</span>
-                            </a>
-                        </li>
-                        <li class="side-nav-item">
-                            <a href="{{ route('third', ['apps', 'email' ,'compose'])}}" class="side-nav-link">
-                                <span class="menu-icon"><i class="ti ti-edit"></i></span>
-                                <span class="menu-text" data-lang="email-compose">Compose</span>
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-            </li>
-
-            <li class="side-nav-item">
                 <a data-bs-toggle="collapse" href="#sidebarKnitWoven" aria-expanded="false" aria-controls="sidebarKnitWoven" class="side-nav-link">
                     <span class="menu-icon"><i class="ti ti-file-text"></i></span>
                     <span class="menu-text">Knit Woven</span>
@@ -367,7 +216,48 @@
                     </ul>
                 </div>
             </li>
+            <!-- Chat links -->
+            <li class="side-nav-item">
+                <a data-bs-toggle="collapse" href="#sidebarChat" aria-expanded="false" aria-controls="sidebarChat" class="side-nav-link">
+                    <span class="menu-icon"><i class="ti ti-message-circle"></i></span>
+                    <span class="menu-text" data-lang="official chat">Official Chat</span>
+                    <span class="menu-arrow"></span>
+                </a>
 
+                <div class="collapse" id="sidebarChat">
+                    <ul class="sub-menu">
+                        <li class="side-nav-item">
+                            <a href="{{ route('chat.index') }}" class="side-nav-link">
+                                <span class="menu-icon"><i class="ti ti-message-circle"></i></span>
+                                <span class="menu-text" data-lang="chat-app"> Chat</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+            <li class="side-nav-item">
+                <a data-bs-toggle="collapse" href="#sidebarEmail" aria-expanded="false" aria-controls="sidebarEmail" class="side-nav-link">
+                    <span class="menu-icon"><i class="ti ti-mail"></i></span>
+                    <span class="menu-text" data-lang="email">Official Email</span>
+                    <span class="menu-arrow"></span>
+                </a>
+                <div class="collapse" id="sidebarEmail">
+                    <ul class="sub-menu">
+                        <li class="side-nav-item">
+                            <a href="{{ route('third', ['apps', 'email' ,'inbox'])}}" class="side-nav-link">
+                                <span class="menu-icon"><i class="ti ti-inbox"></i></span>
+                                <span class="menu-text" data-lang="email-inbox">Inbox</span>
+                            </a>
+                        </li>
+                            <li class="side-nav-item">
+                            <a href="{{ route('third', ['apps', 'email' ,'compose'])}}" class="side-nav-link">
+                                <span class="menu-icon"><i class="ti ti-edit"></i></span>
+                                <span class="menu-text" data-lang="email-compose">Compose</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </li>
             <li class="side-nav-item">
                 <a data-bs-toggle="collapse" href="#sidebarSystem" aria-expanded="false" aria-controls="sidebarSystem" class="side-nav-link">
                     <span class="menu-icon"><i class="ti ti-settings"></i></span>
@@ -445,7 +335,7 @@
                         </li>
                         <li class="side-nav-item">
                             <a href="{{ route('system.banks.index') }}" class="side-nav-link">
-                                <span class="menu-icon"><i class="ti ti-bank"></i></span>
+                                <span class="menu-icon"><i class="ti ti-building-bank"></i></span>
                                 <span class="menu-text">Banks</span>
                             </a>
                         </li>
@@ -868,25 +758,6 @@
                     </ul>
                 </div>
             </li> 
-            <!-- Chat links -->
-            <li class="side-nav-item">
-                <a data-bs-toggle="collapse" href="#sidebarChat" aria-expanded="false" aria-controls="sidebarChat" class="side-nav-link">
-                    <span class="menu-icon"><i class="ti ti-message-circle"></i></span>
-                    <span class="menu-text" data-lang="official chat">Official Chat</span>
-                    <span class="menu-arrow"></span>
-                </a>
-
-                <div class="collapse" id="sidebarChat">
-                    <ul class="sub-menu">
-                        <li class="side-nav-item">
-                            <a href="{{ route('chat.index') }}" class="side-nav-link">
-                                <span class="menu-icon"><i class="ti ti-message-circle"></i></span>
-                                <span class="menu-text" data-lang="chat-app"> Chat</span>
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-            </li>
             <li class="side-nav-item">
                 <a data-bs-toggle="collapse" href="#sidebarUsers" aria-expanded="false" aria-controls="sidebarUsers" class="side-nav-link">
                     <i class="ti ti-users"></i>
