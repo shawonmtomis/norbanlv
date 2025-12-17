@@ -1,3 +1,5 @@
+# Norban Group Enterprise Manufacturing Management System
+
 <p align="center">
   <a href="https://norbangroup.com" target="_blank">
     <img src="https://norbangroup.com/wp-content/uploads/2024/12/dark_logo.png" 
@@ -5,49 +7,443 @@
   </a>
 </p>
 
+<p align="center">
+  <img src="https://img.shields.io/badge/Laravel-12.0-red?style=for-the-badge&logo=laravel" alt="Laravel">
+  <img src="https://img.shields.io/badge/PHP-8.2+-blue?style=for-the-badge&logo=php" alt="PHP">
+  <img src="https://img.shields.io/badge/Bootstrap-5.3-purple?style=for-the-badge&logo=bootstrap" alt="Bootstrap">
+  <img src="https://img.shields.io/badge/Vite-6.2-green?style=for-the-badge&logo=vite" alt="Vite">
+</p>
 
-## Developer
+## 📋 Table of Contents
 
-Md Shawonoor Rahman, Md Safayet Al Hossain,  Md Jakir Hossain
+- [About](#about)
+- [Features](#features)
+- [Technology Stack](#technology-stack)
+- [Prerequisites](#prerequisites)
+- [Installation](#installation)
+- [Configuration](#configuration)
+- [Usage](#usage)
+- [API Documentation](#api-documentation)
+- [Testing](#testing)
+- [Deployment](#deployment)
+- [Contributing](#contributing)
+- [License](#license)
+- [Support](#support)
 
-## License
+## 🚀 About
 
-Norban Group of Companies
+**Norban Group** is a comprehensive enterprise-level Laravel application designed specifically for managing apparel manufacturing operations. This system streamlines complex business processes including requisitions, inventory management, asset tracking, production monitoring, and team collaboration through an integrated chat system.
 
+### 🎯 Key Objectives
 
+- **Streamline Manufacturing Operations**
+- **Enhance Inventory Management**  
+- **Improve Team Collaboration**
+- **Real-time Production Monitoring**
+- **Comprehensive Asset Management**
 
-## Executive Summary
+## ✨ Features
 
-**Project Name:** NorbanLV  
-**Framework:** Laravel 12.0  
-**PHP Version:** ^8.2  
-**Database:** SQLite (with MySQL support configured)  
-**Frontend:** Bootstrap 5, Vite, JavaScript/SCSS  
-**Date Reviewed:** December 2025
+### 🏭 Core Business Modules
 
-This is a comprehensive enterprise-level Laravel application for managing apparel manufacturing operations, including requisitions, inventory, assets, chat functionality, and extensive module-based configuration management.
+#### 📦 Requisitions Management
+- **Knit Yarn Requisitions** - Complex yarn requirement tracking
+- **Woven Fabric Requisitions** - Fabric inventory management
+- **Accessories Requisitions** - Accessories and trim management
+- **Advanced Pivot System** with approval workflows
+- **Bulk Operations** and data export capabilities
+
+#### 💼 Asset Management
+- Complete asset lifecycle tracking
+- Maintenance scheduling and ticket management
+- Audit sessions with detailed reporting
+- Depreciation calculations and schedules
+- Vendor relationship management
+
+#### 📊 Import/Export Management
+- Export LC (Letter of Credit) tracking
+- BTB LC management
+- Yarn receipt monitoring
+- Export bill processing
+- ERP integration APIs
+
+#### 💬 Real-time Communication
+- Instant messaging system
+- Group conversations
+- File attachments and media sharing
+- Message reactions and starring
+- Online presence tracking
+- Conversation pinning and archiving
+
+#### 🎨 Production Management
+- Style and order management
+- Sample status tracking (13 different stages)
+- Production status workflows
+- Bulk hanger management
+- Quality control integration
+
+#### 🧵 Material Management
+- Yarn inventory tracking
+- Fabric type and finish management
+- Trims and accessories catalog
+- Supplier rating and evaluation
+- Price management systems
+
+### 🛡️ Security & Access Control
+
+- **Role-Based Access Control (RBAC)**
+- **Laravel Policies** for fine-grained permissions
+- **Multi-level user hierarchy**
+- **Secure authentication system**
+- **Activity logging and audit trails**
+
+### 📱 User Interface
+
+- **Responsive Bootstrap 5 Design**
+- **Interactive Dashboards** with real-time charts
+- **Advanced Data Tables** with filtering and export
+- **Modern UI Components** (Select2, Flatpickr, Quill Editor)
+- **Dark/Light Theme Support**
+
+## 🛠️ Technology Stack
+
+### Backend Technologies
+- **Framework:** Laravel 12.0
+- **Language:** PHP 8.2+
+- **Database:** SQLite (default) / MySQL (configurable)
+- **ORM:** Eloquent
+- **Authentication:** Laravel Sanctum
+- **Broadcasting:** Laravel Echo (for real-time features)
+- **Queue:** Database/Redis (configurable)
+
+### Frontend Technologies
+- **CSS Framework:** Bootstrap 5.3.6
+- **Build Tool:** Vite 6.2.4
+- **JavaScript:** Vanilla JS + jQuery 3.7.1
+- **Charts:** ApexCharts, ECharts
+- **Data Tables:** DataTables.net
+- **UI Components:** Select2, Flatpickr, Quill, Tagify
+
+### Development Tools
+- **Code Style:** Laravel Pint
+- **Testing:** PHPUnit
+- **Development:** Laravel Sail (Docker)
+- **Monitoring:** Laravel Telescope (optional)
+
+## 📋 Prerequisites
+
+Before installing NorbanLV, ensure your system meets the following requirements:
+
+- **PHP:** >= 8.2
+- **Composer:** >= 2.0
+- **Node.js:** >= 18.0
+- **npm:** >= 9.0
+- **Database:** SQLite (default) or MySQL >= 8.0
+- **Web Server:** Apache/Nginx
+- **Memory:** Minimum 512MB PHP memory limit
+
+## ⚙️ Installation
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/norbangroup/norbanlv.git
+cd norbanlv
+```
+
+### 2. Install PHP Dependencies
+
+```bash
+composer install
+```
+
+### 3. Install Node.js Dependencies
+
+```bash
+npm install
+```
+
+### 4. Environment Configuration
+
+```bash
+# Copy environment file
+cp .env.example .env
+
+# Generate application key
+php artisan key:generate
+```
+
+### 5. Database Setup
+
+```bash
+# Run migrations
+php artisan migrate
+
+# Seed the database
+php artisan db:seed
+```
+
+### 6. Build Frontend Assets
+
+```bash
+# Development build
+npm run dev
+
+# Production build
+npm run build
+```
+
+### 7. Start Development Server
+
+```bash
+# PHP built-in server
+php artisan serve
+
+# Or with Laravel Sail
+./vendor/bin/sail up -d
+```
+
+### Database Configuration
+
+#### Using SQLite (Default)
+```bash
+touch database/database.sqlite
+php artisan migrate
+```
+
+#### Using MySQL
+1. Create a MySQL database
+2. Update `.env` with MySQL credentials
+3. Run migrations: `php artisan migrate`
+
+### Default Admin User
+
+After seeding, use these credentials:
+
+- **Email:** admin@norbangroup.com
+- **Password:** password123
+
+## 🚦 Usage
+
+### Accessing the Application
+
+1. **Login:** Navigate to `/auth1/login`
+2. **Dashboard:** Main dashboard at `/`
+3. **Modules:** Access via sidebar navigation
+
+### Key Workflows
+
+#### Creating a Requisition
+1. Navigate to **Requisitions** → **Knit/Woven**
+2. Click **"Add New Requisition"**
+3. Fill required fields (Buyer, Style, etc.)
+4. Submit for approval workflow
+
+#### Managing Assets
+1. Go to **Assets** → **Assets Management**
+2. Add new assets with details
+3. Assign to departments/users
+4. Track maintenance and depreciation
+
+#### Using Chat System
+1. Click on **Chat** icon in top navigation
+2. Start new conversation or join existing
+3. Send messages, files, and reactions
+4. Pin important conversations
+
+## 📚 API Documentation
+
+### API Endpoints
+
+#### Import/Export APIs
+```bash
+# File sync
+POST /api/import-export/files/sync
+
+# Export LC sync
+POST /api/import-export/export-lcs/sync
+
+# BTB LC sync
+POST /api/import-export/btb-lcs/sync
+
+# Yarn receipts
+POST /api/import-export/yarn-receipts/sync
+```
+
+#### Authentication
+All API endpoints require authentication via Laravel Sanctum:
+
+```bash
+# Get user token
+POST /api/auth/login
+Authorization: Bearer {token}
+```
+
+### Rate Limiting
+- **API:** 60 requests per minute
+- **Chat:** 120 requests per minute
+
+## 🧪 Testing
+
+### Running Tests
+
+```bash
+# Run all tests
+php artisan test
+
+# Run specific test suite
+php artisan test --testsuite=Feature
+
+# Run with coverage
+php artisan test --coverage
+```
+
+### Test Database
+
+Tests use SQLite in-memory database by default. Configure in `phpunit.xml`:
+
+```xml
+<env name="DB_CONNECTION" value="sqlite"/>
+<env name="DB_DATABASE" value=":memory:"/>
+```
+
+## 🚀 Deployment
+
+### Production Deployment
+
+#### 1. Environment Setup
+```bash
+# Set production environment
+APP_ENV=production
+APP_DEBUG=false
+
+# Configure production database
+DB_CONNECTION=mysql
+DB_HOST=your-production-host
+DB_DATABASE=norbanlv_prod
+```
+
+#### 2. Optimization
+```bash
+# Cache configuration
+php artisan config:cache
+
+# Cache routes
+php artisan route:cache
+
+# Cache views
+php artisan view:cache
+
+# Optimize autoloader
+composer install --optimize-autoloader --no-dev
+```
+
+#### 3. Build Assets
+```bash
+npm run build
+```
+
+#### 4. Web Server Configuration
+
+**Apache (.htaccess)**
+```apache
+RewriteEngine On
+RewriteCond %{REQUEST_URI} !^/public/
+RewriteRule ^(.*)$ /public/$1 [L]
+```
+
+**Nginx**
+```nginx
+location / {
+    try_files $uri $uri/ /index.php?$query_string;
+}
+
+location ~ \.php$ {
+    fastcgi_pass unix:/var/run/php/php8.2-fpm.sock;
+    fastcgi_index index.php;
+    fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+    include fastcgi_params;
+}
+```
+
+### Docker Deployment
+
+```dockerfile
+FROM php:8.2-fpm
+
+# Install dependencies and configure
+RUN docker-php-ext-install pdo pdo_mysql
+COPY . /var/www/html
+WORKDIR /var/www/html
+
+RUN composer install --optimize-autoloader --no-dev
+RUN php artisan config:cache
+```
+
+## 🤝 Contributing
+
+We welcome contributions! Please follow these guidelines:
+
+### Development Setup
+
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature/amazing-feature`
+3. Make your changes
+4. Run tests: `php artisan test`
+5. Commit changes: `git commit -m 'Add amazing feature'`
+6. Push to branch: `git push origin feature/amazing-feature`
+7. Create a Pull Request
+
+### Coding Standards
+
+- Follow **PSR-12** coding standards
+- Use **Laravel Pint** for code formatting: `./vendor/bin/pint`
+- Write tests for new features
+- Update documentation as needed
+
+### Commit Convention
+
+```
+feat: add new feature
+fix: bug fix
+docs: documentation update
+style: formatting changes
+refactor: code refactoring
+test: add tests
+chore: maintenance tasks
+```
+
+## 📄 License
+
+This project is proprietary software owned by **Norban Group of Companies**.
+
+**All Rights Reserved** - Unauthorized copying, distribution, or modification is strictly prohibited.
+
+For licensing inquiries, contact: [info@norbangroup.com](mailto:info@norbangroup.com)
+
+## 👥 Development Team
+
+- **Md Shawonoor Rahman** - Lead Developer
+- **Md Safayet Al Hossain** - Backend & Frontend Developer
+- **Md Jakir Hossain** - Backend & Frontend Developer
+
+## 🆘 Support
+
+### System Requirements Issues
+
+If you encounter installation issues:
+
+1. Verify PHP version: `php -v`
+2. Check extensions: `php -m`
+3. Verify Composer: `composer --version`
+4. Check file permissions: `chmod -R 755 storage bootstrap/cache`
 
 ---
 
-## 1. Project Architecture
-
-### 1.1 Technology Stack
-
-**Backend:**
-- Laravel 12.0 (latest version)
-- PHP 8.2+
-- SQLite (default) with MySQL support
-- Eloquent ORM
-- Laravel Policies for authorization
-- Event-driven architecture (chat module)
-
-**Frontend:**
-- Bootstrap 5.3.6
-- Vite 6.2.4 (build tool)
-- jQuery 3.7.1
-- DataTables (extensive use)
-- ApexCharts & ECharts
-- Multiple UI libraries (Select2, Flatpickr, Quill, etc.)
+<p align="center">
+  <strong>Built with ❤️ by the Norban Group Development Team</strong><br>
+  <em>Empowering Manufacturing Excellence Through Technology</em>
+</p>
 
 **Development Tools:**
 - Laravel Pint (code formatting)
