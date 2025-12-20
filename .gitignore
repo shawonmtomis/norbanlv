@@ -1,8 +1,10 @@
 .vs
 .vscode
 .idea
+node_modules
 /node_modules
 /vendor
+vendor
 /database/*.sqlite
 /database/*.sqlite-wal
 /database/*.sqlite-shm
