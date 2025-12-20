@@ -281,6 +281,17 @@
                         </div>
                     </div>
                     <div class="wa-chat-header-actions">
+                        <div id="connectionStatus" class="me-2" style="display: none;">
+                            <span class="badge bg-success" id="statusConnected" style="display: none;">
+                                <i class="ti ti-wifi"></i> Connected
+                            </span>
+                            <span class="badge bg-warning" id="statusConnecting" style="display: none;">
+                                <i class="ti ti-loader"></i> Connecting...
+                            </span>
+                            <span class="badge bg-danger" id="statusDisconnected" style="display: none;">
+                                <i class="ti ti-wifi-off"></i> Disconnected
+                            </span>
+                        </div>
                         <button id="messageSearchBtn" class="btn btn-sm" title="Search messages"><i class="ti ti-search"></i></button>
                         <button id="groupInfoBtn" class="btn btn-sm" title="Group info"><i class="ti ti-users"></i></button>
                     </div>
@@ -492,16 +503,80 @@
         // Make authUserId globally available for enhanced chat
         window.authUserId = authUserId;
 
+        // Connection stability tracking
+        let isProcessingMessage = false;
+        let lastProcessedMessageId = null;
+        
+        // Real-time support: temporarily disabled to fix disconnection issue
+        const ENABLE_REALTIME = false;
+        const DEBUG_REALTIME = true;
+        function debugLog(msg, data = null) {
+            if (DEBUG_REALTIME) {
+                console.log('[Chat Debug]', msg, data || '');
+            }
+        }
+
+        // Connection status management
+        function updateConnectionStatus(status) {
+            const statusContainer = document.getElementById('connectionStatus');
+            const connected = document.getElementById('statusConnected');
+            const connecting = document.getElementById('statusConnecting');
+            const disconnected = document.getElementById('statusDisconnected');
+            
+            if (statusContainer) {
+                statusContainer.style.display = 'block';
+                
+                // Hide all status indicators
+                connected.style.display = 'none';
+                connecting.style.display = 'none';
+                disconnected.style.display = 'none';
+                
+                // Show appropriate status
+                switch (status) {
+                    case 'connected':
+                        connected.style.display = 'inline-block';
+                        break;
+                    case 'connecting':
+                        connecting.style.display = 'inline-block';
+                        break;
+                    case 'disconnected':
+                        disconnected.style.display = 'inline-block';
+                        break;
+                }
+            }
+        }
+
         // Initialise after DOM ready
         document.addEventListener('DOMContentLoaded', () => {
             applyTheme(currentTheme);
             loadConversations();
             bindEvents();
             
+            // Initialize real-time functionality only if enabled
+            if (ENABLE_REALTIME) {
+                setupPusher();
+                debugLog('Chat initialized with real-time support');
+            } else {
+                debugLog('Chat initialized without real-time support (polling mode)');
+            }
+            
             // Expose functions globally for enhanced chat
             window.loadMessages = loadMessages;
             window.loadConversations = loadConversations;
             window.showToast = showToast;
+            
+            // Set up periodic refresh fallback for better real-time experience
+            setInterval(() => {
+                if (activeConversationId && document.visibilityState === 'visible') {
+                    // If real-time is disabled, refresh messages more frequently
+                    if (!ENABLE_REALTIME) {
+                        loadMessages(activeConversationId);
+                    }
+                    // Silently refresh conversations to sync latest data
+                    loadConversations();
+                    debugLog('Periodic refresh executed');
+                }
+            }, ENABLE_REALTIME ? 30000 : 3000); // 3 seconds when polling, 30 seconds with real-time
         });
 
         function applyTheme(theme) {
@@ -1161,45 +1236,75 @@
             if (!body) {
                 return;
             }
+            
+            debugLog('Sending message:', { body, conversationId: activeConversationId });
+            
+            // Clear input immediately for better UX
             input.value = '';
+            
             try {
-            // Build payload, including reply or forward info
-            const payload = { body: body };
-            if (replyToMessageId) {
-                payload.parent_id = replyToMessageId;
-            }
-            if (forwardMessageId) {
-                payload.forwarded_from_id = forwardMessageId;
-            }
-            const resp = await fetch(`/chat/conversations/${activeConversationId}/messages`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                },
-                body: JSON.stringify(payload)
-            });
+                // Temporarily disable message processing to prevent conflicts
+                isProcessingMessage = true;
+                
+                // Build payload, including reply or forward info
+                const payload = { body: body };
+                if (replyToMessageId) {
+                    payload.parent_id = replyToMessageId;
+                }
+                if (forwardMessageId) {
+                    payload.forwarded_from_id = forwardMessageId;
+                }
+                
+                const resp = await fetch(`/chat/conversations/${activeConversationId}/messages`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!resp.ok) {
+                    throw new Error('Failed to send message');
+                }
+
                 const msg = await resp.json();
-                // Append the new message
+                debugLog('Message sent successfully:', msg);
+                
+                // Set last processed message to prevent duplicate from real-time event
+                lastProcessedMessageId = msg.id;
+                
+                // Append the new message immediately (real-time will handle others)
                 renderMessages([msg], false);
+                
                 // Scroll to bottom
                 const listEl = document.getElementById('messageList');
-                listEl.scrollTop = listEl.scrollHeight;
-                // reload conversations to update last message snippet
-                loadConversations();
+                if (listEl) {
+                    listEl.scrollTop = listEl.scrollHeight;
+                }
+                
+                // Use throttled conversation list refresh
+                throttledLoadConversations();
 
                 // If we were replying, clear the reply state and hide the preview
                 if (replyToMessageId) {
                     replyToMessageId = null;
-                    document.getElementById('replyPreview').style.display = 'none';
+                    const replyBar = document.getElementById('replyBar');
+                    if (replyBar) replyBar.style.display = 'none';
                 }
+                
                 // If we were forwarding, clear the forward state
                 if (forwardMessageId) {
                     forwardMessageId = null;
                 }
             } catch (err) {
                 console.error(err);
+            } finally {
+                // Reset processing flag after a short delay
+                setTimeout(() => {
+                    isProcessingMessage = false;
+                }, 500);
             }
         }
 
@@ -1812,23 +1917,72 @@
         function setupPusher() {
             try {
                 if (typeof Pusher === 'undefined') {
-                    return;
+                    debugLog('Pusher library not loaded');
+                    return false;
                 }
                 if (!pusher) {
                     const key = '{{ config('broadcasting.connections.pusher.key') }}';
                     const cluster = '{{ config('broadcasting.connections.pusher.options.cluster') }}';
+                    
+                    debugLog('Initializing Pusher', { key: key, cluster: cluster });
+                    
                     // Fallback if config values are not available
-                    if (!key || key.includes('pusher')) {
-                        return;
+                    if (!key || key.includes('pusher') || !key.length) {
+                        debugLog('Invalid Pusher configuration');
+                        return false;
                     }
+                    
                     pusher = new Pusher(key, {
-                        cluster: cluster || undefined,
+                        cluster: cluster || 'ap2',
                         encrypted: true,
                         authEndpoint: '/broadcasting/auth',
+                        auth: {
+                            headers: {
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                            }
+                        },
+                        // Add connection limits and timeouts
+                        enabledTransports: ['ws', 'flash'],
+                        disabledTransports: ['sockjs'],
+                        activityTimeout: 60000,
+                        pongTimeout: 30000
+                    });
+                    
+                    // Add connection event listeners with error protection
+                    pusher.connection.bind('connecting', function() {
+                        debugLog('Pusher connecting...');
+                        updateConnectionStatus('connecting');
+                    });
+                    
+                    pusher.connection.bind('connected', function() {
+                        debugLog('Pusher connected successfully');
+                        updateConnectionStatus('connected');
+                    });
+                    
+                    pusher.connection.bind('disconnected', function() {
+                        debugLog('Pusher disconnected');
+                        updateConnectionStatus('disconnected');
+                    });
+                    
+                    pusher.connection.bind('failed', function(err) {
+                        console.error('Pusher connection failed:', err);
+                        updateConnectionStatus('disconnected');
+                    });
+                    
+                    pusher.connection.bind('unavailable', function() {
+                        debugLog('Pusher unavailable');
+                        updateConnectionStatus('disconnected');
+                    });
+                    
+                    pusher.connection.bind('error', function(err) {
+                        console.error('Pusher connection error:', err);
+                        updateConnectionStatus('disconnected');
                     });
                 }
+                return true;
             } catch (ex) {
                 console.error('Pusher init failed', ex);
+                return false;
             }
         }
 
@@ -1840,32 +1994,88 @@
          * @param {Number} convId
          */
         function subscribeToConversation(convId) {
+            // Skip real-time subscription if disabled
+            if (!ENABLE_REALTIME) {
+                debugLog('Real-time disabled, skipping subscription');
+                return;
+            }
+            
             // Initialize pusher if needed
-            setupPusher();
-            if (!pusher) return;
+            const pusherReady = setupPusher();
+            if (!pusherReady || !pusher) {
+                debugLog('Cannot subscribe - Pusher not ready');
+                return;
+            }
+            
             // Unsubscribe from any existing channel
             if (channel) {
                 try {
                     pusher.unsubscribe(channel.name);
+                    debugLog('Unsubscribed from previous channel:', channel.name);
                 } catch (e) { /* ignore */ }
             }
+            
             const channelName = 'private-conversation.' + convId;
+            debugLog('Subscribing to channel:', channelName);
+            
             channel = pusher.subscribe(channelName);
+            
+            // Add subscription success/error handlers
+            channel.bind('pusher:subscription_succeeded', function() {
+                debugLog('Successfully subscribed to channel:', channelName);
+            });
+            
+            channel.bind('pusher:subscription_error', function(err) {
+                console.error('Subscription error:', err);
+            });
             // Listen for new messages
             channel.bind('message.sent', function (data) {
-                const msg = data.message;
-                // If the message belongs to the active conversation
-                if (msg.conversation_id == activeConversationId) {
-                    // Avoid rendering duplicates of your own messages (they are already appended)
-                    if (msg.user_id !== authUserId) {
-                        renderMessages([msg], false);
-                        // Scroll to bottom when someone else sends a new message
-                        const el = document.getElementById('messageList');
-                        el.scrollTop = el.scrollHeight;
+                try {
+                    debugLog('Received message.sent event:', data);
+                    const msg = data.message;
+                    
+                    // Prevent processing same message multiple times
+                    if (isProcessingMessage || (lastProcessedMessageId && lastProcessedMessageId === msg.id)) {
+                        debugLog('Skipping duplicate message processing:', msg.id);
+                        return;
                     }
+                    
+                    isProcessingMessage = true;
+                    lastProcessedMessageId = msg.id;
+                    
+                    // If the message belongs to the active conversation
+                    if (msg.conversation_id == activeConversationId) {
+                        debugLog('Message for active conversation:', msg.id);
+                        // Avoid rendering duplicates of your own messages (they are already appended)
+                        if (msg.user_id !== authUserId) {
+                            debugLog('Rendering new message from other user');
+                            renderMessages([msg], false);
+                            // Scroll to bottom when someone else sends a new message
+                            const el = document.getElementById('messageList');
+                            if (el) {
+                                el.scrollTop = el.scrollHeight;
+                            }
+                            
+                            // Show notification for new message
+                            showToast('New message received', 'success');
+                        } else {
+                            debugLog('Skipping own message to avoid duplicate');
+                        }
+                    } else {
+                        debugLog('Message for different conversation:', msg.conversation_id);
+                    }
+                    
+                    // Use throttled conversation list refresh to prevent excessive calls
+                    throttledLoadConversations();
+                    
+                } catch (error) {
+                    console.error('Error processing message.sent event:', error);
+                } finally {
+                    // Reset processing flag after a short delay
+                    setTimeout(() => {
+                        isProcessingMessage = false;
+                    }, 500);
                 }
-                // Always refresh conversation list to update last message snippet and ordering
-                loadConversations();
             });
             // Listen for message updates (edits)
             channel.bind('message.updated', function (data) {

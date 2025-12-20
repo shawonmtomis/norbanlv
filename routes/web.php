@@ -19,6 +19,27 @@ use App\Http\Controllers\Chat\MessageController;
 */
 require __DIR__ . '/auth.php';
 require base_path('routes/assets.php');
+
+// Broadcasting authentication routes
+Route::post('/broadcasting/auth', function(\Illuminate\Http\Request $request) {
+    return Auth::check() ? response()->json(['auth' => Auth::user()->createToken('broadcasting')->plainTextToken ?? 'authenticated']) : response()->json(['error' => 'Unauthorized'], 403);
+})->middleware('auth');
+
+// Test broadcasting endpoint
+Route::get('/test-broadcast/{conversationId}', function($conversationId) {
+    $message = \App\Models\Chat\Message::where('conversation_id', $conversationId)->latest()->first();
+    if ($message) {
+        event(new \App\Events\MessageSent($message));
+        return response()->json(['status' => 'Event broadcasted', 'message' => $message]);
+    }
+    return response()->json(['error' => 'No message found']);
+})->middleware('auth');
+
+// Real-time test page
+Route::get('/test-realtime', function() {
+    return view('test-realtime');
+})->middleware('auth');
+
 Route::group(['prefix' => '/', 'middleware' => 'auth'], function () {
     Route::get('', [RoutingController::class, 'index'])->name('dashboard');
     
