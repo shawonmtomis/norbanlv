@@ -1,7 +1,258 @@
 @extends('layouts.vertical', ['title' => 'Chat'])
 
 @section('css')
+<style>
+/* Typing Indicator Styles */
+.typing-dots {
+    display: inline-flex;
+    gap: 3px;
+    align-items: center;
+}
 
+.typing-dots span {
+    height: 6px;
+    width: 6px;
+    background-color: #6c757d;
+    border-radius: 50%;
+    display: inline-block;
+    animation: typing-pulse 1.4s ease-in-out infinite both;
+}
+
+.typing-dots span:nth-child(1) { animation-delay: -0.32s; }
+.typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+@keyframes typing-pulse {
+    0%, 80%, 100% {
+        opacity: 0.4;
+        transform: scale(0.8);
+    }
+    40% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* File Drop Zone Styles */
+.file-drop-zone {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 123, 255, 0.1);
+    border: 3px dashed #007bff;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.file-drop-zone.drag-over {
+    background: rgba(0, 123, 255, 0.2);
+    border-color: #0056b3;
+}
+
+.drop-content {
+    text-align: center;
+    color: #007bff;
+}
+
+/* Message Attachment Styles */
+.message-attachment {
+    max-width: 300px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+}
+
+.message-attachment img {
+    width: 100%;
+    height: auto;
+    cursor: pointer;
+}
+
+.message-attachment .file-info {
+    padding: 10px;
+    border-top: 1px solid #dee2e6;
+}
+
+.message-attachment .file-name {
+    font-weight: 500;
+    margin-bottom: 4px;
+}
+
+.message-attachment .file-size {
+    font-size: 0.875em;
+    color: #6c757d;
+}
+
+/* Preview Modal Enhancements */
+#previewArea img {
+    max-width: 100%;
+    max-height: 400px;
+    border-radius: 8px;
+}
+
+#fileViewArea img {
+    max-width: 100%;
+    max-height: 80vh;
+}
+
+.file-icon {
+    width: 64px;
+    height: 64px;
+    background: #e9ecef;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 15px;
+}
+
+.file-icon i {
+    font-size: 32px;
+    color: #6c757d;
+}
+
+/* Loading States */
+.uploading {
+    opacity: 0.7;
+    pointer-events: none;
+}
+
+.upload-progress {
+    width: 100%;
+    height: 4px;
+    background: #e9ecef;
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 8px;
+}
+
+.upload-progress-bar {
+    height: 100%;
+    background: #007bff;
+    width: 0%;
+    transition: width 0.3s ease;
+}
+
+/* Typing Indicator Animation */
+.typing-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.typing-dots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: #6c757d;
+    animation: typing 1.4s infinite ease-in-out both;
+}
+
+.typing-dots span:nth-child(1) { animation-delay: -0.32s; }
+.typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+.typing-dots span:nth-child(3) { animation-delay: 0s; }
+
+@keyframes typing {
+    0%, 80%, 100% {
+        transform: scale(0.8);
+        opacity: 0.5;
+    }
+    40% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* Enhanced Message Status Icons */
+.status-icon {
+    cursor: pointer;
+    margin-left: 4px;
+    transition: all 0.2s ease;
+}
+
+.status-icon:hover {
+    transform: scale(1.1);
+}
+
+.status-icon.sent .ti {
+    color: #6c757d;
+}
+
+.status-icon.delivered .ti {
+    color: #28a745;
+}
+
+.status-icon.read .ti {
+    color: #007bff;
+}
+
+/* Enhanced Read-By Popup */
+.read-by-popup.enhanced {
+    background: white;
+    border: 1px solid #e9ecef;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+    padding: 16px;
+    position: absolute;
+    z-index: 1060;
+    min-width: 280px;
+    max-width: 350px;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.read-by-popup.enhanced .popup-header {
+    border-bottom: 1px solid #e9ecef;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+}
+
+.read-by-popup.enhanced .delivery-info {
+    background: #f8f9fa;
+    border-radius: 6px;
+    padding: 8px 12px;
+    border-left: 3px solid #28a745;
+}
+
+.read-by-popup.enhanced .read-by-avatar {
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #e9ecef;
+}
+
+.read-by-popup.enhanced .read-by-list {
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+/* Dark theme support for read-by popup */
+.theme-dark .read-by-popup.enhanced {
+    background: #2d3748;
+    border-color: #4a5568;
+    color: #e2e8f0;
+}
+
+.theme-dark .read-by-popup.enhanced .popup-header {
+    border-color: #4a5568;
+}
+
+.theme-dark .read-by-popup.enhanced .delivery-info {
+    background: #374151;
+    border-color: #10b981;
+}
+
+/* Responsive adjustments */
+@media (max-width: 576px) {
+    .read-by-popup.enhanced {
+        min-width: 240px;
+        max-width: 90vw;
+    }
+}
+</style>
 @endsection
 
 @section('content')
@@ -46,6 +297,19 @@
                 </div>
 
                 <div id="messageList" class="wa-messages"></div>
+                
+                <!-- Typing Indicator -->
+                <div id="typingIndicator" class="p-3 text-muted small" style="display: none;">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="typing-dots">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                        <span id="typingText"></span>
+                    </div>
+                </div>
+                
                 <!-- Reply preview area.  Shown when replying to a message. -->
                 <div id="replyPreview" class="p-2 border-bottom bg-light" style="display:none;">
                     <div class="d-flex justify-content-between align-items-start gap-2">
@@ -53,6 +317,15 @@
                         <button type="button" id="cancelReplyBtn" class="btn-close btn-sm"></button>
                     </div>
                 </div>
+                
+                <!-- File Drop Zone -->
+                <div id="fileDropZone" class="file-drop-zone" style="display: none;">
+                    <div class="drop-content">
+                        <i class="ti ti-cloud-upload fs-1 text-primary"></i>
+                        <p class="mt-2">Drop files here to upload</p>
+                    </div>
+                </div>
+                
                 <div class="wa-composer position-relative">
                     <!-- Attachments dropdown.  When clicked, reveals options for photos/videos and documents -->
                     <div class="dropdown me-1">
@@ -65,7 +338,7 @@
                             <!-- Additional attachment types could be added here (Contact, Poll, Event, etc.) -->
                         </ul>
                     </div>
-                    <input type="file" id="fileInput" class="d-none">
+                    <input type="file" id="fileInput" class="d-none" multiple accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.txt">
                     <input type="text" id="messageInput" class="form-control" placeholder="Type a message..." autocomplete="off">
                     <!-- Mention suggestions dropdown -->
                     <div id="mentionSuggestions" class="dropdown-menu" style="max-height:200px; overflow-y:auto; display:none; position:absolute; bottom:50px; left:60px;"></div>
@@ -76,14 +349,48 @@
     </div>
 </div>
 
-<!-- Attachment preview modal -->
+<!-- Enhanced File Preview Modal -->
 <div class="modal fade" id="previewModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content p-3">
-            <div id="previewArea" class="text-center"></div>
-            <div class="mt-3 d-flex gap-2">
-                <input id="captionInput" class="form-control" placeholder="Add a caption (optional)..." />
-                <button id="sendFileBtn" class="btn btn-success">Send</button>
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">File Preview</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="previewArea" class="text-center mb-3">
+                    <!-- File preview will be loaded here -->
+                </div>
+                <div class="file-info small text-muted mb-3" id="fileInfo">
+                    <!-- File information will be displayed here -->
+                </div>
+                <div class="d-flex gap-2">
+                    <input id="captionInput" class="form-control" placeholder="Add a caption (optional)..." />
+                    <button id="sendFileBtn" class="btn btn-primary">
+                        <i class="ti ti-send me-1"></i>Send
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- File Preview Modal for viewing existing files -->
+<div class="modal fade" id="fileViewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="fileViewTitle">File Viewer</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center" id="fileViewArea">
+                <!-- File content will be displayed here -->
+            </div>
+            <div class="modal-footer">
+                <a href="#" id="downloadFileBtn" class="btn btn-outline-primary" download>
+                    <i class="ti ti-download me-1"></i>Download
+                </a>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
             </div>
         </div>
     </div>
@@ -158,6 +465,8 @@
 @section('script')
     <!-- Include Pusher client library for realtime updates -->
     <script src="https://js.pusher.com/7.2/pusher.min.js"></script>
+    <!-- Include Enhanced Chat functionality via Vite -->
+    @vite(['resources/js/pages/enhanced-chat.js'])
 <script>
     (function () {
         // Pusher/Echo integration variables
@@ -179,12 +488,20 @@
         let selectedChatUsers = [];
         // Cache of available users returned from the server for new chat selection
         let availableUsers = [];
+        
+        // Make authUserId globally available for enhanced chat
+        window.authUserId = authUserId;
 
         // Initialise after DOM ready
         document.addEventListener('DOMContentLoaded', () => {
             applyTheme(currentTheme);
             loadConversations();
             bindEvents();
+            
+            // Expose functions globally for enhanced chat
+            window.loadMessages = loadMessages;
+            window.loadConversations = loadConversations;
+            window.showToast = showToast;
         });
 
         function applyTheme(theme) {
@@ -273,6 +590,18 @@
             document.getElementById('cancelReplyBtn').addEventListener('click', cancelReply);
         }
 
+        /**
+         * Get human readable message status text
+         */
+        function getMessageStatusText(msg) {
+            if (!msg.reads || !Array.isArray(msg.reads)) return 'Sent';
+            
+            const otherReads = msg.reads.filter(r => r.user_id !== authUserId);
+            if (otherReads.length === 0) return 'Delivered';
+            
+            return `Read by ${otherReads.length} user(s)`;
+        }
+        
         /**
          * Display a toast message at the bottom right of the page.
          * Type can be 'warning', 'success', 'danger', etc.
@@ -431,6 +760,12 @@
             activeConversationType = conversation.type;
             nextMessagesUrl = null;
             loadingOlder = false;
+            
+            // Update enhanced chat app current conversation
+            if (window.chatApp) {
+                window.chatApp.setCurrentConversation(conversation.id);
+            }
+            
             // Set header title and avatar
             const chatTitle = document.getElementById('chatTitle');
             const chatAvatar = document.getElementById('chatAvatar');
@@ -625,10 +960,16 @@
                         const img = document.createElement('img');
                         img.src = att.url || (att.disk === 'public' ? '/storage/' + att.path_or_url : att.path_or_url);
                         img.className = 'wa-img mb-1';
-                        // Click to view full image in new tab
+                        // Click to view full image in modal instead of new tab
                         img.style.cursor = 'pointer';
-                        img.addEventListener('click', () => {
-                            window.open(img.src, '_blank');
+                        img.addEventListener('click', (e) => {
+                            e.preventDefault();
+                            if (window.chatApp && window.chatApp.showImageModal) {
+                                window.chatApp.showImageModal(img.src);
+                            } else {
+                                // Fallback to new tab if enhanced chat not available
+                                window.open(img.src, '_blank');
+                            }
                         });
                         bubble.appendChild(img);
                     } else {
@@ -709,19 +1050,34 @@
             if (msg.user_id == authUserId) {
                 const statusSpan = document.createElement('span');
                 statusSpan.className = 'status-icon';
-                // Determine if any other user has read the message
-                let hasReads = false;
+                statusSpan.title = getMessageStatusText(msg);
+                
+                // Determine message status based on reads
+                let readCount = 0;
+                let deliveredCount = 0;
                 if (msg.reads && Array.isArray(msg.reads)) {
-                    hasReads = msg.reads.some(r => r.user_id !== authUserId);
+                    readCount = msg.reads.filter(r => r.user_id !== authUserId).length;
+                    deliveredCount = msg.reads.length; // All reads indicate delivery
                 }
-                // Insert two check marks to mimic WhatsApp (double tick)
-                // When read by someone else the checkmarks become green via CSS
-                statusSpan.innerHTML = '<i class="ti ti-check"></i><i class="ti ti-check"></i>';
-                if (hasReads) {
+                
+                // Show appropriate status icons
+                if (readCount > 0) {
+                    // Message has been read by others
+                    statusSpan.innerHTML = '<i class="ti ti-checks text-primary"></i>';
                     statusSpan.classList.add('read');
+                    statusSpan.title = `Read by ${readCount} user(s)`;
+                } else if (deliveredCount > 0 || msg.created_at) {
+                    // Message delivered but not read
+                    statusSpan.innerHTML = '<i class="ti ti-check-check text-muted"></i>';
+                    statusSpan.classList.add('delivered');
+                    statusSpan.title = 'Delivered';
                 } else {
+                    // Message sent
+                    statusSpan.innerHTML = '<i class="ti ti-check text-muted"></i>';
                     statusSpan.classList.add('sent');
+                    statusSpan.title = 'Sent';
                 }
+                
                 meta.appendChild(statusSpan);
             }
             bubble.appendChild(meta);
@@ -1183,34 +1539,117 @@
             try {
                 const resp = await fetch(`/chat/messages/${msg.id}/reads`, { headers: { 'Accept': 'application/json' } });
                 const reads = await resp.json();
-                if (!reads || reads.length === 0) return;
-                // Build popup
+                
+                // Build enhanced popup
                 const popup = document.createElement('div');
-                popup.className = 'read-by-popup';
+                popup.className = 'read-by-popup enhanced';
+                
+                // Header with stats
+                const header = document.createElement('div');
+                header.className = 'popup-header d-flex justify-content-between align-items-center mb-2';
+                
                 const title = document.createElement('h6');
-                title.textContent = 'Read by';
-                popup.appendChild(title);
-                const list = document.createElement('ul');
-                reads.forEach(item => {
-                    const li = document.createElement('li');
-                    const img = document.createElement('img');
-                    img.src = item.user && item.user.photo ? '/storage/' + item.user.photo : '/images/users/user-1.jpg';
-                    li.appendChild(img);
-                    const span = document.createElement('span');
-                    const date = new Date(item.seen_at);
-                    const timeString = date.toLocaleDateString(undefined, { month: 'numeric', day: 'numeric' }) + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                    span.innerHTML = `${item.user ? item.user.full_name : ''} <small class="text-muted">${timeString}</small>`;
-                    li.appendChild(span);
-                    list.appendChild(li);
-                });
-                popup.appendChild(list);
+                title.className = 'mb-0';
+                title.textContent = 'Message Status';
+                
+                const stats = document.createElement('span');
+                stats.className = 'badge bg-secondary';
+                stats.textContent = `${reads.length} read(s)`;
+                
+                header.appendChild(title);
+                header.appendChild(stats);
+                popup.appendChild(header);
+                
+                if (!reads || reads.length === 0) {
+                    const noReads = document.createElement('div');
+                    noReads.className = 'text-muted small';
+                    noReads.textContent = 'Not read yet';
+                    popup.appendChild(noReads);
+                } else {
+                    // Delivery info
+                    const deliveryInfo = document.createElement('div');
+                    deliveryInfo.className = 'delivery-info mb-3';
+                    deliveryInfo.innerHTML = `<small class="text-muted"><i class="ti ti-truck me-1"></i>Delivered to ${reads.length} recipient(s)</small>`;
+                    popup.appendChild(deliveryInfo);
+                    
+                    // Read by list
+                    const readTitle = document.createElement('div');
+                    readTitle.className = 'fw-semibold mb-2';
+                    readTitle.innerHTML = '<i class="ti ti-eye me-1"></i>Read by:';
+                    popup.appendChild(readTitle);
+                    
+                    const list = document.createElement('div');
+                    list.className = 'read-by-list';
+                    
+                    reads.forEach(item => {
+                        const readItem = document.createElement('div');
+                        readItem.className = 'd-flex align-items-center mb-2';
+                        
+                        // Avatar
+                        const img = document.createElement('img');
+                        img.className = 'read-by-avatar me-2';
+                        img.src = item.user && item.user.photo ? '/storage/' + item.user.photo : '/images/users/user-1.jpg';
+                        img.width = 28;
+                        img.height = 28;
+                        
+                        // User info
+                        const userInfo = document.createElement('div');
+                        userInfo.className = 'flex-grow-1';
+                        
+                        const name = document.createElement('div');
+                        name.className = 'fw-medium';
+                        name.textContent = item.user ? item.user.full_name : 'Unknown User';
+                        
+                        const timestamp = document.createElement('div');
+                        timestamp.className = 'text-muted small';
+                        const date = new Date(item.seen_at);
+                        const isToday = date.toDateString() === new Date().toDateString();
+                        const timeString = isToday 
+                            ? date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                            : date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                        timestamp.textContent = timeString;
+                        
+                        userInfo.appendChild(name);
+                        userInfo.appendChild(timestamp);
+                        
+                        // Read status icon
+                        const statusIcon = document.createElement('div');
+                        statusIcon.innerHTML = '<i class="ti ti-check-check text-primary"></i>';
+                        
+                        readItem.appendChild(img);
+                        readItem.appendChild(userInfo);
+                        readItem.appendChild(statusIcon);
+                        list.appendChild(readItem);
+                    });
+                    
+                    popup.appendChild(list);
+                }
+                
                 document.body.appendChild(popup);
+                
                 // Position popup relative to anchor
                 const rect = anchorEl.getBoundingClientRect();
                 const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
                 const scrollLeft = window.pageXOffset || document.documentElement.scrollLeft;
-                popup.style.top = (rect.bottom + scrollTop + 6) + 'px';
-                popup.style.left = (rect.left + scrollLeft - popup.offsetWidth + anchorEl.offsetWidth) + 'px';
+                
+                // Smart positioning
+                const popupRect = popup.getBoundingClientRect();
+                const viewportWidth = window.innerWidth;
+                const viewportHeight = window.innerHeight;
+                
+                let left = rect.left + scrollLeft - popupRect.width + anchorEl.offsetWidth;
+                let top = rect.bottom + scrollTop + 6;
+                
+                // Adjust if popup goes off screen
+                if (left < 10) left = 10;
+                if (left + popupRect.width > viewportWidth - 10) left = viewportWidth - popupRect.width - 10;
+                if (top + popupRect.height > viewportHeight + scrollTop - 10) {
+                    top = rect.top + scrollTop - popupRect.height - 6;
+                }
+                
+                popup.style.top = top + 'px';
+                popup.style.left = left + 'px';
+                
                 // Dismiss on click outside
                 const hide = (ev) => {
                     if (!popup.contains(ev.target) && ev.target !== anchorEl) {
@@ -2165,4 +2604,6 @@
         });
     })();
 </script>
+
+@vite(['resources/js/pages/enhanced-chat.js'])
 @endsection

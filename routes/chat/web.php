@@ -84,4 +84,12 @@ Route::middleware(['auth'])
             ->whereNumber('conversation');
         Route::delete('/conversations/{conversation}/participants/{participant}', [ChatController::class, 'removeParticipant'])->name('conversations.participants.remove')
             ->whereNumber('conversation');
+            
+        // Typing indicator
+        Route::post('/conversations/{conversation}/typing', [MessageController::class, 'typing'])->name('conversations.typing')
+            ->whereNumber('conversation');
+            
+        // File upload
+        Route::post('/conversations/{conversation}/upload', [MessageController::class, 'uploadFile'])->name('conversations.upload')
+            ->whereNumber('conversation');
     });

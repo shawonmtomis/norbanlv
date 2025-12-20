@@ -271,6 +271,8 @@ Route::middleware(['auth'])
             ->whereNumber('conversation');
         Route::post('/conversations/{conversation}/messages', [MessageController::class, 'store'])
             ->whereNumber('conversation');
+        Route::post('/conversations/{conversation}/typing', [MessageController::class, 'handleTyping'])
+            ->whereNumber('conversation');
         Route::patch('/messages/{message}', [MessageController::class, 'update']);
         Route::delete('/messages/{message}', [MessageController::class, 'destroy']);
 
@@ -300,6 +302,17 @@ Route::middleware(['auth'])
         Route::post('/messages/{message}/reactions', [MessageController::class, 'addReaction']);
         Route::delete('/messages/{message}/reactions/{emoji}', [MessageController::class, 'removeReaction']);
         Route::get('/messages/{message}/reactions', [MessageController::class, 'getReactions']);
+        
+        // Message read receipts and status
+        Route::post('/messages/{message}/read', [MessageController::class, 'markRead']);
+        Route::get('/messages/{message}/reads', [MessageController::class, 'getReads']);
+        Route::get('/messages/{message}/status', [MessageController::class, 'getMessageStatus']);
+        
+        // Message pinning
+        Route::post('/messages/{message}/pin', [MessageController::class, 'pin']);
+        Route::post('/messages/{message}/unpin', [MessageController::class, 'unpin']);
+        Route::get('/conversations/{conversation}/pinned', [MessageController::class, 'pinnedMessages'])
+            ->whereNumber('conversation');
 
         // Upload an attachment to a conversation.  This endpoint accepts a file
         // and optional caption and returns the newly created message with

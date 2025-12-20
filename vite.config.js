@@ -11,6 +11,7 @@ export default defineConfig({
                 'resources/js/pages/dashboard.js',
                 'resources/js/pages/apps-calendar.js',
                 'resources/js/pages/apps-chat.js',
+                'resources/js/pages/enhanced-chat.js',
                 'resources/js/pages/custom-table.js',
                 'resources/js/pages/email-compose.js',
                 'resources/js/pages/apps-kanban.js',

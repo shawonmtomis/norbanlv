@@ -369,6 +369,61 @@ class MessageController extends Controller
             ->get();
         return response()->json($reads);
     }
+    
+    /**
+     * Get comprehensive message status including delivery and read stats for group messages.
+     */
+    public function getMessageStatus(Request $request, Message $message)
+    {
+        // Ensure the authenticated user is a participant or message sender
+        $user = $request->user();
+        $conversationId = $message->conversation_id;
+        
+        if ($message->user_id !== $user->id) {
+            $isParticipant = ConversationParticipant::where('conversation_id', $conversationId)
+                ->where('user_id', $user->id)
+                ->exists();
+            if (!$isParticipant) {
+                abort(403, 'Unauthorized');
+            }
+        }
+        
+        // Get all participants in the conversation (excluding message sender)
+        $participants = ConversationParticipant::with('user:id,full_name,photo')
+            ->where('conversation_id', $conversationId)
+            ->where('user_id', '!=', $message->user_id)
+            ->get();
+        
+        // Get read receipts
+        $reads = MessageRead::where('message_id', $message->id)
+            ->with('user:id,full_name,photo')
+            ->get()
+            ->keyBy('user_id');
+        
+        // Build comprehensive status
+        $status = [
+            'message_id' => $message->id,
+            'sent_at' => $message->created_at,
+            'total_recipients' => $participants->count(),
+            'read_count' => $reads->count(),
+            'delivered_count' => $participants->count(), // Assume all delivered for now
+            'recipients' => []
+        ];
+        
+        foreach ($participants as $participant) {
+            $userId = $participant->user_id;
+            $read = $reads->get($userId);
+            
+            $status['recipients'][] = [
+                'user' => $participant->user,
+                'status' => $read ? 'read' : 'delivered',
+                'timestamp' => $read ? $read->seen_at : $message->created_at,
+                'read_at' => $read ? $read->seen_at : null
+            ];
+        }
+        
+        return response()->json($status);
+    }
 
     /**
      * Pin a message in a conversation.  Only participants can pin messages.
@@ -496,5 +551,74 @@ class MessageController extends Controller
                 }
             }
         }
+    }
+
+    /**
+     * Handle typing indicator
+     */
+    public function typing(Request $request, Conversation $conversation)
+    {
+        $this->authorizeParticipant($conversation, $request->user());
+        
+        $user = $request->user();
+        $isTyping = $request->boolean('typing', true);
+        
+        // Broadcast typing event to other participants
+        broadcast(new \App\Events\UserTyping(
+            $conversation->id,
+            $user->id,
+            $user->full_name,
+            $isTyping
+        ))->toOthers();
+        
+        return response()->json(['status' => 'success']);
+    }
+
+    /**
+     * Upload file with preview
+     */
+    public function uploadFile(Request $request, Conversation $conversation)
+    {
+        $this->authorizeParticipant($conversation, $request->user());
+        
+        $request->validate([
+            'file' => 'required|file|max:51200', // 50MB max (increased from 10MB)
+            'caption' => 'nullable|string|max:1000'
+        ]);
+        
+        $file = $request->file('file');
+        $user = $request->user();
+        
+        // Store file
+        $path = $file->store('chat_attachments', 'public');
+        
+        // Create message with attachment
+        DB::transaction(function () use ($conversation, $user, $file, $path, $request, &$message) {
+            $message = Message::create([
+                'conversation_id' => $conversation->id,
+                'user_id' => $user->id,
+                'body' => $request->input('caption'),
+                'type' => str_starts_with($file->getMimeType(), 'image/') ? 'image' : 'file'
+            ]);
+            
+            // Create attachment
+            Attachment::create([
+                'message_id' => $message->id,
+                'user_id' => $user->id,
+                'disk' => 'public',
+                'path_or_url' => $path,
+                'mime' => $file->getMimeType(),
+                'size' => $file->getSize(),
+                'meta' => [
+                    'original_name' => $file->getClientOriginalName(),
+                    'extension' => $file->getClientOriginalExtension()
+                ]
+            ]);
+        });
+        
+        return response()->json([
+            'message' => $message->load(['user:id,full_name,photo', 'attachments']),
+            'file_url' => asset('storage/' . $path)
+        ]);
     }
 }
