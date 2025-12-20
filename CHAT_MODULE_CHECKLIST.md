@@ -120,6 +120,14 @@
 
 ---
 
+### 🔹 Popup Chat (LiveChat-style)
+|---------|--------|------------------------|
+| ❌ Floating Chat Button
+| ❌ Popup Chat Box
+| ❌ Full Chat & Popup Sync
+| ❌ Realtime Updates in Popup
+| ❌ Popup Message Notifications
+
 ## 📊 **Implementation Summary**
 
 ### ✅ **Fully Implemented (23 features)** ⭐ IMPROVED
