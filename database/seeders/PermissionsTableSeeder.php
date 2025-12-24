@@ -84,6 +84,15 @@ class PermissionsTableSeeder extends Seeder
             'audit' => 'Audit Management',
             'requests' => 'Request Management',
             'depreciation' => 'Depreciation Management',
+            'assignments' => 'Asset Assignment Management',
+            // Chat modules
+            'chat' => 'Chat Management',
+            'messages' => 'Message Management',
+            // System modules
+            'banks' => 'Bank Management',
+            'contacts' => 'Contact Management',
+            // Other modules
+            'delay_summaries' => 'Delay Summary Management',
             // Knit Woven modules
             'knit_yarn_requisitions' => 'Knit Yarn Requisition Management',
             'woven_fabric_requisitions' => 'Woven Fabric Requisition Management',

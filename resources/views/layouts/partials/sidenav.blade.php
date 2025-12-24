@@ -69,8 +69,32 @@
                 </div>
             </div>
         </div>
-
+        <!--- Sidenav Menu -->
         <ul class="side-nav">
+            <li class="side-nav-item">
+                <a data-bs-toggle="collapse" href="#orderSummaryMenu" aria-expanded="false" aria-controls="orderSummaryMenu" class="side-nav-link">
+                    <span class="menu-icon"><i class="ti ti-file-text"></i></span>
+                    <span class="menu-text">Order Summary</span>
+                    <span class="menu-arrow"></span>
+                </a>
+                <div class="collapse" id="orderSummaryMenu">
+                    <ul class="sub-menu">
+                        <li class="side-nav-item">
+                            <a href="{{ route('order-summary.index') }}" class="side-nav-link">
+                                <span class="menu-icon"><i class="ti ti-list"></i></span>
+                                <span class="menu-text">View All</span>
+                            </a>
+                        </li>
+                        <li class="side-nav-item">
+                            <a href="{{ route('order-summary.create') }}" class="side-nav-link">
+                                <span class="menu-icon"><i class="ti ti-plus"></i></span>
+                                <span class="menu-text">Create New</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+            <ul class="side-nav">
             <li class="side-nav-item">
                 <a data-bs-toggle="collapse" href="#sidebarKnitWoven" aria-expanded="false" aria-controls="sidebarKnitWoven" class="side-nav-link">
                     <span class="menu-icon"><i class="ti ti-file-text"></i></span>

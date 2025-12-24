@@ -19,6 +19,8 @@ use App\Http\Controllers\Chat\MessageController;
 */
 require __DIR__ . '/auth.php';
 require base_path('routes/assets.php');
+require __DIR__.'/order_summary.php';
+
 
 // Broadcasting authentication routes
 Route::post('/broadcasting/auth', function(\Illuminate\Http\Request $request) {
