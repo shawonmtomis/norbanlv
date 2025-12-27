@@ -249,7 +249,7 @@ function getColumnWidth(column) {
   if (field === 'final_discount_penalty_percent') return 100;
   if (field === 'discounted_fob_price') return 100;
   if (field === 'discounted_shipout_value') return 100;
-  if (field === 'total_discounted_value') return 100;
+  if (field === 'total_discounted_value') return 120;
   if (field === 'payment_rcvd_status') return 100;
 
 
