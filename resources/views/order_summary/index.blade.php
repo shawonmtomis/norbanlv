@@ -3,15 +3,74 @@
 @section('content')
 
     <style>
-        /* 150+ columns: keep horizontal scroll */
-        #orderSummaryGrid { overflow-x: auto; }
-        #orderSummaryGrid .dt-cell, 
-        #orderSummaryGrid .dt-header .dt-cell { white-space: nowrap; }
+        /* Grid container styling */
+        #osGridContainer {
+            overflow: visible;
+        }
+        #orderSummaryGrid { 
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+        /* Frappe DataTable scrollable area */
+        #orderSummaryGrid .datatable {
+            height: 100%;
+            overflow: visible !important;
+        }
+        #orderSummaryGrid .dt-scrollable {
+            height: calc(100vh - 450px) !important;
+            overflow: scroll !important;
+            overflow-x: scroll !important;
+            overflow-y: scroll !important;
+        }
+        /* Ensure scrollbars are always visible */
+        #orderSummaryGrid .dt-scrollable::-webkit-scrollbar {
+            width: 12px !important;
+            height: 12px !important;
+            display: block !important;
+        }
+        #orderSummaryGrid .dt-scrollable::-webkit-scrollbar-track {
+            background: #f1f1f1 !important;
+        }
+        #orderSummaryGrid .dt-scrollable::-webkit-scrollbar-thumb {
+            background: #888 !important;
+            border-radius: 6px !important;
+        }
+        #orderSummaryGrid .dt-scrollable::-webkit-scrollbar-thumb:hover {
+            background: #555 !important;
+        }
+        /* Force scrollbar visibility */
+        #orderSummaryGrid .dt-scrollable::-webkit-scrollbar-corner {
+            background: #f1f1f1 !important;
+        }
+        /* Sticky header for Frappe DataTable */
+        #orderSummaryGrid .dt-row-header {
+            position: sticky !important;
+            top: 0 !important;
+            z-index: 10 !important;
+            background: #f8f9fa !important;
+        }
+        /* Wrap text in header cells - Excel style */
+        #orderSummaryGrid .dt-row-header .dt-cell {
+            height: auto !important;
+            min-height: 50px !important;
+        }
+        #orderSummaryGrid .dt-row-header .dt-cell .dt-cell__content {
+            white-space: normal !important;
+            word-wrap: break-word !important;
+            line-height: 1.3 !important;
+            padding: 6px 4px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            text-align: center !important;
+            height: 100% !important;
+        }
     </style>
 
     @include('layouts.partials.page-title', [
-        'subtitle' => 'Merchandising',
-        'title' => 'Garments Order Marketing Summary & Tracking'
+        'subtitle' => 'Order Summary',
+        'title' => 'Garments Order Summary & Tracking'
     ])
 
     {{-- Summary Cards (Top KPI) --}}
@@ -93,8 +152,9 @@
         <div class="d-flex align-items-center gap-2">
             <small class="text-muted">Per Page</small>
             <select id="perPage" class="form-select form-select-sm" style="width: 90px;">
+                <option value="20" selected>20</option>
                 <option value="25">25</option>
-                <option value="50" selected>50</option>
+                <option value="50">50</option>
                 <option value="100">100</option>
             </select>
         </div>
@@ -105,17 +165,16 @@
         <button class="btn btn-outline-primary btn-sm" id="btnColumnView">
             <i class="mdi mdi-view-column"></i> Column View
         </button>
-        <small class="text-muted">Tip: Column View থেকে দেখাতে চান এমন কলাম select করুন</small>
+        <small class="text-muted">Tip: If Need To See More Column Select Column View Button</small>
     </div>
 
-    <div id="osGroupHeader" style="overflow:hidden; border:1px solid #e5e7eb; border-bottom:none; border-radius:8px 8px 0 0; background:#eef2ff;">
-        <div id="osGroupHeaderInner" style="display:flex; width:max-content;"></div>
-    </div>
-
-    {{-- Grid --}}
+    {{-- Grid with DataTable's own header --}}
     <div class="card">
         <div class="card-body p-0">
-            <div id="orderSummaryGrid" style="height: calc(100vh - 360px);"></div>
+            <div id="osGridContainer" style="position: relative; height: calc(100vh - 380px); border: 1px solid #e5e7eb; border-radius: 8px; background: #fff;">
+                {{-- DataTable container - let it manage its own header --}}
+                <div id="orderSummaryGrid"></div>
+            </div>
         </div>
     </div>
 
@@ -137,6 +196,10 @@
             <div class="row" id="osColumnChecklist"></div>
           </div>
           <div class="modal-footer">
+            <div class="me-auto">
+              <button class="btn btn-outline-success btn-sm" id="osColumnSelectAll" type="button">Select All</button>
+              <button class="btn btn-outline-danger btn-sm" id="osColumnClearAll" type="button">Clear All</button>
+            </div>
             <button class="btn btn-outline-secondary" id="osColumnReset" type="button">Reset Default</button>
             <button class="btn btn-primary" id="osColumnApply" type="button" data-bs-dismiss="modal">Apply</button>
           </div>

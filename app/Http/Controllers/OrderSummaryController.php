@@ -349,7 +349,7 @@ class OrderSummaryController extends Controller
         if ($request->filled('rfi_from')) $q->whereDate('po_wise_rfi_sd', '>=', $request->rfi_from);
         if ($request->filled('rfi_to')) $q->whereDate('po_wise_rfi_sd', '<=', $request->rfi_to);
 
-        $perPage = (int)$request->input('per_page', 50);
+        $perPage = (int)$request->input('per_page', 20);
         $perPage = max(1, min($perPage, 200));
 
         $rows = $q->orderByDesc('id')->limit($perPage)->get();

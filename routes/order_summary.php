@@ -24,6 +24,9 @@ Route::middleware(['web', 'auth'])->group(function () {
     Route::post('/order-summary/bulk-save', [OrderSummaryController::class, 'bulkSave'])
         ->name('order-summary.bulk-save');
 
+    Route::post('/order-summary/store-bulk', [OrderSummaryController::class, 'storeBulk'])
+        ->name('order-summary.store-bulk');
+
     Route::post('/order-summary/duplicate/{order}', [OrderSummaryController::class, 'duplicateRow'])
         ->name('order-summary.duplicate');
 
