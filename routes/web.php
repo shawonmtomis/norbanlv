@@ -44,22 +44,22 @@ Route::get('/test-realtime', function() {
 
 Route::group(['prefix' => '/', 'middleware' => 'auth'], function () {
     Route::get('', [RoutingController::class, 'index'])->name('dashboard');
-    
+
     // Lock Screen routes
     Route::get('auth1/lock-screen', function() {
         return view('auth.lock-screen');
     })->name('lock-screen');
-    
+
     Route::post('auth1/lock-screen', function(Illuminate\Http\Request $request) {
         $request->validate(['password' => 'required']);
-        
+
         if (Hash::check($request->password, Auth::user()->password)) {
             return redirect()->route('dashboard')->with('success', 'Welcome back!');
         }
-        
+
         return back()->withErrors(['password' => 'The provided password is incorrect.']);
     })->name('lock-screen.unlock');
-    
+
     // Resource routes for Users, Roles and Permissions under apps/users
     Route::group(['prefix' => 'apps/users'], function () {
         Route::resource('users', App\Http\Controllers\UserController::class);
@@ -72,15 +72,15 @@ Route::group(['prefix' => '/', 'middleware' => 'auth'], function () {
         Route::resource('locations', App\Http\Controllers\System\LocationController::class);
         Route::resource('departments', App\Http\Controllers\System\DepartmentController::class);
         Route::resource('designations', App\Http\Controllers\System\DesignationController::class);
-        
+
         // Buyer Management modules
         Route::resource('buyers', App\Http\Controllers\BuyerController::class);
         Route::resource('brands', App\Http\Controllers\BrandController::class);
         Route::resource('depts', App\Http\Controllers\DeptController::class);
-        
+
         // Class module
         Route::resource('classes', App\Http\Controllers\ClassController::class);
-        
+
         // Supplier Management
         Route::resource('suppliers', App\Http\Controllers\System\SupplierController::class);
         Route::get('suppliers/{id}/restore', [App\Http\Controllers\System\SupplierController::class, 'restore'])->name('suppliers.restore');
@@ -89,41 +89,41 @@ Route::group(['prefix' => '/', 'middleware' => 'auth'], function () {
         Route::get('suppliers-api', [App\Http\Controllers\System\SupplierController::class, 'api'])->name('suppliers.api');
         Route::get('suppliers-export', [App\Http\Controllers\System\SupplierController::class, 'export'])->name('suppliers.export');
         Route::get('suppliers-statistics', [App\Http\Controllers\System\SupplierController::class, 'statisticsReport'])->name('suppliers.statistics');
-        
+
         // Bank Management
         Route::resource('banks', App\Http\Controllers\System\BankController::class);
         Route::get('banks/{id}/restore', [App\Http\Controllers\System\BankController::class, 'restore'])->name('banks.restore');
         Route::delete('banks/{id}/force-delete', [App\Http\Controllers\System\BankController::class, 'forceDelete'])->name('banks.force-delete');
         Route::get('banks-api', [App\Http\Controllers\System\BankController::class, 'api'])->name('banks.api');
         Route::get('banks-export', [App\Http\Controllers\System\BankController::class, 'export'])->name('banks.export');
-        
+
         // API routes for cascading dropdowns
         Route::get('api/locations/{factory}', [App\Http\Controllers\System\LocationController::class, 'getByFactory'])->name('api.locations.by.factory');
         Route::get('api/departments/{location}', [App\Http\Controllers\System\DepartmentController::class, 'getByLocation'])->name('api.departments.by.location');
         Route::get('api/designations/{department}', [App\Http\Controllers\System\DesignationController::class, 'getByDepartment'])->name('api.designations.by.department');
-        
+
         // API routes for Buyer cascading dropdowns
         Route::get('api/brands/{buyer}', [App\Http\Controllers\BrandController::class, 'getByBuyer'])->name('api.brands.by.buyer');
         Route::get('api/depts/{brand}', [App\Http\Controllers\DeptController::class, 'getByBrand'])->name('api.depts.by.brand');
     });
-    
+
     // Style modules (Order Types, Items, Seasons)
     Route::group(['prefix' => 'apps/style', 'as' => 'style.'], function () {
         Route::resource('order-types', App\Http\Controllers\Style\OrderTypeController::class);
         Route::resource('items', App\Http\Controllers\Style\ItemController::class);
         Route::resource('seasons', App\Http\Controllers\Style\SeasonController::class);
     });
-    
+
     // PO Details modules (Colors)
     Route::group(['prefix' => 'apps/podetails', 'as' => 'podetails.'], function () {
         Route::resource('colors', App\Http\Controllers\PODetails\ColorController::class);
     });
-    
+
     // Delay Summary modules (Reprint Shipment Modes)
     Route::group(['prefix' => 'apps/delaysummary', 'as' => 'delaysummary.'], function () {
         Route::resource('reprint-shipment-modes', App\Http\Controllers\DelaySummary\ReprintShipmentModeController::class);
     });
-    
+
     // Shipments modules (Shipment Mode, Shipout Condition, Shipment Status, Payment Rcvc Status)
     Route::group(['prefix' => 'apps/shipments', 'as' => 'shipments.'], function () {
         Route::resource('shipment-modes', App\Http\Controllers\Shipments\ShipmentModeController::class);
@@ -176,12 +176,12 @@ Route::group(['prefix' => '/', 'middleware' => 'auth'], function () {
         Route::resource('yarn-types', App\Http\Controllers\Yarns\YarnTypeController::class);
         Route::resource('gsms', App\Http\Controllers\Yarns\GsmController::class);
     });
-    
+
     // Trims modules (Trim Status)
     Route::group(['prefix' => 'apps/trims', 'as' => 'trims.'], function () {
         Route::resource('trim-statuses', App\Http\Controllers\Trims\TrimStatusController::class);
     });
-    
+
     // Sample Status modules (Base Hanger Status, First/Proto Status, Print/Embr. S/Off Status, Black SS/Fit Status, Test Sample Status, GSS/PP Status, FFP Status)
     Route::group(['prefix' => 'apps/sample-status', 'as' => 'samplestatus.'], function () {
         Route::resource('base-hanger-statuses', App\Http\Controllers\SampleStatus\BaseHangerStatusController::class);
@@ -192,13 +192,13 @@ Route::group(['prefix' => '/', 'middleware' => 'auth'], function () {
         Route::resource('gss-pp-statuses', App\Http\Controllers\SampleStatus\GssPpStatusController::class);
         Route::resource('ffp-statuses', App\Http\Controllers\SampleStatus\FfpStatusController::class);
     });
-    
+
     // Productions modules (Production File Status, Garment Production Status)
     Route::group(['prefix' => 'apps/productions', 'as' => 'productions.'], function () {
         Route::resource('production-file-statuses', App\Http\Controllers\Productions\ProductionFileStatusController::class);
         Route::resource('garment-production-statuses', App\Http\Controllers\Productions\GarmentProductionStatusController::class);
     });
-    
+
     // Bulk Hanger modules (Bulk Hanger Status)
     Route::group(['prefix' => 'apps/bulk-hanger', 'as' => 'bulkhanger.'], function () {
         Route::resource('bulk-hanger-statuses', App\Http\Controllers\BulkHanger\BulkHangerStatusController::class);
@@ -209,7 +209,7 @@ Route::group(['prefix' => '/', 'middleware' => 'auth'], function () {
                 Route::match(['post', 'delete'], 'requisitions/bulk', [App\Http\Controllers\AccessoriesRequisitionController::class, 'bulk'])->name('requisitions.bulk');
             Route::resource('requisitions', App\Http\Controllers\AccessoriesRequisitionController::class);
         });
-    
+
     // Global route alias for Final Budgets (redirect to Knit & Woven finalized pivot list for now)
     Route::get('final-budgets', function() {
         return redirect()->route('requisitions.knit-woven.pivot.finalized.index');
@@ -241,25 +241,25 @@ Route::group(['prefix' => '/', 'middleware' => 'auth'], function () {
         Route::delete('knit-woven/bulk-delete', [App\Http\Controllers\Requisitions\KnitWovenRequisitionController::class, 'bulkDelete'])->name('knit-woven.bulk-delete');
         Route::resource('knit-woven', App\Http\Controllers\Requisitions\KnitWovenRequisitionController::class);
     });
-    
+
     // Import Export Statement Module
     Route::group(['prefix' => 'apps/import-export', 'as' => 'import-export.'], function () {
         // File Management (Root Entity)
         Route::resource('files', App\Http\Controllers\ImportExport\FileController::class);
         Route::get('files/{file}/export', [App\Http\Controllers\ImportExport\FileController::class, 'export'])->name('files.export');
-        
+
         // Export LC (1:1 with File)
         Route::resource('files.export-lcs', App\Http\Controllers\ImportExport\ExportLcController::class)->except(['index', 'show']);
-        
+
         // BTB LC (1:N with File)
         Route::resource('files.btb-lcs', App\Http\Controllers\ImportExport\BtbLcController::class)->except(['index', 'show']);
-        
+
         // Yarn Receipts (1:N with File)
         Route::resource('files.yarn-receipts', App\Http\Controllers\ImportExport\YarnReceiptController::class)->except(['index', 'show']);
-        
+
         // Export Bills (1:N with File)
         Route::resource('files.export-bills', App\Http\Controllers\ImportExport\ExportBillController::class)->except(['index', 'show']);
-        
+
         // API endpoints for ERP integration
         Route::prefix('api')->group(function () {
             Route::post('files/sync', [App\Http\Controllers\ImportExport\FileController::class, 'syncFromErp'])->name('api.files.sync');
@@ -270,7 +270,10 @@ Route::group(['prefix' => '/', 'middleware' => 'auth'], function () {
             Route::get('btb-lc-balance', [App\Http\Controllers\ImportExport\YarnReceiptController::class, 'getBtbLcBalance'])->name('api.btb-lc-balance');
         });
     });
-    
+
+
+    require __DIR__.'/nchat/web.php';
+
 Route::middleware(['auth'])
     ->prefix('chat')
     ->name('chat.')
@@ -325,12 +328,12 @@ Route::middleware(['auth'])
         Route::post('/messages/{message}/reactions', [MessageController::class, 'addReaction']);
         Route::delete('/messages/{message}/reactions/{emoji}', [MessageController::class, 'removeReaction']);
         Route::get('/messages/{message}/reactions', [MessageController::class, 'getReactions']);
-        
+
         // Message read receipts and status
         Route::post('/messages/{message}/read', [MessageController::class, 'markRead']);
         Route::get('/messages/{message}/reads', [MessageController::class, 'getReads']);
         Route::get('/messages/{message}/status', [MessageController::class, 'getMessageStatus']);
-        
+
         // Message pinning
         Route::post('/messages/{message}/pin', [MessageController::class, 'pin']);
         Route::post('/messages/{message}/unpin', [MessageController::class, 'unpin']);

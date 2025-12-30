@@ -1,0 +1,456 @@
+:root {
+    --nchat-aside-width: 320px;
+    --nchat-body-width: calc(100% - var(--nchat-aside-width));
+    --nchat-mobile-aside-width: 100%;
+    --nchat-mobile-body-width: 100%;
+
+    --nchat-inside-padding: .75rem;
+
+    --nchat-radius: .5rem;
+
+
+    --online: #23bf23;
+    --nchat-primary: #1AB394;
+    --nchat-primary-deep: #0b876e;
+}
+
+.nchat-card {
+    position: relative;
+    display: flex;
+    display: -webkit-flex;
+    background-color: #ffffff;
+    /*box-shadow: 0 0 2px rgba(0, 0, 0, .2);*/
+    border: 1px solid #eeeeee;
+    border-radius: var(--nchat-radius);
+    height: calc(100vh - 185px);
+}
+
+.nchat-card small,
+.nchat-card .small {
+    font-size: .780rem !important;
+}
+
+.nchat-aside {
+    width: var(--nchat-aside-width);
+    display: flex;
+    display: -webkit-flex;
+    flex-direction: column;
+    -webkit-flex-direction: column;
+    border-right: 1px solid #eeeeee;
+}
+
+@media screen and (max-width: 767px) {
+    .nchat-aside {
+        width: var(--nchat-mobile-aside-width);
+    }
+    .nchat-body {
+        width: var(--nchat-mobile-body-width);
+    }
+}
+
+
+.nchat-aside-header {
+    padding: var(--nchat-inside-padding);
+    position: sticky;
+    top: 0;
+    border-bottom: 1px solid #eeeeee;
+}
+.nchat-aside-body {
+    padding: var(--nchat-inside-padding);
+    flex-grow: 1;
+    overflow: auto;
+}
+.nchat-aside-footer {
+    padding: var(--nchat-inside-padding);
+    position: sticky;
+    bottom: 0;
+    border-top: 1px solid #eeeeee;
+}
+.nchat-avatar {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    display: -webkit-inline-flex;
+    flex-direction: column;
+    -webkit-flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    -webkit-border-radius: 50%;
+    background-color: #DDF6E8;
+    color: #16987E;
+    font-size: 20px;
+    font-weight: 600;
+    object-fit: cover;
+    object-position: center;
+}
+
+.nchat-avatar-md {
+    width: 42px;
+    height: 42px;
+}
+
+.nchat-body {
+    width: var(--nchat-body-width);
+}
+
+.nchat-history {
+    display: flex;
+    display: -webkit-flex;
+    flex-direction: column;
+    -webkit-flex-direction: column;
+    height: 100%;
+}
+.nchat-history >* {
+    padding: var(--nchat-inside-padding);
+}
+.nchat-history-header {
+    border-bottom: 1px solid #eeeeee;
+}
+.nchat-history-body {
+    position: relative;
+    flex-grow: 1;
+    -webkit-flex-grow: 1;
+    background-color: #f3f3f3;
+    background-blend-mode: screen;
+    overflow: auto;
+}
+
+.nchat-history-footer {
+    border-top: 1px solid #eeeeee;
+}
+.nchat-contact-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.nchat-contact-item {
+    position: relative;
+    border-radius: 8px;
+}
+
+.nchat-contact-item:hover, .nchat-contact-item.active {
+    background-color: #f5f5f5;
+}
+
+.nchat-contact {
+    display: flex;
+    display: -webkit-flex;
+    padding: .75rem .5rem;
+}
+
+.nchat-avatar-group {
+    position: relative;
+    display: inline-block;
+    align-self: start;
+}
+.nchat-online-status {
+    position: absolute;
+    display: inline-block;
+    height: 12px;
+    width: 12px;
+    background-color: #444444;
+    -webkit-border-radius: 50%;
+    border-radius: 50%;
+    border: 2px solid #ffffff;
+    bottom: 0;
+    right: 0;
+}
+.nchat-online-status.online {
+    background-color: var(--online);
+}
+
+.nchat-overlay-element {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    z-index: 1;
+}
+
+.nchat-contact-overlay-btn {
+    position: absolute;
+    bottom: 6px;
+    right: 8px;
+    z-index: 1;
+    font-size: 18px;
+    color: #6c757d;
+    transform: scale(0);
+    transition: all .3s ease;
+}
+
+.nchat-contact-item:hover .nchat-contact-overlay-btn {
+    transform: scale(1);
+}
+
+
+/*======== Nchat contact =========*/
+.nchat-contact-name {
+    font-size: 14px;
+    font-weight: 400;
+    margin-bottom: 3px;
+    color: #333333;
+}
+.nchat-contact-time {
+    font-size: 11px;
+    white-space: nowrap;
+    display: inline-block;
+    margin-top: 2px;
+    color: #888888;
+}
+
+.chat-unread * {
+    font-weight: 600 !important;
+}
+.chat-unread .nchat-contact-name {
+    color: #000000;
+}
+
+
+/*====== add-nchat-group-user =========*/
+/*.add-nchat-group-user {*/
+/*    font-size: 18px;*/
+/*}*/
+
+
+.nchat-message {
+    position: relative;
+}
+
+.nchat-message-content, .nchat-message-info {
+    display: flex;
+    display: -webkit-flex;
+    width: auto;
+    margin-bottom: 1rem;
+}
+
+.nchat-message.outgoing .nchat-message-content,
+.nchat-message.outgoing .nchat-message-info {
+    justify-content: end;
+}
+
+.unread-chat-count >* {
+    display: inline-block;
+    padding: 0 10px;
+    border-radius: 50rem;
+    background-color: #7367F0;
+    color: #ffffff;
+    text-align: center;
+}
+
+.nchat-message-content-body {
+    padding: .75rem;
+    border-radius: .5rem;
+    background-color: #ffffff;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, .1);
+    min-width: 180px;
+    max-width: calc(100% - 80px);
+}
+
+@media screen  and (min-width: 1400px){
+    .nchat-message-content-body {
+        max-width: 75%;
+    }
+}
+@media screen  and (max-width: 991px){
+    .nchat-message-content-body {
+        max-width: calc(100% - 40px);
+    }
+}
+
+.nchat-message:not(.outgoing) .nchat-message-content-body {
+    border-top-left-radius: 0;
+}
+.nchat-message.outgoing .nchat-message-content-body {
+    background-color: #D9FDD3;
+    border-top-right-radius: 0;
+}
+
+.nchat-message-text {
+    margin-bottom: 4px;
+    font-size: 14px;
+}
+.nchat-message-time {
+    font-size: 12px;
+    color: #888888;
+}
+.nchat-message-read-status {
+    font-size: 20px;
+    color: #bbbbbb;
+}
+ .message-read .nchat-message-read-status {
+    color: #23bf23;
+}
+
+ /*============= Nchat Input Group Footer =================*/
+.nchat-message-input-group {
+    /*border: 1px solid #dddddd;*/
+}
+
+.nchat-message-input {
+    width: 100%;
+    border-radius: 8px;
+    border: 1px solid #dddddd;
+    resize: none;
+    padding: 8px 12px;
+    color: #444444;
+}
+.nchat-message-input:focus {
+    outline: none;
+    box-shadow: none;
+    border-color: var(--nchat-primary);
+}
+.nchat-attachment-label input {
+    display: none;
+}
+
+.nchat-attachment-label {
+    display: inline-flex;
+    flex-direction: column;
+    -webkit-flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    -webkit-border-radius: 50%;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.nchat-attachment-label:hover {
+    background-color: #f0f0f0;
+}
+.nchat-send-btn {
+    display: inline-block;
+    white-space: nowrap;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: none;
+    background-color: var(--nchat-primary);
+    color: #ffffff;
+    font-weight: 600;
+}
+.nchat-send-btn:hover {
+    background-color: var(--nchat-primary-deep);
+}
+
+
+/*============== Claude ==============*/
+.nchat-attached-input {
+    display: inline-block;
+    min-width: 90px;
+    max-width: 160px;
+    background-color: #ffffff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, .1);
+    border: 1px solid #dddddd;
+    border-radius: 8px;
+    position: relative;
+    margin-right: .75rem;
+    margin-bottom: .75rem;
+    padding: .5rem;
+}
+.nchat-file-preview {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+.nchat-file-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+}
+
+.file-icon {
+    font-size: 56px;
+}
+.file-icon.pdf { color: #ef4444; }
+.file-icon.doc { color: #3b82f6; }
+.file-icon.xls { color: #10b981; }
+.file-icon.ppt { color: #f59e0b; }
+.file-icon.txt { color: #6b7280; }
+.file-icon.zip { color: #f97316; }
+.file-icon.default { color: #94a3b8; }
+
+.nchat-attached-input .remove-file {
+    border: none;
+    font-size: 20px;
+    color: red;
+    background-color: rgba(255, 255, 255, 7);
+    position: absolute;
+    top: .5rem;
+    right: .5rem;
+}
+
+/*.nchat-message-attachment {*/
+/*    display: flex;*/
+/*    display: -webkit-flex;*/
+/*    flex-wrap: wrap;*/
+/*    -webkit-flex-wrap: wrap;*/
+/*}*/
+
+/*.nchat-message-attachment >* {*/
+/*    margin-right: 4px;*/
+/*    margin-bottom: 4px;*/
+/*}*/
+
+.nchat-message-file,
+.nchat-message-image {
+    display: inline-block;
+    max-width: 320px;
+    width: auto;
+    height: auto;
+    border: 1px solid #eeeeee;
+    border-radius: 4px;
+    background-color: #ffffff;
+    padding: 6px;
+}
+img.nchat-message-image {
+    max-width: 180px;
+}
+
+/*========= NChat Galler ========*/
+.nchat-gallery {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.9);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    top: 0;
+    left: 0;
+}
+
+@keyframes imageZoomIn {
+    from {
+        transform: scale(0);
+    }
+}
+
+.nchat-gallery img {
+    max-width: 90%;
+    max-height: 90%;
+    animation-name: imageZoomIn;
+    animation-duration: .3s;
+    animation-iteration-count: 1;
+    transition: all .3s ease;
+}
+
+.nchat-gallery-close,
+.nchat-gallery-prev,
+.nchat-gallery-next {
+    position: absolute;
+    color: #fff;
+    font-size: 32px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.nchat-gallery-close { top: 20px; right: 30px; }
+.nchat-gallery-prev { left: 30px; }
+.nchat-gallery-next { right: 30px; }

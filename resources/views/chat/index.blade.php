@@ -308,7 +308,7 @@
                 </div>
 
                 <div id="messageList" class="wa-messages"></div>
-                
+
                 <!-- Typing Indicator -->
                 <div id="typingIndicator" class="p-3 text-muted small" style="display: none;">
                     <div class="d-flex align-items-center gap-2">
@@ -320,7 +320,7 @@
                         <span id="typingText"></span>
                     </div>
                 </div>
-                
+
                 <!-- Reply preview area.  Shown when replying to a message. -->
                 <div id="replyPreview" class="p-2 border-bottom bg-light" style="display:none;">
                     <div class="d-flex justify-content-between align-items-start gap-2">
@@ -328,7 +328,7 @@
                         <button type="button" id="cancelReplyBtn" class="btn-close btn-sm"></button>
                     </div>
                 </div>
-                
+
                 <!-- File Drop Zone -->
                 <div id="fileDropZone" class="file-drop-zone" style="display: none;">
                     <div class="drop-content">
@@ -336,7 +336,7 @@
                         <p class="mt-2">Drop files here to upload</p>
                     </div>
                 </div>
-                
+
                 <div class="wa-composer position-relative">
                     <!-- Attachments dropdown.  When clicked, reveals options for photos/videos and documents -->
                     <div class="dropdown me-1">
@@ -499,14 +499,14 @@
         let selectedChatUsers = [];
         // Cache of available users returned from the server for new chat selection
         let availableUsers = [];
-        
+
         // Make authUserId globally available for enhanced chat
         window.authUserId = authUserId;
 
         // Connection stability tracking
         let isProcessingMessage = false;
         let lastProcessedMessageId = null;
-        
+
         // Real-time support: temporarily disabled to fix disconnection issue
         const ENABLE_REALTIME = false;
         const DEBUG_REALTIME = true;
@@ -522,15 +522,15 @@
             const connected = document.getElementById('statusConnected');
             const connecting = document.getElementById('statusConnecting');
             const disconnected = document.getElementById('statusDisconnected');
-            
+
             if (statusContainer) {
                 statusContainer.style.display = 'block';
-                
+
                 // Hide all status indicators
                 connected.style.display = 'none';
                 connecting.style.display = 'none';
                 disconnected.style.display = 'none';
-                
+
                 // Show appropriate status
                 switch (status) {
                     case 'connected':
@@ -551,7 +551,7 @@
             applyTheme(currentTheme);
             loadConversations();
             bindEvents();
-            
+
             // Initialize real-time functionality only if enabled
             if (ENABLE_REALTIME) {
                 setupPusher();
@@ -559,12 +559,12 @@
             } else {
                 debugLog('Chat initialized without real-time support (polling mode)');
             }
-            
+
             // Expose functions globally for enhanced chat
             window.loadMessages = loadMessages;
             window.loadConversations = loadConversations;
             window.showToast = showToast;
-            
+
             // Set up periodic refresh fallback for better real-time experience
             setInterval(() => {
                 if (activeConversationId && document.visibilityState === 'visible') {
@@ -670,13 +670,13 @@
          */
         function getMessageStatusText(msg) {
             if (!msg.reads || !Array.isArray(msg.reads)) return 'Sent';
-            
+
             const otherReads = msg.reads.filter(r => r.user_id !== authUserId);
             if (otherReads.length === 0) return 'Delivered';
-            
+
             return `Read by ${otherReads.length} user(s)`;
         }
-        
+
         /**
          * Display a toast message at the bottom right of the page.
          * Type can be 'warning', 'success', 'danger', etc.
@@ -835,12 +835,12 @@
             activeConversationType = conversation.type;
             nextMessagesUrl = null;
             loadingOlder = false;
-            
+
             // Update enhanced chat app current conversation
             if (window.chatApp) {
                 window.chatApp.setCurrentConversation(conversation.id);
             }
-            
+
             // Set header title and avatar
             const chatTitle = document.getElementById('chatTitle');
             const chatAvatar = document.getElementById('chatAvatar');
@@ -1126,7 +1126,7 @@
                 const statusSpan = document.createElement('span');
                 statusSpan.className = 'status-icon';
                 statusSpan.title = getMessageStatusText(msg);
-                
+
                 // Determine message status based on reads
                 let readCount = 0;
                 let deliveredCount = 0;
@@ -1134,7 +1134,7 @@
                     readCount = msg.reads.filter(r => r.user_id !== authUserId).length;
                     deliveredCount = msg.reads.length; // All reads indicate delivery
                 }
-                
+
                 // Show appropriate status icons
                 if (readCount > 0) {
                     // Message has been read by others
@@ -1152,7 +1152,7 @@
                     statusSpan.classList.add('sent');
                     statusSpan.title = 'Sent';
                 }
-                
+
                 meta.appendChild(statusSpan);
             }
             bubble.appendChild(meta);
@@ -1236,16 +1236,16 @@
             if (!body) {
                 return;
             }
-            
+
             debugLog('Sending message:', { body, conversationId: activeConversationId });
-            
+
             // Clear input immediately for better UX
             input.value = '';
-            
+
             try {
                 // Temporarily disable message processing to prevent conflicts
                 isProcessingMessage = true;
-                
+
                 // Build payload, including reply or forward info
                 const payload = { body: body };
                 if (replyToMessageId) {
@@ -1254,7 +1254,7 @@
                 if (forwardMessageId) {
                     payload.forwarded_from_id = forwardMessageId;
                 }
-                
+
                 const resp = await fetch(`/chat/conversations/${activeConversationId}/messages`, {
                     method: 'POST',
                     headers: {
@@ -1271,19 +1271,19 @@
 
                 const msg = await resp.json();
                 debugLog('Message sent successfully:', msg);
-                
+
                 // Set last processed message to prevent duplicate from real-time event
                 lastProcessedMessageId = msg.id;
-                
+
                 // Append the new message immediately (real-time will handle others)
                 renderMessages([msg], false);
-                
+
                 // Scroll to bottom
                 const listEl = document.getElementById('messageList');
                 if (listEl) {
                     listEl.scrollTop = listEl.scrollHeight;
                 }
-                
+
                 // Use throttled conversation list refresh
                 throttledLoadConversations();
 
@@ -1293,7 +1293,7 @@
                     const replyBar = document.getElementById('replyBar');
                     if (replyBar) replyBar.style.display = 'none';
                 }
-                
+
                 // If we were forwarding, clear the forward state
                 if (forwardMessageId) {
                     forwardMessageId = null;
@@ -1644,27 +1644,27 @@
             try {
                 const resp = await fetch(`/chat/messages/${msg.id}/reads`, { headers: { 'Accept': 'application/json' } });
                 const reads = await resp.json();
-                
+
                 // Build enhanced popup
                 const popup = document.createElement('div');
                 popup.className = 'read-by-popup enhanced';
-                
+
                 // Header with stats
                 const header = document.createElement('div');
                 header.className = 'popup-header d-flex justify-content-between align-items-center mb-2';
-                
+
                 const title = document.createElement('h6');
                 title.className = 'mb-0';
                 title.textContent = 'Message Status';
-                
+
                 const stats = document.createElement('span');
                 stats.className = 'badge bg-secondary';
                 stats.textContent = `${reads.length} read(s)`;
-                
+
                 header.appendChild(title);
                 header.appendChild(stats);
                 popup.appendChild(header);
-                
+
                 if (!reads || reads.length === 0) {
                     const noReads = document.createElement('div');
                     noReads.className = 'text-muted small';
@@ -1676,85 +1676,85 @@
                     deliveryInfo.className = 'delivery-info mb-3';
                     deliveryInfo.innerHTML = `<small class="text-muted"><i class="ti ti-truck me-1"></i>Delivered to ${reads.length} recipient(s)</small>`;
                     popup.appendChild(deliveryInfo);
-                    
+
                     // Read by list
                     const readTitle = document.createElement('div');
                     readTitle.className = 'fw-semibold mb-2';
                     readTitle.innerHTML = '<i class="ti ti-eye me-1"></i>Read by:';
                     popup.appendChild(readTitle);
-                    
+
                     const list = document.createElement('div');
                     list.className = 'read-by-list';
-                    
+
                     reads.forEach(item => {
                         const readItem = document.createElement('div');
                         readItem.className = 'd-flex align-items-center mb-2';
-                        
+
                         // Avatar
                         const img = document.createElement('img');
                         img.className = 'read-by-avatar me-2';
                         img.src = item.user && item.user.photo ? '/storage/' + item.user.photo : '/images/users/user-1.jpg';
                         img.width = 28;
                         img.height = 28;
-                        
+
                         // User info
                         const userInfo = document.createElement('div');
                         userInfo.className = 'flex-grow-1';
-                        
+
                         const name = document.createElement('div');
                         name.className = 'fw-medium';
                         name.textContent = item.user ? item.user.full_name : 'Unknown User';
-                        
+
                         const timestamp = document.createElement('div');
                         timestamp.className = 'text-muted small';
                         const date = new Date(item.seen_at);
                         const isToday = date.toDateString() === new Date().toDateString();
-                        const timeString = isToday 
+                        const timeString = isToday
                             ? date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
                             : date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
                         timestamp.textContent = timeString;
-                        
+
                         userInfo.appendChild(name);
                         userInfo.appendChild(timestamp);
-                        
+
                         // Read status icon
                         const statusIcon = document.createElement('div');
                         statusIcon.innerHTML = '<i class="ti ti-check-check text-primary"></i>';
-                        
+
                         readItem.appendChild(img);
                         readItem.appendChild(userInfo);
                         readItem.appendChild(statusIcon);
                         list.appendChild(readItem);
                     });
-                    
+
                     popup.appendChild(list);
                 }
-                
+
                 document.body.appendChild(popup);
-                
+
                 // Position popup relative to anchor
                 const rect = anchorEl.getBoundingClientRect();
                 const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
                 const scrollLeft = window.pageXOffset || document.documentElement.scrollLeft;
-                
+
                 // Smart positioning
                 const popupRect = popup.getBoundingClientRect();
                 const viewportWidth = window.innerWidth;
                 const viewportHeight = window.innerHeight;
-                
+
                 let left = rect.left + scrollLeft - popupRect.width + anchorEl.offsetWidth;
                 let top = rect.bottom + scrollTop + 6;
-                
+
                 // Adjust if popup goes off screen
                 if (left < 10) left = 10;
                 if (left + popupRect.width > viewportWidth - 10) left = viewportWidth - popupRect.width - 10;
                 if (top + popupRect.height > viewportHeight + scrollTop - 10) {
                     top = rect.top + scrollTop - popupRect.height - 6;
                 }
-                
+
                 popup.style.top = top + 'px';
                 popup.style.left = left + 'px';
-                
+
                 // Dismiss on click outside
                 const hide = (ev) => {
                     if (!popup.contains(ev.target) && ev.target !== anchorEl) {
@@ -1923,15 +1923,15 @@
                 if (!pusher) {
                     const key = '{{ config('broadcasting.connections.pusher.key') }}';
                     const cluster = '{{ config('broadcasting.connections.pusher.options.cluster') }}';
-                    
+
                     debugLog('Initializing Pusher', { key: key, cluster: cluster });
-                    
+
                     // Fallback if config values are not available
                     if (!key || key.includes('pusher') || !key.length) {
                         debugLog('Invalid Pusher configuration');
                         return false;
                     }
-                    
+
                     pusher = new Pusher(key, {
                         cluster: cluster || 'ap2',
                         encrypted: true,
@@ -1947,33 +1947,33 @@
                         activityTimeout: 60000,
                         pongTimeout: 30000
                     });
-                    
+
                     // Add connection event listeners with error protection
                     pusher.connection.bind('connecting', function() {
                         debugLog('Pusher connecting...');
                         updateConnectionStatus('connecting');
                     });
-                    
+
                     pusher.connection.bind('connected', function() {
                         debugLog('Pusher connected successfully');
                         updateConnectionStatus('connected');
                     });
-                    
+
                     pusher.connection.bind('disconnected', function() {
                         debugLog('Pusher disconnected');
                         updateConnectionStatus('disconnected');
                     });
-                    
+
                     pusher.connection.bind('failed', function(err) {
                         console.error('Pusher connection failed:', err);
                         updateConnectionStatus('disconnected');
                     });
-                    
+
                     pusher.connection.bind('unavailable', function() {
                         debugLog('Pusher unavailable');
                         updateConnectionStatus('disconnected');
                     });
-                    
+
                     pusher.connection.bind('error', function(err) {
                         console.error('Pusher connection error:', err);
                         updateConnectionStatus('disconnected');
@@ -1999,14 +1999,14 @@
                 debugLog('Real-time disabled, skipping subscription');
                 return;
             }
-            
+
             // Initialize pusher if needed
             const pusherReady = setupPusher();
             if (!pusherReady || !pusher) {
                 debugLog('Cannot subscribe - Pusher not ready');
                 return;
             }
-            
+
             // Unsubscribe from any existing channel
             if (channel) {
                 try {
@@ -2014,17 +2014,17 @@
                     debugLog('Unsubscribed from previous channel:', channel.name);
                 } catch (e) { /* ignore */ }
             }
-            
+
             const channelName = 'private-conversation.' + convId;
             debugLog('Subscribing to channel:', channelName);
-            
+
             channel = pusher.subscribe(channelName);
-            
+
             // Add subscription success/error handlers
             channel.bind('pusher:subscription_succeeded', function() {
                 debugLog('Successfully subscribed to channel:', channelName);
             });
-            
+
             channel.bind('pusher:subscription_error', function(err) {
                 console.error('Subscription error:', err);
             });
@@ -2033,16 +2033,16 @@
                 try {
                     debugLog('Received message.sent event:', data);
                     const msg = data.message;
-                    
+
                     // Prevent processing same message multiple times
                     if (isProcessingMessage || (lastProcessedMessageId && lastProcessedMessageId === msg.id)) {
                         debugLog('Skipping duplicate message processing:', msg.id);
                         return;
                     }
-                    
+
                     isProcessingMessage = true;
                     lastProcessedMessageId = msg.id;
-                    
+
                     // If the message belongs to the active conversation
                     if (msg.conversation_id == activeConversationId) {
                         debugLog('Message for active conversation:', msg.id);
@@ -2055,7 +2055,7 @@
                             if (el) {
                                 el.scrollTop = el.scrollHeight;
                             }
-                            
+
                             // Show notification for new message
                             showToast('New message received', 'success');
                         } else {
@@ -2064,10 +2064,10 @@
                     } else {
                         debugLog('Message for different conversation:', msg.conversation_id);
                     }
-                    
+
                     // Use throttled conversation list refresh to prevent excessive calls
                     throttledLoadConversations();
-                    
+
                 } catch (error) {
                     console.error('Error processing message.sent event:', error);
                 } finally {

@@ -88,6 +88,16 @@
 @import "plugins/prismjs";
 @import "plugins/quill-editor";
 @import "plugins/select2";
+
+//========= Google Font ============
+@import "@fontsource/inter/index.css";
+
+//========= Bootstrap Icon ============
+$bootstrap-icons-font-dir: "bootstrap-icons/font/fonts";
+@import "bootstrap-icons/font/bootstrap-icons";
+
+
+
 // Include Select2 CSS directly so it is part of the app bundle and processed by PostCSS/autoprefixer
 @import "../../node_modules/select2/dist/css/select2.min.css";
 @import "plugins/simplebar";

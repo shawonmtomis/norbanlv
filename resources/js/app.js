@@ -8,12 +8,13 @@
 //
 // ------------------------------ Required main scripts ------------------------------
 //
-
 import $ from 'jquery'
 
 window.jQuery = window.$ = $
 
 import bootstrap from 'bootstrap/dist/js/bootstrap.min.js'
+
+import './bootstrap';
 
 window.bootstrap = bootstrap;
 
@@ -33,6 +34,8 @@ import * as echarts from 'echarts';
 import 'simplebar'
 import 'iconify-icon'
 import 'select2/dist/js/select2.full.min.js'
+
+import Swal from 'sweetalert2'
 
 import {createIcons, icons} from "lucide";
 // Common

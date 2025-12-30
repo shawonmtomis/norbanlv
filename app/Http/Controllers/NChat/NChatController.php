@@ -1,0 +1,341 @@
+<?php
+
+namespace App\Http\Controllers\NChat;
+
+use App\Events\BroadcastNotification;
+use App\Events\NChatBroadcaster;
+use App\Events\NChatNotification;
+use App\Http\Controllers\Controller;
+use App\Models\Chat\Chat;
+use App\Models\Chat\ChatMessage;
+use App\Models\Chat\ChatMessageAttachment;
+use App\Models\Chat\ChatMessageReaction;
+use App\Models\Chat\ChatMessageRead;
+use App\Models\Chat\ChatUser;
+use App\Models\User;
+use App\Services\Chat\ChatService;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+
+class NChatController extends Controller
+{
+    public function index()
+    {
+        $data['chats'] = Chat::whereHas('users', function ($user) {
+            $user->where('user_id', auth()->user()->id);
+        })->orderBy('created_at', 'desc')->get();
+
+        return view('nchat.index', $data);
+    }
+
+    public function users(Request $request)
+    {
+        $query = User::query();
+
+        // exclude current user and if chat then chat existed users also
+        $userIds = [$request->user()->id];
+        if ( $request->query('filter_by_chat_id') && !empty( $request->query('filter_by_chat_id'))) {
+            $chat = Chat::with('users')->find($request->query('filter_by_chat_id'));
+            $userIds = array_unique(array_merge($userIds, $chat->users()->pluck('user_id')->toArray()));
+        }
+
+        $query->whereNotIn('id', $userIds);
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('full_name', 'like', "%{$search}%")
+                    ->orWhere('username', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
+            });
+        }
+
+        $users = $query->select('id', 'full_name', 'username', 'photo', 'phone')->paginate(100);
+
+        $view = view('nchat.component.nchat-new-user-list', compact('users'))->render();
+        return response()->json([
+            'status' => 'success',
+            'view' => $view,
+            'data' => $users,
+        ], 200);
+
+    }
+
+    public function startNewChat(Request $request, ChatService $chatService) {
+
+        $userIds = $request->user_id;
+        $chatType = $request->chat_type ?? is_countable($userIds) && count($userIds) > 1 ? 'presence' : 'private';
+        $chatResponse = $chatService->initiateChat($userIds, $request->user(), $chatType);
+
+        $renderChat = Chat::findOrFail($chatResponse->id);
+
+        $generateChatContact = view('nchat.component.nchat-contact', ['chat' => $renderChat])->render();
+        $generateChatHistory = view('nchat.component.chat-history.chat-history', ['openedChat' => $renderChat])->render();
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'status' => 'success',
+                'data' => $renderChat,
+                'view' => $generateChatHistory,
+                'chatContact' => $generateChatContact,
+            ], 200);
+        } else {
+            return response()->json([
+                'message' => 'Select minimum 1 user for start chatting'
+            ], 422);
+        }
+    }
+
+    public function updateChatName(Request $request)
+    {
+        $request->validate([
+            'chat_name' => 'required',
+        ]);
+        $chat = Chat::find($request->chat_id);
+        if (!$chat) {
+            abort(404, 'Chat not found');
+        }
+        $chat->chat_name = $request->chat_name;
+        $chat->save();
+        return response()->json([
+            'status' => 'success',
+            'data' => $chat,
+        ]);
+    }
+
+    public function openChat(Request $request, $chatId)
+    {
+        $chat = Chat::with(['users', 'messages', 'unreadMessages'])->where('id', $chatId)->whereHas('users', function ($user) {
+            $user->where('user_id', auth()->user()->id);
+        })->first();
+
+
+        if (!$chat) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Chat could not be found'
+            ], 404);
+        }
+
+        $unreadMessage = $chat->unreadMessages;
+        foreach ($unreadMessage as $message) {
+            $read = new ChatMessageRead();
+            $read->chat_message_id = $message->id;
+            $read->user_id = auth()->user()->id;
+            $read->read_at = Carbon::now();
+            $read->save();
+        }
+        $chat->load(['unreadMessages']); // load again unread message
+
+        $generateChatHistory = view('nchat.component.chat-history.chat-history', ['openedChat' => $chat])->render();
+        if ($request->expectsJson()) {
+            return response()->json([
+                'status' => 'success',
+                'view' => $generateChatHistory,
+                'countUnread' => is_countable($chat->unreadMessages) ? count($chat->unreadMessages): 0,
+            ], 200);
+        } else {
+            return redirect()->route('nchat.index');
+        }
+    }
+
+
+    public function groupInfo(Request $request, $chatId)
+    {
+        $chat = Chat::with(['users', 'users.user'])->where('id', $chatId)->where('is_group', true)->first();
+        if (!$chat) {
+            abort(404, 'Chat could not be found');
+        }
+
+        $view = view('nchat.component.nchat-group-info', ['chatGroupInfo' => $chat])->render();
+
+        return response()->json([
+            'status' => 'success',
+            'view' => $view,
+        ]);
+
+    }
+
+
+    protected function addUserToGroup(Request $request)
+    {
+        $chat = $request->chat_id ? Chat::with('users')->find($request->chat_id) : null;
+
+        $userIds = (array) $request->input('user_id', []);
+
+        if (!$chat) {
+            abort(404, 'No chat found or something went wrong');
+        }
+        if (count($userIds) === 0) {
+            abort(422, 'Select minimum 1 user for add to the group.');
+        }
+        $newUserIdsArray = array_diff(
+            $userIds,
+            $chat->users->pluck('user_id')->toArray()
+        );
+        $chatUsers = collect($newUserIdsArray)->map(fn ($id) => [
+            'chat_id' => $chat->id,
+            'user_id' => $id,
+            'status'  => 'approved',
+            'role'    => 'member',
+        ])->toArray();
+        ChatUser::insert($chatUsers);
+        $chat->is_group = true;
+        $chat->type = 'presence';
+        $chat->save();
+
+        $totalUsers = Chat::find($chat->id)->users->count();
+
+        $users = User::whereIn('id', $newUserIdsArray)->pluck('full_name')->toArray();
+        $userNames = implode(', ', $users);
+        return response()->json([
+            'status' => 'success',
+            'totalUsers' => $totalUsers,
+            'usersNameList' => $userNames
+        ], 200);
+    }
+
+
+    public function sendMessage(Request $request, ChatService $chatService, $chatId)
+    {
+        $message = $chatService->storeMessage($request, $chatId);
+        // ======== Reload Message ===========
+        $message = ChatMessage::with('attachments')->find($message->id);
+        $view = view('nchat.component.chat-history.message', ['message' => $message])->render();
+
+        // ====== Chat Message Broadcast ==========
+        broadcast(new NChatBroadcaster(["message" => $message, "viewContent" => $view]))->toOthers();
+
+        // ================ Chat Notification alert Broadcast ==================
+        $notification = [
+            'chat_id' => $message->chat_id,
+        ];
+        broadcast(new NChatNotification($notification))->toOthers();
+
+
+        // ========== Send Notification if User On Other Chat ============
+//        foreach ($message->chat->users as $user) {
+//            if ($user->id !== auth()->id()) {
+//                broadcast(new NChatNotification(
+//                    $message->chat->id,
+//                    $message->body
+//                ))->toOthers();
+//            }
+//        }
+
+
+        return response()->json([
+            'status' => 'success',
+            'view' => $view,
+            'data' => $message,
+        ], 200);
+    }
+
+    public function toggleMessageReaction(Request $request, $message_id)
+    {
+        $request->validate([
+            'reaction' => 'required|string|max:50',
+        ]);
+
+        $message = ChatMessage::find($message_id);
+        $userId = auth()->id();
+
+        if (!$message) {
+            abort(404, 'Message could not be found');
+        }
+
+        $existing = ChatMessageReaction::where([
+            'chat_message_id' => $message->id,
+            'user_id' => $userId,
+        ])->first();
+
+        if (!$existing) {
+            $reacted = new ChatMessageReaction();
+            $reacted->chat_message_id = $message->id;
+            $reacted->user_id = $userId;
+            $reacted->reaction = $request->reaction;
+            $reacted->save();
+        } else {
+            if ($existing->reaction === $request->reaction) {
+                $existing->delete();
+                $reacted = null;
+            } else {
+                $existing->reaction = $request->reaction;
+                $existing->save();
+                $reacted = $existing;
+            }
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'user_id' => $userId,
+            'reaction' => $reacted,
+        ]);
+
+//        broadcast(new MessageReactionUpdated($message->id, $reactions))->toOthers();
+
+        // Return updated counts
+
+    }
+
+
+    public function joinPresenceKnock(Request $request, $roomId)
+    {
+        $room = Room::where('id', $roomId)->where('type', 'presence')->first();
+        if ($room) {
+            $roomMember = RoomMember::where('room_id', $room->id)->where('user_id', Auth::user()->id)->first();
+            if (!$roomMember) {
+                $roomMember = new RoomMember();
+                $roomMember->room_id = $room->id;
+                $roomMember->user_id = Auth::user()->id;
+                $roomMember->save();
+            }
+
+            if ($request->ajax()) {
+                return response()->json([
+                    'status_code' => 200,
+                    'status' => 'success',
+                    'data' => $room
+                ]);
+            }
+            return redirect()->back();
+        }
+
+        if ($request->ajax()) {
+            return response()->json([
+                'status_code' => 404,
+                'status' => 'request not found'
+            ]);
+        }
+        return redirect()->back();
+    }
+
+
+
+
+    public function showAttachment(Request $request, $attachment_id)
+    {
+
+        $attachment = ChatMessageAttachment::find($attachment_id);
+        $disk = $attachment->disk ?? 'private';
+        $path = $attachment->file_path;
+
+        abort_if(!Storage::disk($disk)->exists($path), 404);
+
+        // Preview images
+        if (str_starts_with($attachment->mime_type, 'image/')) {
+            return response()->file(
+                Storage::disk($disk)->path($path),
+                ['Cache-Control' => 'private, max-age=86400']
+            );
+        }
+
+        // Download others
+        return Storage::disk($disk)->download(
+            $path,
+            $attachment->file_name
+        );
+    }
+
+}

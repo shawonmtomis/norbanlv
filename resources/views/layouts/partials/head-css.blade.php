@@ -16,3 +16,5 @@
 @vite('resources/js/config.js')
 
 @vite('resources/scss/app.scss')
+@vite('public/css/global.css')
+@vite('public/css/nchat.css')

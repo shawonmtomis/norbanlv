@@ -23,9 +23,9 @@
             <div class="container-fluid">
 
                 @yield('content')
-                
+
             </div>
-            
+
             @include('layouts.partials/footer')
 
         </div>
@@ -38,4 +38,9 @@
 
 </body>
 
+<script>
+    window.authUserId = @json(auth()->id());
+</script>
+
+@vite('public/js/pages/nchat.js')
 </html>
