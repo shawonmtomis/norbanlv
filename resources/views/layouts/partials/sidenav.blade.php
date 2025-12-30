@@ -495,7 +495,7 @@
                 <div class="collapse" id="sidebarChat">
                     <ul class="sub-menu">
                         <li class="side-nav-item">
-                            <a href="{{ route('chat.index') }}" class="side-nav-link">
+                            <a href="{{ route('nchat.index') }}" class="side-nav-link">
                                 <span class="menu-icon"><i class="ti ti-message-circle"></i></span>
                                 <span class="menu-text" data-lang="chat-app"> Chat</span>
                             </a>

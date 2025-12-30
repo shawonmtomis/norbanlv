@@ -46,9 +46,9 @@
 
                 <div class="reaction-row px-2 pt-2 pb-1">
                     <span class="message-reaction-btn" data-message-id="{{$message->id}}" data-reaction="👍">👍</span>
+                    <span class="message-reaction-btn" data-message-id="{{$message->id}}" data-reaction="✅">✅</span>
+                    <span class="message-reaction-btn" data-message-id="{{$message->id}}" data-reaction="❎">❎</span>
                     <span class="message-reaction-btn" data-message-id="{{$message->id}}" data-reaction="❤️">❤️</span>
-                    <span class="message-reaction-btn" data-message-id="{{$message->id}}" data-reaction="😂">😂</span>
-                    <span class="message-reaction-btn" data-message-id="{{$message->id}}" data-reaction="😮">😮</span>
                     <span class="message-reaction-btn" data-message-id="{{$message->id}}" data-reaction="😢">😢</span>
                     <span class="message-reaction-btn" data-message-id="{{$message->id}}" data-reaction="🙏">🙏</span>
                 </div>
