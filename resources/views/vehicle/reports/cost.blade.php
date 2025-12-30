@@ -176,20 +176,20 @@
                                         <td>
                                             <div>
                                                 <strong>{{ $vehicle_cost['vehicle']->registration_no ?? 'N/A' }}</strong><br>
-                                                <small class="text-muted">{{ $vehicle_cost->model }}</small>
+                                                <small class="text-muted">{{ $vehicle_cost['vehicle']->model ?? '' }}</small>
                                             </div>
                                         </td>
-                                        <td>৳{{ number_format($vehicle_cost->total_revenue, 2) }}</td>
-                                        <td>৳{{ number_format($vehicle_cost->fuel_cost, 2) }}</td>
-                                        <td>৳{{ number_format($vehicle_cost->maintenance_cost, 2) }}</td>
-                                        <td>৳{{ number_format($vehicle_cost->driver_salary, 2) }}</td>
-                                        <td>৳{{ number_format($vehicle_cost->other_costs, 2) }}</td>
-                                        <td>৳{{ number_format($vehicle_cost->total_costs, 2) }}</td>
-                                        <td class="{{ $vehicle_cost->profit >= 0 ? 'text-success' : 'text-danger' }}">
-                                            ৳{{ number_format($vehicle_cost->profit, 2) }}
+                                        <td>৳{{ number_format($vehicle_cost['revenue'] ?? 0, 2) }}</td>
+                                        <td>৳{{ number_format($vehicle_cost['fuel_cost'] ?? 0, 2) }}</td>
+                                        <td>৳{{ number_format($vehicle_cost['maintenance_cost'] ?? 0, 2) }}</td>
+                                        <td>৳0.00</td>
+                                        <td>৳0.00</td>
+                                        <td>৳{{ number_format($vehicle_cost['total_cost'] ?? 0, 2) }}</td>
+                                        <td class="{{ ($vehicle_cost['profit'] ?? 0) >= 0 ? 'text-success' : 'text-danger' }}">
+                                            ৳{{ number_format($vehicle_cost['profit'] ?? 0, 2) }}
                                         </td>
-                                        <td class="{{ $vehicle_cost->profit_margin >= 0 ? 'text-success' : 'text-danger' }}">
-                                            {{ number_format($vehicle_cost->profit_margin, 1) }}%
+                                        <td class="{{ ($vehicle_cost['profit'] ?? 0) >= 0 ? 'text-success' : 'text-danger' }}">
+                                            {{ $vehicle_cost['revenue'] > 0 ? number_format(($vehicle_cost['profit'] / $vehicle_cost['revenue']) * 100, 1) : '0.0' }}%
                                         </td>
                                     </tr>
                                 @empty
@@ -310,7 +310,7 @@
                         </table>
                     </div>
                     
-                    @if($cost_transactions->hasPages())
+                    @if($cost_transactions instanceof \Illuminate\Pagination\AbstractPaginator && $cost_transactions->hasPages())
                         <div class="mt-3">
                             {{ $cost_transactions->appends(request()->all())->links() }}
                         </div>
@@ -442,10 +442,5 @@ $(document).ready(function() {
         }
     });
 });
-
-function viewTransactionDetails(transactionId) {
-    // Open modal or redirect to transaction details
-    window.location.href = `{{ route('vehicle.transactions.show', ['transaction' => '__TRANSACTION__']) }}`.replace('__TRANSACTION__', transactionId);
-}
 </script>
 @endpush

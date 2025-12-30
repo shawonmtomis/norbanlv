@@ -361,7 +361,16 @@ class ReportsController extends Controller
 
         $vehicles = Vehicle::orderBy('registration_no')->get();
 
-        return view('vehicle.reports.cost', compact('costData', 'summary', 'vehicles'));
+        return view('vehicle.reports.cost', [
+            'costData' => $costData,
+            'vehicle_cost_analysis' => $costData,
+            'summary' => $summary,
+            'vehicles' => $vehicles,
+            'monthly_cost_summary' => [],
+            'cost_transactions' => [],
+            'cost_breakdown' => [],
+            'trend_data' => [],
+        ]);
     }
 
     /**
