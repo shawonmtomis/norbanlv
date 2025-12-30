@@ -18,14 +18,14 @@ class SystemModulesSeeder extends Seeder
     {
         // Create Factories
         $factory1 = Factory::create([
-            'name' => 'Norban Comtex Limited',
+            'name' => 'NCL',
             'code' => 'NCL',
             'description' => 'Apparel Manufacturer',
             'is_active' => true,
         ]);
 
         $factory2 = Factory::create([
-            'name' => 'Hornbill Apparels Limited',
+            'name' => 'HAL',
             'code' => 'HAL',
             'description' => 'Apparel Manufacturer',
             'is_active' => true,

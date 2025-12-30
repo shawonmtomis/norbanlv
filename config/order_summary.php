@@ -37,7 +37,7 @@ return [
         ['group' => '01. Style Detail', 'label' => 'Season / Quarter', 'field' => 'season_quarter', 'width' => 140, 'type' => 'dropdown', 'source' => 'seasons'],
         ['group' => '01. Style Detail', 'label' => 'Style Number / Name', 'field' => 'style_number_name', 'width' => 140],
         ['group' => '01. Style Detail', 'label' => 'JOB No', 'field' => 'job_no', 'width' => 140],
-        ['group' => '01. Style Detail', 'label' => 'Last Update Date', 'field' => 'last_update_date', 'width' => 160, 'editable' => false],
+        ['group' => '01. Style Detail', 'label' => 'Last Update Date', 'field' => 'updated_at', 'width' => 160, 'type' => 'datetime', 'editable' => false],
         ['group' => '02. PO Detail', 'label' => 'Commercial Contract Number', 'field' => 'commercial_contract_number', 'width' => 140],
         ['group' => '02. PO Detail', 'label' => 'PO Number', 'field' => 'po_number', 'width' => 140],
         ['group' => '02. PO Detail', 'label' => 'Shipment ID Number', 'field' => 'shipment_id_number', 'width' => 140],

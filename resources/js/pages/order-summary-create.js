@@ -64,15 +64,71 @@ function fieldType(field, label){
 // A small set of "core module" fields that should be dropdowns
 function num(v){ const n = Number(v); return Number.isFinite(n) ? n : 0; }
 function todayISO(){ return new Date().toISOString().slice(0,10); }
+
+// Month names for date formatting
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+// Convert YYYY-MM-DD to D-Mon-YYYY for display (e.g., 1-Jan-2025)
+function formatDateDMY(dateStr) {
+  if (!dateStr) return '';
+  const parts = dateStr.split('-');
+  if (parts.length === 3 && parts[0].length === 4) {
+    const year = parts[0];
+    const monthIdx = parseInt(parts[1]) - 1;
+    const day = parseInt(parts[2]);
+    if (monthIdx >= 0 && monthIdx < 12) {
+      return `${day}-${MONTH_NAMES[monthIdx]}-${year}`;
+    }
+  }
+  return dateStr;
+}
+
+// Convert D-Mon-YYYY to YYYY-MM-DD for storage
+function parseDateDMY(dateStr) {
+  if (!dateStr) return '';
+  // Match D-Mon-YYYY format (e.g., 1-Jan-2025)
+  const match = dateStr.match(/^(\d{1,2})-(\w{3})-(\d{4})$/);
+  if (match) {
+    const day = match[1].padStart(2, '0');
+    const monthIdx = MONTH_NAMES.findIndex(m => m.toLowerCase() === match[2].toLowerCase());
+    if (monthIdx !== -1) {
+      const month = String(monthIdx + 1).padStart(2, '0');
+      return `${match[3]}-${month}-${day}`;
+    }
+  }
+  // Try D-M-YYYY format as fallback
+  const parts = dateStr.split('-');
+  if (parts.length === 3 && parts[2].length === 4) {
+    const day = parts[0].padStart(2, '0');
+    const month = parts[1].padStart(2, '0');
+    return `${parts[2]}-${month}-${day}`;
+  }
+  return dateStr; // Already YYYY-MM-DD
+}
+
 function addDays(dateStr, days){
-  const d = new Date(dateStr);
+  // Handle D-Mon-YYYY format (e.g., 1-Jan-2025)
+  let isoDate = dateStr;
+  if (dateStr && /^\d{1,2}-\w{3}-\d{4}$/.test(dateStr)) {
+    isoDate = parseDateDMY(dateStr);
+  } else if (dateStr && /^\d{1,2}-\d{1,2}-\d{4}$/.test(dateStr)) {
+    isoDate = parseDateDMY(dateStr);
+  }
+  const d = new Date(isoDate);
   if (Number.isNaN(d.getTime())) return null;
   d.setDate(d.getDate() + days);
-  return d.toISOString().slice(0,10);
+  // Return in D-Mon-YYYY format
+  return formatDateDMY(d.toISOString().slice(0,10));
 }
 function subDays(dateStr, days){ return addDays(dateStr, -days); }
 function diffDays(a,b){
-  const da=new Date(a), db=new Date(b);
+  // Handle D-Mon-YYYY format
+  let isoA = a, isoB = b;
+  if (a && /^\d{1,2}-\w{3}-\d{4}$/.test(a)) isoA = parseDateDMY(a);
+  else if (a && /^\d{1,2}-\d{1,2}-\d{4}$/.test(a)) isoA = parseDateDMY(a);
+  if (b && /^\d{1,2}-\w{3}-\d{4}$/.test(b)) isoB = parseDateDMY(b);
+  else if (b && /^\d{1,2}-\d{1,2}-\d{4}$/.test(b)) isoB = parseDateDMY(b);
+  const da=new Date(isoA), db=new Date(isoB);
   if (Number.isNaN(da.getTime())||Number.isNaN(db.getTime())) return null;
   return Math.round((da.getTime()-db.getTime())/(1000*60*60*24));
 }
@@ -196,7 +252,24 @@ function buildRow(columns, meta, rowIndex, config){
       });
     } else {
       input = document.createElement("input");
-      input.type = (type === "number") ? "number" : (type === "date" ? "date" : "text");
+      if (type === "number") {
+        input.type = "number";
+      } else if (type === "date") {
+        input.type = "text";
+        input.placeholder = "D-Mon-YYYY";
+        input.dataset.isDate = "true";
+        // Add date input mask/validation on blur
+        input.addEventListener("blur", function() {
+          const val = this.value.trim();
+          if (!val) return;
+          // If user enters YYYY-MM-DD, convert to D-Mon-YYYY
+          if (/^\d{4}-\d{2}-\d{2}$/.test(val)) {
+            this.value = formatDateDMY(val);
+          }
+        });
+      } else {
+        input.type = "text";
+      }
     }
 
     input.dataset.field = c.field;
@@ -286,18 +359,20 @@ function applyFormulasForRow(tr){
   const cuttingP = num(get("cutting_percent"));
   if (qpcs && cuttingP) set("cutting_req_quantity_pcs", (qpcs + (qpcs * cuttingP / 100)).toFixed(2));
 
-// Total Yarn Requirement (KG) Calculation
-  const gross = num(get("gross_consump_kg_doz"));            // CE4 = 2.00
-  const lossP = num(get("knitting_dyeing_process_loss_percent")); // CF4 = 10%
-  const cutP  = num(get("cutting_percent"));                 // CG4 = 2%
-  const cutReq = num(get("cutting_req_quantity_pcs"));       // CH4 = 59725.08
+// Total Yarn Requirement (KG) Calculation (Excel formula based)
+const gross = num(get("gross_consump_kg_doz"));              // CE4 = 2.00
+const lossP = num(get("knitting_dyeing_process_loss_percent")); // CF4 = 10
+const cutP  = num(get("cutting_percent"));                   // CG4 = 2
+const cutReq = num(get("cutting_req_quantity_pcs"));         // CH4 = 59725.08
 
-  if (gross && cutReq) {
-      const basicReq = (cutReq * gross) / 12;
-      const totalYarn = basicReq * (1 + (lossP / 100)) * (1 + (cutP / 100));
-      
-      set("total_yarn_requirement_kg", Math.round(totalYarn));
-  }
+if (gross && cutReq) {
+    const basicReq = (cutReq * gross) / 12;
+    const totalYarn =
+        basicReq * (1 + ((lossP + cutP) / 100));
+
+    set("total_yarn_requirement_kg", Math.round(totalYarn));
+}
+
 
   // Yarn Value As Per Requirement = Avg Yarn Price/KG * Total Yarn Requirement (KG)
   const avgYarn = num(get("avg_yarn_price_per_kg"));
@@ -418,7 +493,12 @@ async function saveRows(columns){
         const file = el.files && el.files[0];
         if (file) fd.append(`artwork_${idx}`, file);
       } else {
-        obj[field] = el.value ?? null;
+        let value = el.value ?? null;
+        // Convert D-M-YYYY dates to YYYY-MM-DD for storage
+        if (el.dataset.isDate === "true" && value) {
+          value = parseDateDMY(value);
+        }
+        obj[field] = value;
       }
     });
     const any = Object.values(obj).some(v => v !== null && v !== "");
@@ -426,9 +506,25 @@ async function saveRows(columns){
   });
 
   fd.append("rows", JSON.stringify(rows));
-  fd.append("_token", document.querySelector('meta[name="csrf-token"]')?.content || "");
-
-  const res = await fetch("/order-summary/store-bulk", { method: "POST", body: fd });
+  
+  const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || "";
+  
+  const res = await fetch("/order-summary/store-bulk", { 
+    method: "POST", 
+    body: fd,
+    headers: {
+      'X-CSRF-TOKEN': csrfToken,
+      'Accept': 'application/json'
+    }
+  });
+  
+  // Check if response is ok before parsing JSON
+  if (!res.ok) {
+    const text = await res.text();
+    console.error('Server error:', text);
+    return { ok: false, message: 'Server error: ' + res.status };
+  }
+  
   return res.json();
 }
 

@@ -18,7 +18,6 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
-
 // Import Export ERP Integration API Routes
 Route::prefix('import-export')->name('api.import-export.')->group(function () {
     

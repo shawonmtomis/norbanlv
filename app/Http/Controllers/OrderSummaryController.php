@@ -161,41 +161,66 @@ class OrderSummaryController extends Controller
 
     public function meta()
     {
-        // Distinct values for select dropdowns (Core Modules)
-        // Keep meta resilient if some columns are missing in DB.
-        $safe = function ($col) {
-            try {
-                return OrderMaster::query()->select($col)->whereNotNull($col)->distinct()->limit(500)->pluck($col);
-            } catch (\Throwable $e) {
-                return collect([]);
-            }
-        };
+        try {
+            // Simple test first
+            \Log::info('Meta endpoint called');
+            
+            // Test basic query first
+            $testQuery = OrderMaster::query()->limit(1)->count();
+            \Log::info('OrderMaster test query successful, count: ' . $testQuery);
+            
+            // Distinct values for select dropdowns (Core Modules)
+            // Keep meta resilient if some columns are missing in DB.
+            $safe = function ($col) {
+                try {
+                    \Log::info('Processing column: ' . $col);
+                    $result = OrderMaster::query()->select($col)->whereNotNull($col)->distinct()->limit(500)->pluck($col);
+                    \Log::info('Column ' . $col . ' result count: ' . $result->count());
+                    return $result;
+                } catch (\Throwable $e) {
+                    \Log::error('Error processing column ' . $col . ': ' . $e->getMessage());
+                    return collect([]);
+                }
+            };
 
-        return response()->json([
-            'buyers' => $safe('buyer'),
-            'brands' => $safe('brand'),
-            'styles' => $safe('style_number_name'),
-            'items' => $safe('item'),
-            'job_nos' => $safe('job_no'),
-            'contract_nos' => $safe('commercial_contract_number'),
+            $response = [
+                'buyers' => $safe('buyer'),
+                'brands' => $safe('brand'),
+                'styles' => $safe('style_number_name'),
+                'items' => $safe('item'),
+                'job_nos' => $safe('job_no'),
+                'contract_nos' => $safe('commercial_contract_number'),
 
-            'factories' => $safe('factory'),
-            'departments' => $safe('department'),
-            'classes' => $safe('class'),
-            'order_types' => $safe('order_type'),
-            'seasons' => $safe('season_quarter'),
+                'factories' => $safe('factory'),
+                'departments' => $safe('department'),
+                'classes' => $safe('class'),
+                'order_types' => $safe('order_type'),
+                'seasons' => $safe('season_quarter'),
 
-            'shipment_modes' => $safe('shipment_mode'),
-            'shipment_statuses' => $safe('shipment_status'),
-            'price_statuses' => $safe('price_status'),
+                'shipment_modes' => $safe('shipment_mode'),
+                'shipment_statuses' => $safe('shipment_status'),
+                'price_statuses' => $safe('price_status'),
 
-            'yarn_statuses' => $safe('yarn_status'),
-            'fabric_statuses' => $safe('fabric_status'),
-            'trims_statuses' => $safe('trims_status'),
+                'yarn_statuses' => $safe('yarn_status'),
+                'fabric_statuses' => $safe('fabric_status'),
+                'trims_statuses' => $safe('trims_status'),
 
-            'garment_production_statuses' => $safe('garment_production_status'),
-            'payment_statuses' => $safe('payment_rcvd_status'),
-        ]);
+                'garment_production_statuses' => $safe('garment_production_status'),
+                'payment_statuses' => $safe('payment_rcvd_status'),
+            ];
+            
+            \Log::info('Meta endpoint response prepared successfully');
+            return response()->json($response);
+            
+        } catch (\Throwable $e) {
+            \Log::error('Meta endpoint error: ' . $e->getMessage());
+            \Log::error('Meta endpoint stack trace: ' . $e->getTraceAsString());
+            
+            return response()->json([
+                'error' => 'Failed to load meta data',
+                'message' => $e->getMessage()
+            ], 500);
+        }
     }
 
     /**
@@ -349,11 +374,12 @@ class OrderSummaryController extends Controller
         if ($request->filled('rfi_from')) $q->whereDate('po_wise_rfi_sd', '>=', $request->rfi_from);
         if ($request->filled('rfi_to')) $q->whereDate('po_wise_rfi_sd', '<=', $request->rfi_to);
 
-        $perPage = (int)$request->input('per_page', 50);
+        $perPage = (int)$request->input('per_page', 20);
         $perPage = max(1, min($perPage, 200));
 
         $rows = $q->orderByDesc('id')->limit($perPage)->get();
-        return response()->json(['data' => $rows]);
+        
+        return response()->json(['data' => $rows])->header('Cache-Control', 'no-cache, no-store, must-revalidate');
     }
 
     public function bulkSave(OrderMasterBulkSaveRequest $request, FormulaEngine $engine)
@@ -363,24 +389,30 @@ class OrderSummaryController extends Controller
         $saved = [];
         foreach ($rows as $row) {
             $id = $row['id'] ?? null;
+            
+            // Remove system-managed fields from input
+            unset($row['last_update_date']);
+            unset($row['updated_at']);
+            unset($row['created_at']);
+            
             $row = $engine->apply($row);
 
             if ($id) {
                 $m = OrderMaster::find($id);
                 if (!$m) continue;
                 $m->fill($row);
-                $m->last_update_date = now()->toDateString();
+                $m->last_update_date = now()->format('Y-m-d');
                 $m->updated_by = auth()->id();
                 $m->save();
-                $saved[] = $m;
+                $saved[] = $m->fresh();
             } else {
                 $m = new OrderMaster();
                 $m->fill($row);
-                $m->last_update_date = now()->toDateString();
+                $m->last_update_date = now()->format('Y-m-d');
                 $m->created_by = auth()->id();
                 $m->updated_by = auth()->id();
                 $m->save();
-                $saved[] = $m;
+                $saved[] = $m->fresh();
             }
         }
 
@@ -421,6 +453,86 @@ class OrderSummaryController extends Controller
             'ok' => true,
             'path' => $path,
             'url' => Storage::disk('public')->url($path),
+        ]);
+    }
+
+    /**
+     * Bulk copy selected rows
+     */
+    public function bulkCopy(Request $request, FormulaEngine $engine)
+    {
+        try {
+            $request->validate([
+                'ids' => ['required', 'array'],
+                'ids.*' => ['required', 'integer', 'exists:order_master,id']
+            ]);
+
+            $copied = [];
+            
+            foreach ($request->ids as $id) {
+                $original = OrderMaster::find($id);
+                if (!$original) continue;
+
+                $data = $original->toArray();
+                
+                // Remove system fields
+                unset($data['id'], $data['created_at'], $data['updated_at']);
+                
+                // Apply formulas
+                $data = $engine->apply($data);
+                
+                $newRecord = new OrderMaster();
+                $newRecord->fill($data);
+                $newRecord->last_update_date = now()->toDateString();
+                $newRecord->created_by = auth()->id();
+                $newRecord->updated_by = auth()->id();
+                $newRecord->save();
+                
+                $copied[] = $newRecord;
+            }
+
+            return response()->json([
+                'ok' => true,
+                'copied' => $copied,
+                'count' => count($copied)
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('Order Summary Bulk Copy Error: ' . $e->getMessage(), [
+                'request' => $request->all(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            
+            return response()->json([
+                'ok' => false,
+                'error' => 'Copy failed: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Bulk delete selected rows
+     */
+    public function bulkDelete(Request $request)
+    {
+        $request->validate([
+            'ids' => ['required', 'array'],
+            'ids.*' => ['required', 'integer', 'exists:order_master,id']
+        ]);
+
+        $deleted = [];
+        
+        foreach ($request->ids as $id) {
+            $record = OrderMaster::find($id);
+            if ($record) {
+                $deleted[] = $id;
+                $record->delete();
+            }
+        }
+
+        return response()->json([
+            'ok' => true,
+            'deleted' => $deleted,
+            'count' => count($deleted)
         ]);
     }
 }

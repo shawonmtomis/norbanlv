@@ -4,7 +4,9 @@
  * Module/App (File Name): Chart ApexTree
  * Version: 4.1.0
  */
-import ApexTree from '../plugins/apextree/apextree.min.js'
+// ApexTree plugin import disabled - module not properly exported
+// import ApexTree from '../plugins/apextree/apextree.min.js'
+const ApexTree = window.ApexTree || null;
 import { ins } from '../app'
 
 const fontFamily = getComputedStyle(document.body).fontFamily

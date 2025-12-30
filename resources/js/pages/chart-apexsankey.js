@@ -4,7 +4,9 @@
  * Module/App (File Name): Chart ApexSankey
  * Version: 4.1.0
  */
-import ApexSankey from '../plugins/apexsankey/apexsankey.min.js'
+// ApexSankey plugin import disabled - module not properly exported
+// import ApexSankey from '../plugins/apexsankey/apexsankey.min.js'
+const ApexSankey = window.ApexSankey || null;
 import { ins } from '../app'
 
 const fontFamily = getComputedStyle(document.body).fontFamily
