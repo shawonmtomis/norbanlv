@@ -59,7 +59,7 @@ function getDropdownOptions(source) {
     if (!source || !DROPDOWN_DATA[source]) {
         return [];
     }
-    
+
     const data = DROPDOWN_DATA[source];
     if (typeof data === 'object' && !Array.isArray(data)) {
         // Convert object {id: name} to array of options
@@ -68,7 +68,7 @@ function getDropdownOptions(source) {
             label: name
         }));
     }
-    
+
     return Array.isArray(data) ? data.map(item => ({
         value: item,
         label: item
@@ -133,21 +133,21 @@ function cellWidthClass(label){
 // Column width function - match create page structure
 function enforceColumnWidths(config) {
   const cols = (config.columns || []).filter(c => getSelectedColumns().includes(c.field));
-  
+
   cols.forEach((c, index) => {
     let width = '140px'; // Default width like create page
     if (c.field === 'serial_no') width = '60px'; // Exact match with create page
     else if (c.label?.includes('Remarks') || c.label?.includes('Description')) width = '220px';
     else if (c.label?.includes('Date') || c.label?.includes('LDD') || c.label?.includes('RFI') || c.label?.includes('ETD')) width = '160px';
     else if (c.label === 'PAC' || c.label === 'SMV' || c.label === 'FOB') width = '120px';
-    
+
     const cells = document.querySelectorAll(`#orderSummaryGrid .dt-cell[data-col="${index}"]`);
     cells.forEach(cell => {
       cell.style.width = width;
       cell.style.minWidth = width;
       cell.style.maxWidth = width;
     });
-    
+
     const headerCells = document.querySelectorAll(`#orderSummaryGrid .dt-header .dt-cell[data-col="${index}"]`);
     headerCells.forEach(cell => {
       cell.style.width = width;
@@ -241,12 +241,12 @@ function getColumnWidth(column) {
   if (field === 'eta_date') return 120;
   if (field === 'payment_rcvd_date') return 120;
   if (field === 'smv') return 60;
-  if (field === 'fob') return 60;  
-  if (field === 'fob_value') return 80;  
+  if (field === 'fob') return 60;
+  if (field === 'fob_value') return 80;
   if (field === 'serial_no') return 60;
   if (field === 'buyer') return 100;
-  if (field === 'factory') return 100; 
-  if (field === 'class') return 100; 
+  if (field === 'factory') return 100;
+  if (field === 'class') return 100;
   if (field === 'department') return 120;
   if (field === 'item') return 100;
   if (field === 'season_quarter') return 110;
@@ -320,10 +320,10 @@ function buildGroupHeaderWithConfigWidths(inner, cols) {
   // Fallback function using config widths
   let currentGroup = null;
   let currentWidth = 0;
-  
+
   const flushGroup = () => {
     if (!currentGroup) return;
-    
+
     const d = document.createElement("div");
     d.textContent = currentGroup;
     d.style.width = Math.floor(currentWidth) + "px";
@@ -344,10 +344,10 @@ function buildGroupHeaderWithConfigWidths(inner, cols) {
     d.style.boxSizing = "border-box";
     inner.appendChild(d);
   };
-  
+
   cols.forEach(c => {
     const grp = c.group || "01. Style Detail";
-    
+
     // Use config width or calculate
     let colWidth;
     if (c.field.includes('style') || c.field.includes('item')) colWidth = 150;
@@ -357,7 +357,7 @@ function buildGroupHeaderWithConfigWidths(inner, cols) {
     else if (c.field.includes('qty') || c.field.includes('quantity')) colWidth = 80;
     else if (c.field.includes('status') || c.field.includes('type')) colWidth = 160;
     else colWidth = Math.max((c.label || '').length * 8 + 40, 120);
-    
+
     if (currentGroup === null) {
       currentGroup = grp;
       currentWidth = colWidth;
@@ -369,7 +369,7 @@ function buildGroupHeaderWithConfigWidths(inner, cols) {
       currentWidth = colWidth;
     }
   });
-  
+
   flushGroup();
 }
 import DataTable from "frappe-datatable";
@@ -396,7 +396,7 @@ function isDate(v){
 function parseMDY(dateStr){
   if (!dateStr) return null;
   const str = String(dateStr);
-  
+
   // Handle ISO format with timestamp (2026-12-08T18:00:00.000000Z)
   if (str.includes('T')) {
     const parts = str.split('T')[0].split('-').map(Number);
@@ -404,19 +404,19 @@ function parseMDY(dateStr){
       return new Date(parts[0], parts[1] - 1, parts[2], 12);
     }
   }
-  
+
   // Handle YYYY-MM-DD format
   if (str.includes('-') && str.split('-')[0].length === 4) {
     const [y, m, d] = str.split('-').map(Number);
     if (y && m && d) return new Date(y, m - 1, d, 12);
   }
-  
+
   // Handle MM/DD/YYYY format
   if (str.includes('/')) {
     const [m, d, y] = str.split('/').map(Number);
     if (m && d && y) return new Date(y, m - 1, d, 12);
   }
-  
+
   return null;
 }
 
@@ -508,34 +508,34 @@ function ensureFallbackColumns(config){
 
 function buildColumns(config, permMap){
   const selected = getSelectedColumns();
-  
+
   // Helper to detect if a field is a date based on name/label
   function isDateField(field, label) {
     const f = (field || '').toLowerCase();
     const l = (label || '').toLowerCase();
-    
+
     // Exclude fields that end with _days (these are number fields, not dates)
     if (f.endsWith('_days')) return false;
-    
+
     // Check field name patterns
-    if (f.endsWith('_date') || f.includes('date') || 
-        f.includes('ldd') || f.includes('etd') || f.includes('rfi') || 
+    if (f.endsWith('_date') || f.includes('date') ||
+        f.includes('ldd') || f.includes('etd') || f.includes('rfi') ||
         f.includes('pcd') || f.includes('psd') || f.includes('ped') ||
         f.includes('_req') || f.includes('proposed')) return true;
     // Check label patterns
-    if (l.includes('date') || l.includes('ldd') || l.includes('etd') || 
+    if (l.includes('date') || l.includes('ldd') || l.includes('etd') ||
         l.includes('rfi') || l.includes('sd')) return true;
     return false;
   }
-  
+
   // Days fields - add "Days" suffix
   const DAYS_FIELDS = [
-    'reprint_days_left', 'days_left_in_hand', 'yarn_lead_time_days', 
+    'reprint_days_left', 'days_left_in_hand', 'yarn_lead_time_days',
     'textile_lead_time_days', 'print_embr_time_days', 'garment_lead_time_days',
     'add_ldd_rfi_time_days', 'total_lead_time_days', 'actual_leadtime_vs_confirm',
     'act_leadtime_vs_po', 'fabric_delay_from_pcd_days', 'rfi_diff_in_plan'
   ];
- 
+
   // Money fields - add "$" prefix
   const MONEY_FIELDS = [
     'discount_value', 'fob', 'fob_value', 'retail_price', 'avg_yarn_price_per_kg',
@@ -544,29 +544,29 @@ function buildColumns(config, permMap){
     'discounted_fob_price', 'discounted_shipout_value', 'total_discounted_value',
     'short_excess_ship_value'
   ];
-  
+
   // Percentage fields - add "%" suffix
   const PERCENT_FIELDS = [
-    'yarn_value_percent', 'trims_value_percent', 'final_discount_penalty_percent', 
+    'yarn_value_percent', 'trims_value_percent', 'final_discount_penalty_percent',
     'discount_penalty_percent', 'knitting_dyeing_process_loss_percent', 'cutting_percent'
   ];
-  
+
   // Kg fields - add "Kg" suffix
   const KG_FIELDS = [
     'total_yarn_requirement_kg', 'yarn_purchased_quantity_kg', 'yarn_purchase_balance_kg',
     'gross_consump_kg_doz'
   ];
-  
+
   // Ticket fields - add "Tkt" suffix
   const TICKET_FIELDS = [
     'quantity_ticket', 'shipout_quantity_ticket', 'short_excess_ticket'
   ];
-  
+
   // Quantity (Pcs) fields - add "Pcs" suffix
   const PCS_FIELDS = [
     'quantity_pcs', 'cutting_req_quantity_pcs', 'shipout_quantity_pcs', 'short_excess_pcs'
   ];
-  
+
   // Auto-calculated fields - should NOT be editable
   const AUTO_CALCULATED_FIELDS = [
     // Delay Summary
@@ -622,13 +622,13 @@ function buildColumns(config, permMap){
     .map(c => {
       // Use unified width function to match header exactly
       const calculatedWidth = getColumnWidth(c);
-      
+
       // Determine if this is a date field
       const isDate = c.type === 'date' || c.type === 'datetime' || isDateField(c.field, c.label);
-      
+
       // Month names for date formatting
       const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-      
+
       const column = {
         name: c.label,
         id: c.field,
@@ -650,13 +650,13 @@ function buildColumns(config, permMap){
             }
             return '';
           }
-          
+
         // Artwork field - show as 35x35 image preview with upload button
         if (c.field === 'artwork' && val) {
           const imgUrl = val.startsWith('http') ? val : `/storage/${val}`;
           return `
             <div style="display:flex;justify-content:center;align-items:center;width:100%;height:100%;gap:4px;">
-              <img src="${imgUrl}" alt="Artwork" class="artwork-preview" data-img-url="${imgUrl}" 
+              <img src="${imgUrl}" alt="Artwork" class="artwork-preview" data-img-url="${imgUrl}"
               style="width:35px; height:35px;object-fit:cover; border-radius:4px; cursor:pointer; border:1px solid #535252ff;" onerror="this.style.display='none'">
               <button type="button" class="btn btn-sm btn-outline-secondary artwork-upload-btn" style="padding:1px 4px;font-size:9px;" title="Change">
                 <i class="mdi mdi-pencil"></i>
@@ -664,7 +664,7 @@ function buildColumns(config, permMap){
             </div>
           `;
         }
-          
+
           // Days fields - add "Days" suffix
           if (DAYS_FIELDS.includes(c.field)) {
             const numVal = Number(val);
@@ -674,7 +674,7 @@ function buildColumns(config, permMap){
             }
             return val;
           }
-          
+
           // Money fields - add "$" prefix
           if (MONEY_FIELDS.includes(c.field)) {
             const numVal = Number(val);
@@ -684,7 +684,7 @@ function buildColumns(config, permMap){
             }
             return val;
           }
-          
+
           // Ticket fields - add "Tkt" suffix
           if (TICKET_FIELDS.includes(c.field)) {
             const numVal = Number(val);
@@ -694,7 +694,7 @@ function buildColumns(config, permMap){
             }
             return val;
           }
-          
+
           // Quantity (Pcs) fields - add "Pcs" suffix
           if (PCS_FIELDS.includes(c.field)) {
             const numVal = Number(val);
@@ -704,7 +704,7 @@ function buildColumns(config, permMap){
             }
             return val;
           }
-          
+
           // Percentage fields - add "%" suffix
           if (PERCENT_FIELDS.includes(c.field)) {
             const numVal = Number(val);
@@ -714,7 +714,7 @@ function buildColumns(config, permMap){
             }
             return val;
           }
-          
+
           // Kg fields - add "Kg" suffix
           if (KG_FIELDS.includes(c.field)) {
             const numVal = Number(val);
@@ -724,7 +724,7 @@ function buildColumns(config, permMap){
             }
             return val;
           }
-          
+
           // Fix date format issue - display as D-Mon-YYYY (e.g., 1-Jan-2025)
           if (isDate && typeof val === 'string') {
             // Clean up the value
@@ -806,7 +806,7 @@ function fillSelect(id, values){
     console.warn(`fillSelect: Invalid values for ${id}:`, values);
     return;
   }
-  
+
   console.log(`Filling select ${id} with ${values.length} options:`, values.slice(0, 5));
   el.innerHTML = "";
   (values || []).forEach(v=>{
@@ -815,7 +815,7 @@ function fillSelect(id, values){
     el.appendChild(opt);
   });
   console.log(`${id} populated with ${el.children.length} options`);
-  
+
   // Trigger Select2 to refresh if available
   if (typeof $ !== 'undefined' && $.fn.select2) {
     $(el).trigger('change.select2');
@@ -845,7 +845,7 @@ async function fetchData(filters){
 function updateKpi(rows) {
   const kpiDiv = document.getElementById("orderSummaryKpi");
   if (!kpiDiv) return;
-  
+
   // Calculate totals for all KPI fields
   const totalRows = rows.length;
   const totalOrderQty = rows.reduce((sum, r) => sum + num(r.quantity_ticket), 0);
@@ -863,7 +863,7 @@ function updateKpi(rows) {
   const discountedShipoutValue = rows.reduce((sum, r) => sum + num(r.discounted_shipout_value), 0);
   const totalDiscountedValue = rows.reduce((sum, r) => sum + num(r.total_discounted_value), 0);
   const shortExcessShipValue = rows.reduce((sum, r) => sum + num(r.short_excess_ship_value), 0);
-  
+
   kpiDiv.innerHTML = `
     <!-- Row 1: Basic Totals -->
     <div class="col-lg-2 col-md-4">
@@ -968,7 +968,7 @@ function updateKpi(rows) {
         </div>
       </div>
     </div>
-    
+
     <!-- Row 2: Yarn & Trims -->
     <div class="col-lg-2 col-md-4">
       <div class="card">
@@ -1072,7 +1072,7 @@ function updateKpi(rows) {
         </div>
       </div>
     </div>
-    
+
     <!-- Row 3: Short/Excess & Discounted Values -->
     <div class="col-lg-2 col-md-4">
       <div class="card">
@@ -1205,14 +1205,14 @@ let selectedRowIds = new Set();
 
 function updateSelectionButtons() {
   const count = selectedRowIds.size;
-  
+
   const copyBtn = document.getElementById('btnCopySelected');
   const copyCount = document.getElementById('copyCount');
   if (copyBtn) {
     copyBtn.style.display = count > 0 ? 'inline-flex' : 'none';
     if (copyCount) copyCount.textContent = count;
   }
-  
+
   const deleteBtn = document.getElementById('btnDeleteSelected');
   const deleteCount = document.getElementById('deleteCount');
   if (deleteBtn) {
@@ -1279,14 +1279,14 @@ async function bulkSave(rows){
     console.log('Fetching meta data...');
     const meta = await fetchMeta();
     console.log('Meta data received:', meta);
-    
+
     fillSelect("filterBuyer", meta.buyers);
     fillSelect("filterBrand", meta.brands);
     fillSelect("filterStyle", meta.styles);
     fillSelect("filterItem", meta.items);
     fillSelect("filterJobNo", meta.job_nos);
     fillSelect("filterContractNo", meta.contract_nos);
-    
+
     console.log('Filter options populated');
     window.__OS_FILTER_META_LOADED__ = true;
   } catch (e) {
@@ -1346,11 +1346,11 @@ async function bulkSave(rows){
     const selected = Array.from(checklist.querySelectorAll("input[type=checkbox]:checked")).map(i=>i.value);
     const newColumns = selected.length ? selected : DEFAULT_SELECTED_COLUMNS;
     localStorage.setItem("os_selected_columns", JSON.stringify(newColumns));
-    
+
     // Update table without reload
     const newCols = buildColumns(config, perm);
     const currentData = await load();
-    
+
     // Destroy and recreate table with new columns
     dt.destroy();
     dt = new DataTable("#orderSummaryGrid", {
@@ -1371,7 +1371,7 @@ async function bulkSave(rows){
       pagedRows: true,
       pageLength: parseInt(document.getElementById("perPage")?.value || 20)
     });
-    
+
     updateKpi(currentData);
     buildGroupHeaderAligned(config, newColumns);
     modal.hide();
@@ -1379,11 +1379,11 @@ async function bulkSave(rows){
 
   resetBtn.addEventListener("click", async () => {
     localStorage.setItem("os_selected_columns", JSON.stringify(DEFAULT_SELECTED_COLUMNS));
-    
+
     // Update table without reload
     const newCols = buildColumns(config, perm);
     const currentData = await load();
-    
+
     // Destroy and recreate table with new columns
     dt.destroy();
     dt = new DataTable("#orderSummaryGrid", {
@@ -1404,7 +1404,7 @@ async function bulkSave(rows){
       pagedRows: true,
       pageLength: parseInt(document.getElementById("perPage")?.value || 20)
     });
-    
+
     updateKpi(currentData);
     buildGroupHeaderAligned(config, DEFAULT_SELECTED_COLUMNS);
     modal.hide();
@@ -1434,7 +1434,7 @@ let dt = new DataTable("#orderSummaryGrid", {
       console.log('getEditor called:', column.id, 'value:', value, 'type:', typeof value);
       const colConfig = (config.columns || []).find(c => c.field === column.id);
       console.log('colConfig:', colConfig);
-      
+
       // Date editor - check before dropdown
       if (colConfig && (colConfig.type === 'date' || colConfig.type === 'datetime')) {
         console.log('Creating date editor for:', column.id);
@@ -1443,17 +1443,17 @@ let dt = new DataTable("#orderSummaryGrid", {
         $input.className = 'dt-input';
         $input.style.cssText = 'width:100%;height:100%;border:none;outline:2px solid #3b82f6;border-radius:4px;padding:4px 8px;font-size:12px;cursor:pointer;';
         parent.appendChild($input);
-        
+
         // Convert various date formats to YYYY-MM-DD for date input
         const parseDisplayDate = (displayVal) => {
           if (!displayVal) return '';
           const strVal = String(displayVal);
-          
+
           // Handle ISO timestamp format (2026-12-08T18:00:00.000000Z)
           if (strVal.includes('T')) {
             return strVal.split('T')[0];
           }
-          
+
           // Try to parse D-Mon-YYYY format (e.g., 7-Dec-2026)
           const parts = strVal.split('-');
           if (parts.length === 3 && MONTH_NAMES.includes(parts[1])) {
@@ -1463,29 +1463,29 @@ let dt = new DataTable("#orderSummaryGrid", {
             const year = parts[2];
             return `${year}-${month}-${day}`;
           }
-          
+
           // Already in YYYY-MM-DD format
           if (/^\d{4}-\d{2}-\d{2}$/.test(strVal)) {
             return strVal;
           }
-          
+
           return '';
         };
-        
+
         const parsedDate = parseDisplayDate(value);
         console.log('Parsed date:', parsedDate);
         $input.value = parsedDate;
-        
+
         // Auto-open calendar picker
         setTimeout(() => {
-          try { 
+          try {
             $input.focus();
-            $input.showPicker(); 
-          } catch(e) { 
+            $input.showPicker();
+          } catch(e) {
             console.log('showPicker error:', e);
           }
         }, 100);
-        
+
         return {
           initValue(val) {
             $input.value = parseDisplayDate(val);
@@ -1498,20 +1498,20 @@ let dt = new DataTable("#orderSummaryGrid", {
           }
         };
       }
-      
+
       // Dropdown editor
       if (colConfig && colConfig.type === 'dropdown' && colConfig.source) {
         const options = getDropdownOptions(colConfig.source);
         const $select = document.createElement('select');
         $select.className = 'dt-input';
         $select.style.cssText = 'width:100%;height:100%;border:none;outline:2px solid #3b82f6;border-radius:4px;padding:4px 8px;font-size:12px;';
-        
+
         // Add empty option
         const emptyOpt = document.createElement('option');
         emptyOpt.value = '';
         emptyOpt.textContent = '-- Select --';
         $select.appendChild(emptyOpt);
-        
+
         // Add options
         options.forEach(opt => {
           const option = document.createElement('option');
@@ -1520,9 +1520,9 @@ let dt = new DataTable("#orderSummaryGrid", {
           if (opt.value === value) option.selected = true;
           $select.appendChild(option);
         });
-        
+
         parent.appendChild($select);
-        
+
         return {
           initValue(val) {
             $select.value = val || '';
@@ -1536,7 +1536,7 @@ let dt = new DataTable("#orderSummaryGrid", {
           }
         };
       }
-      
+
       // Default text editor
       return undefined;
     }
@@ -1547,33 +1547,33 @@ let dt = new DataTable("#orderSummaryGrid", {
 
   // Build header and enforce alignment
   buildGroupHeaderAligned(config, getSelectedColumns());
-  
+
   // Sync scroll between header and DataTable
   setTimeout(() => {
     const headerTable = document.getElementById("osHeaderTable");
     const dtScrollable = document.querySelector("#orderSummaryGrid .dt-scrollable");
-    
+
     if (headerTable && dtScrollable) {
       dtScrollable.addEventListener("scroll", () => {
         headerTable.parentElement.scrollLeft = dtScrollable.scrollLeft;
       });
     }
-    
+
     // Force column width enforcement
     enforceColumnWidths(config);
-    
+
     // Simple DataTable approach
     setTimeout(() => {
       // Only ensure scroll sync works
       const headerTable = document.querySelector('#customHeaderTable');
       const dtScrollable = document.querySelector('#orderSummaryGrid .dt-scrollable');
-      
+
       if (headerTable && dtScrollable) {
         dtScrollable.addEventListener('scroll', () => {
           headerTable.style.transform = `translateX(-${dtScrollable.scrollLeft}px)`;
         });
       }
-      
+
       // Ensure text centering after edit
       document.addEventListener('click', (e) => {
         if (e.target.closest('#orderSummaryGrid .dt-cell')) {
@@ -1589,13 +1589,13 @@ let dt = new DataTable("#orderSummaryGrid", {
         }
       });
     }, 100);
-    
+
     // Fix column container visibility
     document.querySelectorAll('#orderSummaryGrid .dt-body').forEach(body => {
       body.style.display = 'block';
     });
-    
-    // Ensure proper height for data table container 
+
+    // Ensure proper height for data table container
     const dtInstance = document.querySelector('#orderSummaryGrid .dt-instance');
     if (dtInstance) {
       dtInstance.style.position = 'relative';
@@ -1606,7 +1606,7 @@ let dt = new DataTable("#orderSummaryGrid", {
 
 
   initColumnView(config);
-  
+
   // No need for scroll sync with table structure
 
   const refreshWith = async () => {
@@ -1640,7 +1640,7 @@ let dt = new DataTable("#orderSummaryGrid", {
   document.getElementById("perPage")?.addEventListener("change", async (e) => {
     const newPageSize = parseInt(e.target.value);
     const currentData = await load();
-    
+
     // Update table with new page size
     dt.destroy();
     dt = new DataTable("#orderSummaryGrid", {
@@ -1661,11 +1661,11 @@ let dt = new DataTable("#orderSummaryGrid", {
       pagedRows: true,
       pageLength: newPageSize
     });
-    
+
     updateKpi(currentData);
     buildGroupHeaderAligned(config, getSelectedColumns());
   });
-  
+
   // Simple text centering - no complex observers
   document.addEventListener('click', function(e) {
     if (e.target.matches('#orderSummaryGrid input')) {
@@ -1677,13 +1677,13 @@ let dt = new DataTable("#orderSummaryGrid", {
   // Helper to detect date fields by name pattern
   function isDateFieldName(field) {
     const f = (field || '').toLowerCase();
-    
+
     // Exclude fields that end with _days (these are number fields, not dates)
     if (f.endsWith('_days')) return false;
-    
+
     // Check for date patterns
-    if (f.endsWith('_date') || f.includes('date') || 
-        f.includes('ldd') || f.includes('etd') || f.includes('rfi') || 
+    if (f.endsWith('_date') || f.includes('date') ||
+        f.includes('ldd') || f.includes('etd') || f.includes('rfi') ||
         f.includes('pcd') || f.includes('psd') || f.includes('ped') ||
         f.includes('_req') || f.includes('proposed')) return true;
     return false;
@@ -1703,40 +1703,40 @@ let dt = new DataTable("#orderSummaryGrid", {
   document.getElementById('orderSummaryGrid')?.addEventListener('dblclick', function(e) {
     const cell = e.target.closest('.dt-cell');
     if (!cell) return;
-    
+
     console.log('Cell double-clicked:', cell);
-    
+
     // Get column index and field name
     const colIndex = parseInt(cell.dataset.colIndex);
     const columns = buildColumns(config, perm);
     console.log('ColIndex:', colIndex, 'Columns count:', columns.length);
-    
+
     if (isNaN(colIndex) || colIndex < 1 || !columns[colIndex - 1]) {
       console.log('Invalid column index');
       return;
     }
-    
+
     const fieldName = columns[colIndex - 1].id;
     console.log('Field name:', fieldName, 'Is date field:', dateFields.includes(fieldName));
-    
+
     // Check if this is a date field
     if (!dateFields.includes(fieldName)) return;
-    
+
     // Check if already has a date input
     if (cell.querySelector('input[type="date"]')) return;
-    
+
     // Get current value
     const cellContent = cell.querySelector('.dt-cell__content');
     const currentText = cellContent ? cellContent.textContent.trim() : '';
-    
+
     // Parse date value
     const parseDate = (val) => {
       if (!val) return '';
       const strVal = String(val);
-      
+
       // Handle ISO format
       if (strVal.includes('T')) return strVal.split('T')[0];
-      
+
       // Handle D-Mon-YYYY format
       const parts = strVal.split('-');
       if (parts.length === 3 && MONTH_NAMES.includes(parts[1])) {
@@ -1745,30 +1745,30 @@ let dt = new DataTable("#orderSummaryGrid", {
         const month = String(monthIdx).padStart(2, '0');
         return `${parts[2]}-${month}-${day}`;
       }
-      
+
       // Already YYYY-MM-DD
       if (/^\d{4}-\d{2}-\d{2}$/.test(strVal)) return strVal;
-      
+
       return '';
     };
-    
+
     // Create date input
     const dateInput = document.createElement('input');
     dateInput.type = 'date';
     dateInput.className = 'dt-date-picker';
     dateInput.style.cssText = 'width:100%;height:100%;border:none;outline:2px solid #3b82f6;border-radius:4px;padding:4px 8px;font-size:12px;text-align:center;position:absolute;top:0;left:0;z-index:100;background:#fff;';
     dateInput.value = parseDate(currentText);
-    
+
     // Insert date input
     cell.style.position = 'relative';
     cell.appendChild(dateInput);
-    
+
     // Focus and show picker
     dateInput.focus();
     setTimeout(() => {
       try { dateInput.showPicker(); } catch(e) {}
     }, 50);
-    
+
     // Handle change
     dateInput.addEventListener('change', function() {
       if (cellContent) {
@@ -1779,7 +1779,7 @@ let dt = new DataTable("#orderSummaryGrid", {
       }
       trackRowEdit(cell, this);
     });
-    
+
     // Remove on blur
     dateInput.addEventListener('blur', function() {
       setTimeout(() => {
@@ -1791,18 +1791,18 @@ let dt = new DataTable("#orderSummaryGrid", {
   });
 
   // Track cell edits - using keyup and change events
-  
+
   // Helper function to track row modification
   function trackRowEdit(cell, inputEl) {
     const rowEl = cell.closest('.dt-row');
     if (!rowEl) return;
-    
+
     rowEl.style.backgroundColor = '#fffde7';
-    
+
     // Get row index from data-row-index attribute
     const rowIndexAttr = rowEl.dataset.rowIndex;
     let rowIndex = rowIndexAttr ? parseInt(rowIndexAttr) : -1;
-    
+
     // Fallback: find row index by DOM position
     if (rowIndex < 0) {
       const allRows = document.querySelectorAll('#orderSummaryGrid .dt-scrollable .dt-row');
@@ -1810,22 +1810,22 @@ let dt = new DataTable("#orderSummaryGrid", {
         if (r === rowEl) rowIndex = i;
       });
     }
-    
+
     // Track the modified row immediately
     if (rowIndex >= 0 && dt.options.data[rowIndex]) {
       const originalData = dt.options.data[rowIndex];
       const rowId = originalData.id;
-      
+
       // Start with previously modified data if exists, otherwise use original
-      let rowData = modifiedRows.has(rowId) 
-        ? { ...modifiedRows.get(rowId) } 
+      let rowData = modifiedRows.has(rowId)
+        ? { ...modifiedRows.get(rowId) }
         : { ...originalData };
-      
+
       // Get field name from column header or cell
       const colIndex = parseInt(cell.dataset.colIndex);
       const columns = buildColumns(config, perm);
       let fieldName = '';
-      
+
       // colIndex in DataTable is 1-based, columns array is 0-based
       // The first column is serial number, so field starts from index 1
       if (!isNaN(colIndex) && colIndex > 0 && columns[colIndex - 1]) {
@@ -1833,12 +1833,12 @@ let dt = new DataTable("#orderSummaryGrid", {
         rowData[fieldName] = inputEl.value;
         console.log('Updated field:', fieldName, '=', inputEl.value);
       }
-      
+
       if (rowId && fieldName) {
         const updatedRow = applyFormulas({ ...rowData });
         modifiedRows.set(rowId, updatedRow);
         console.log('Row data after formula:', updatedRow);
-        
+
         // Track unique cell (row+field combination) using global Set
         const cellKey = `${rowId}_${fieldName}`;
         if (!editedCellKeys.has(cellKey)) {
@@ -1850,7 +1850,7 @@ let dt = new DataTable("#orderSummaryGrid", {
       }
     }
   }
-  
+
   // Listen for input changes in the grid (keyup for text inputs)
   document.getElementById('orderSummaryGrid')?.addEventListener('keyup', function(e) {
     if (e.target.matches('input, textarea')) {
@@ -1887,18 +1887,18 @@ let dt = new DataTable("#orderSummaryGrid", {
               allRows.forEach((r, i) => {
                 if (r === rowEl) rowIndex = i;
               });
-              
+
               // Get the original data from our cached data
               if (rowIndex >= 0 && dt.options.data[rowIndex]) {
                 const originalData = dt.options.data[rowIndex];
                 const rowId = originalData.id;
                 const columns = buildColumns(config, perm);
-                
+
                 // Start with previously modified data if exists, otherwise use original
-                let rowData = modifiedRows.has(rowId) 
-                  ? { ...modifiedRows.get(rowId) } 
+                let rowData = modifiedRows.has(rowId)
+                  ? { ...modifiedRows.get(rowId) }
                   : { ...originalData };
-                  
+
                 // Now update with edited value
                 const colIndex = parseInt(cell.dataset.colIndex);
                 let fieldName = '';
@@ -1907,21 +1907,21 @@ let dt = new DataTable("#orderSummaryGrid", {
                   rowData[fieldName] = e.target.value;
                   console.log('focusout - Updated field:', fieldName, '=', e.target.value);
                 }
-                
+
                 if (rowId && fieldName) {
                   const updatedRow = applyFormulas({ ...rowData });
                   modifiedRows.set(rowId, updatedRow);
-                  
+
                   // Track unique cell (row+field combination)
                   const cellKey = `${rowId}_${fieldName}`;
                   if (!editedCellKeys.has(cellKey)) {
                     editedCellKeys.add(cellKey);
                     modifiedFieldCount = editedCellKeys.size;
                   }
-                  
+
                   // Highlight edited row
                   rowEl.style.backgroundColor = '#fffde7';
-                  
+
                   console.log('focusout - Tracked row:', rowId, 'field:', fieldName, 'Total fields:', modifiedFieldCount);
                 }
               }
@@ -1957,7 +1957,7 @@ let dt = new DataTable("#orderSummaryGrid", {
         const savedCount = result.saved?.length || rowsToSave.length;
         showAlert(`Successfully saved ${savedCount} record(s)!`, 'success');
         clearModifiedRows();
-        
+
         // Reload data
         await refreshWith();
       } else {
@@ -1978,14 +1978,14 @@ let dt = new DataTable("#orderSummaryGrid", {
       const checkbox = e.target;
       const rowEl = checkbox.closest('.dt-row');
       if (!rowEl) return;
-      
+
       // Find row index
       const allRows = document.querySelectorAll('#orderSummaryGrid .dt-scrollable .dt-row');
       let rowIndex = -1;
       allRows.forEach((r, i) => {
         if (r === rowEl) rowIndex = i;
       });
-      
+
       if (rowIndex >= 0 && dt.options.data[rowIndex]) {
         const rowId = dt.options.data[rowIndex].id;
         if (rowId) {
@@ -2027,7 +2027,7 @@ let dt = new DataTable("#orderSummaryGrid", {
         const copiedCount = result.copied?.length || ids.length;
         showAlert(`Successfully copied ${copiedCount} row(s)!`, 'success');
         clearSelectedRows();
-        
+
         // Reload data to show new copied rows
         await refreshWith();
       } else {
@@ -2069,7 +2069,7 @@ let dt = new DataTable("#orderSummaryGrid", {
         const deletedCount = result.deleted?.length || ids.length;
         showAlert(`Successfully deleted ${deletedCount} row(s)!`, 'success');
         clearSelectedRows();
-        
+
         // Reload data
         await refreshWith();
       } else {
@@ -2123,12 +2123,12 @@ let dt = new DataTable("#orderSummaryGrid", {
       `;
       document.body.appendChild(modal);
     }
-    
+
     const img = document.getElementById('artworkPreviewImage');
     const downloadLink = document.getElementById('artworkDownloadLink');
     img.src = imgUrl;
     downloadLink.href = imgUrl;
-    
+
     const bsModal = new bootstrap.Modal(modal);
     bsModal.show();
   }
@@ -2139,22 +2139,22 @@ let dt = new DataTable("#orderSummaryGrid", {
       const btn = e.target.closest('.artwork-upload-btn');
       const cell = btn.closest('.dt-cell');
       if (!cell) return;
-      
+
       // Get row data
       const rowEl = cell.closest('.dt-row');
       if (!rowEl) return;
-      
+
       const allRows = document.querySelectorAll('#orderSummaryGrid .dt-scrollable .dt-row');
       let rowIndex = -1;
       allRows.forEach((r, i) => {
         if (r === rowEl) rowIndex = i;
       });
-      
+
       if (rowIndex < 0 || !dt.options.data[rowIndex]) return;
-      
+
       const rowData = dt.options.data[rowIndex];
       const rowId = rowData.id;
-      
+
       // Show upload modal
       showArtworkUploadModal(rowId, rowIndex, cell);
     }
@@ -2198,7 +2198,7 @@ let dt = new DataTable("#orderSummaryGrid", {
         </div>
       `;
       document.body.appendChild(modal);
-      
+
       // File input change handler
       document.getElementById('artworkFileInput').addEventListener('change', function(e) {
         const file = e.target.files[0];
@@ -2206,9 +2206,9 @@ let dt = new DataTable("#orderSummaryGrid", {
         const previewImg = document.getElementById('artworkUploadPreview');
         const uploadBtn = document.getElementById('btnUploadArtwork');
         const errorDiv = document.getElementById('artworkUploadError');
-        
+
         errorDiv.style.display = 'none';
-        
+
         if (file) {
           // Validate file type
           if (!file.type.startsWith('image/')) {
@@ -2218,7 +2218,7 @@ let dt = new DataTable("#orderSummaryGrid", {
             previewContainer.style.display = 'none';
             return;
           }
-          
+
           // Validate file size (max 5MB)
           if (file.size > 5 * 1024 * 1024) {
             errorDiv.textContent = 'File size must be less than 5MB.';
@@ -2227,7 +2227,7 @@ let dt = new DataTable("#orderSummaryGrid", {
             previewContainer.style.display = 'none';
             return;
           }
-          
+
           // Show preview
           const reader = new FileReader();
           reader.onload = function(e) {
@@ -2242,44 +2242,44 @@ let dt = new DataTable("#orderSummaryGrid", {
         }
       });
     }
-    
+
     // Reset modal state
     document.getElementById('artworkFileInput').value = '';
     document.getElementById('artworkPreviewContainer').style.display = 'none';
     document.getElementById('artworkUploadProgress').style.display = 'none';
     document.getElementById('artworkUploadError').style.display = 'none';
     document.getElementById('btnUploadArtwork').disabled = true;
-    
+
     // Store current row info
     modal.dataset.rowId = rowId;
     modal.dataset.rowIndex = rowIndex;
-    
+
     // Upload button handler
     const uploadBtn = document.getElementById('btnUploadArtwork');
     const newUploadBtn = uploadBtn.cloneNode(true);
     uploadBtn.parentNode.replaceChild(newUploadBtn, uploadBtn);
-    
+
     newUploadBtn.addEventListener('click', async function() {
       const fileInput = document.getElementById('artworkFileInput');
       const file = fileInput.files[0];
       if (!file) return;
-      
+
       const progressDiv = document.getElementById('artworkUploadProgress');
       const progressBar = progressDiv.querySelector('.progress-bar');
       const errorDiv = document.getElementById('artworkUploadError');
-      
+
       progressDiv.style.display = 'block';
       progressBar.style.width = '0%';
       errorDiv.style.display = 'none';
       newUploadBtn.disabled = true;
       newUploadBtn.innerHTML = '<i class="mdi mdi-loading mdi-spin"></i> Uploading...';
-      
+
       try {
         const formData = new FormData();
         formData.append('artwork', file);
-        
+
         const orderId = modal.dataset.rowId;
-        
+
         const response = await fetch(`/order-summary/upload-artwork/${orderId}`, {
           method: 'POST',
           headers: {
@@ -2287,27 +2287,27 @@ let dt = new DataTable("#orderSummaryGrid", {
           },
           body: formData
         });
-        
+
         progressBar.style.width = '100%';
-        
+
         const result = await response.json();
-        
+
         if (result.success || result.ok) {
           // Update the cell with new image
           const imgUrl = result.path.startsWith('http') ? result.path : `/storage/${result.path}`;
-          
+
           // Update DataTable data
           const rIdx = parseInt(modal.dataset.rowIndex);
           if (dt.options.data[rIdx]) {
             dt.options.data[rIdx].artwork = result.path;
           }
-          
+
           // Refresh the cell content
           const cellContent = cell.querySelector('.dt-cell__content');
           if (cellContent) {
             cellContent.innerHTML = `
               <div style="display:flex;justify-content:center;align-items:center;width:100%;height:100%;gap:4px;">
-                <img src="${imgUrl}" alt="Artwork" class="artwork-preview" data-img-url="${imgUrl}" 
+                <img src="${imgUrl}" alt="Artwork" class="artwork-preview" data-img-url="${imgUrl}"
                 style="width:35px; height:35px;object-fit:cover; border-radius:4px; cursor:pointer; border:1px solid #535252ff;">
                 <button type="button" class="btn btn-sm btn-outline-secondary artwork-upload-btn" style="padding:1px 4px;font-size:9px;" title="Change">
                   <i class="mdi mdi-pencil"></i>
@@ -2315,7 +2315,7 @@ let dt = new DataTable("#orderSummaryGrid", {
               </div>
             `;
           }
-          
+
           // Close modal
           bootstrap.Modal.getInstance(modal)?.hide();
         } else {
@@ -2330,7 +2330,7 @@ let dt = new DataTable("#orderSummaryGrid", {
         newUploadBtn.innerHTML = '<i class="mdi mdi-upload"></i> Upload';
       }
     });
-    
+
     const bsModal = new bootstrap.Modal(modal);
     bsModal.show();
   }

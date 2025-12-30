@@ -1,231 +1,5 @@
 @extends('layouts.vertical', ['title' => 'Accessories Requisitions'])
 
-@section('css')
-<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
-<style>
-            /* -------------------------------------- */
-            /* Select2 (Bootstrap 5) Global Small Size */
-            /* -------------------------------------- */
-
-            .select2-container--bootstrap-5 .select2-selection,
-            .select2-container--bootstrap-5 .select2-dropdown,
-            .select2-container--bootstrap-5 .select2-results__option,
-            .select2-container--bootstrap-5 .select2-search__field {
-                font-size: 0.60rem !important;
-            }
-
-            /* Dropdown Search Always Visible */
-            .select2-container--bootstrap-5 .select2-dropdown .select2-search,
-            .select2-container--bootstrap-5 .select2-search--dropdown .select2-search__field {
-                display: block !important;
-                width: 100% !important;
-            }
-
-            /* Single Select Size */
-            .select2-container--bootstrap-5 .select2-selection {
-                min-height: calc(1.5em + 0.25rem + 2px) !important;
-            }
-
-            .select2-container--bootstrap-5 .select2-selection__rendered {
-                line-height: calc(1.5em + 0.25rem) !important;
-                padding: 0.125rem 0.375rem !important;
-            }
-
-            /* Multiple Select Horizontal Scroll */
-            .select2-container--bootstrap-5 .select2-selection--multiple {
-                min-height: calc(1.5em + 0.5rem + 2px) !important;
-                max-height: calc(1.5em + 0.5rem + 2px) !important;
-                overflow-x: auto !important;
-                overflow-y: hidden !important;
-                display: flex !important;
-                flex-wrap: nowrap !important;
-                align-items: center !important;
-            }
-
-            .select2-container--bootstrap-5 .select2-selection--multiple .select2-selection__rendered {
-                display: flex !important;
-                flex-wrap: nowrap !important;
-                padding: 0.125rem 0.375rem !important;
-                white-space: nowrap !important;
-            }
-            .select2-container--bootstrap-5 .select2-selection--multiple .select2-selection__choice {
-                font-size: 0.60rem !important;
-                padding: 0.1rem 0.3rem !important;
-            }
-
-            .select2-container--bootstrap-5 .select2-selection--multiple .select2-selection__choice__remove {
-                font-size: 0.60rem !important;
-            }
-
-            /* Hide Dropdown Arrow */
-            .select2-container--bootstrap-5 .select2-selection__arrow {
-                display: none !important;
-            }
-
-            /* Single Select Right Padding Fix */
-            .select2-container--bootstrap-5 .select2-selection--single {
-                padding-right: 0.375rem !important;
-            }
-            
-
-
-            /* ------------------------------------------------------- */
-            /* HEIGHT INCREASE FOR SPECIFIC FILTER SELECT2 INPUTS      */
-            /* ------------------------------------------------------- */
-
-            #factory_filter + .select2-container--bootstrap-5 .select2-selection,
-            #buyer_filter + .select2-container--bootstrap-5 .select2-selection,
-            #brand_filter + .select2-container--bootstrap-5 .select2-selection,
-            #style_filter + .select2-container--bootstrap-5 .select2-selection,
-            #accessories_item_filter + .select2-container--bootstrap-5 .select2-selection,
-            #supplier_filter + .select2-container--bootstrap-5 .select2-selection {
-                min-height: calc(2.8em + 0.55rem + 2px) !important; /* bigger height */
-                padding-top: 0.32rem !important;
-                padding-bottom: 0.32rem !important;
-            }
-
-            #factory_filter + .select2-container--bootstrap-5 .select2-selection__rendered,
-            #buyer_filter + .select2-container--bootstrap-5 .select2-selection__rendered,
-            #brand_filter + .select2-container--bootstrap-5 .select2-selection__rendered,
-            #style_filter + .select2-container--bootstrap-5 .select2-selection__rendered,
-            #accessories_item_filter + .select2-container--bootstrap-5 .select2-selection__rendered,
-            #supplier_filter + .select2-container--bootstrap-5 .select2-selection__rendered {
-                line-height: 0.80rem !important; /* perfect alignment */
-            }
-
-
-            /* -------------------------------------- */
-            /* Utility Classes + Table Sticky Header  */
-            /* -------------------------------------- */
-
-            .bg-purple { background-color: #6f42c1 !important; }
-            .avatar-sm { height: 3rem; width: 3rem; }
-            .avatar-title { display: flex; align-items: center; justify-content: center; height: 100%; width: 100%; }
-            .display-6 { font-size: 1.25rem; }
-
-            .table-responsive {
-                overflow-x: auto;
-                overflow-y: auto;
-                max-height: 70vh;
-                -webkit-overflow-scrolling: touch;
-            }
-
-            .sticky-header thead {
-                position: sticky;
-                top: 0;
-                z-index: 100;
-            }
-
-                .sticky-header th,
-                .sticky-header td { 
-            font-size: 0.70rem !important;
-            }
-
-            /* Table styling for a clean, spreadsheet‑like display */
-            #accessories-index-table {
-                border-collapse: collapse;
-                width: auto;
-                min-width: 2000px;
-                font-size: 12px;
-                table-layout: fixed;
-            }
-            #accessories-index-table th,
-            #accessories-index-table td {
-                border: 1px solid #e5e7eb;
-                padding: 4px 6px;
-                vertical-align: middle;
-                white-space: nowrap;
-                overflow: hidden;
-                text-overflow: ellipsis;
-            }
-            #accessories-index-table input,
-            #accessories-index-table select {
-                width: 100%;
-                max-width: 100%;
-                min-width: 40px;
-            }
-
-            /* ===== Fixed column widths (Accessories Index) ===== */
-            #accessories-index-table th:nth-child(1),
-            #accessories-index-table td:nth-child(1){ width: 40px; }   /* Checkbox */
-
-            #accessories-index-table th:nth-child(2),
-            #accessories-index-table td:nth-child(2){ width: 40px; }   /* S/L */
-
-            #accessories-index-table th:nth-child(3),
-            #accessories-index-table td:nth-child(3){ width: 140px; }  /* Factory */
-            #accessories-index-table th:nth-child(4),
-            #accessories-index-table td:nth-child(4){ width: 140px; }  /* Buyer */
-            #accessories-index-table th:nth-child(5),
-            #accessories-index-table td:nth-child(5){ width: 140px; }  /* Brand */
-            #accessories-index-table th:nth-child(6),
-            #accessories-index-table td:nth-child(6){ width: 140px; }  /* Season */
-
-            #accessories-index-table th:nth-child(7),
-            #accessories-index-table td:nth-child(7){ width: 120px; }  /* Style */
-            #accessories-index-table th:nth-child(8),
-            #accessories-index-table td:nth-child(8){ width: 120px; }  /* JOB List */
-            #accessories-index-table th:nth-child(9),
-            #accessories-index-table td:nth-child(9){ width: 160px; }  /* Fabrication */
-
-            #accessories-index-table th:nth-child(10),
-            #accessories-index-table td:nth-child(10){ width: 140px; }  /* Ord Rcvd date */
-            #accessories-index-table th:nth-child(11),
-            #accessories-index-table td:nth-child(11){ width: 140px; } /* Delivery Date */
-
-            #accessories-index-table th:nth-child(12),
-            #accessories-index-table td:nth-child(12){ width: 150px; } /* Images */
-
-            #accessories-index-table th:nth-child(13),
-            #accessories-index-table td:nth-child(13){ width: 120px; } /* Ticket Qty */
-            #accessories-index-table th:nth-child(14),
-            #accessories-index-table td:nth-child(14){ width: 120px; } /* Pac */
-
-            #accessories-index-table th:nth-child(15),
-            #accessories-index-table td:nth-child(15){ width: 140px; } /* Order Quantity */
-            #accessories-index-table th:nth-child(16),
-            #accessories-index-table td:nth-child(16){ width: 140px; } /* Extra Purchase % */
-            #accessories-index-table th:nth-child(17),
-            #accessories-index-table td:nth-child(17){ width: 160px; } /* Order Qty With (%) */
-
-            #accessories-index-table th:nth-child(18),
-            #accessories-index-table td:nth-child(18){ width: 160px; } /* Garment FOB Price */
-            #accessories-index-table th:nth-child(19),
-            #accessories-index-table td:nth-child(19){ width: 170px; } /* Total Garment Value $ */
-
-            #accessories-index-table th:nth-child(20),
-            #accessories-index-table td:nth-child(20){ width: 160px; } /* Accessories Item */
-            #accessories-index-table th:nth-child(21),
-            #accessories-index-table td:nth-child(21){ width: 160px; } /* Acc. Name */
-            #accessories-index-table th:nth-child(22),
-            #accessories-index-table td:nth-child(22){ width: 160px; } /* Supplier */
-
-            #accessories-index-table th:nth-child(23),
-            #accessories-index-table td:nth-child(23){ width: 170px; } /* Buyer Nominated or Not */
-
-            #accessories-index-table th:nth-child(24),
-            #accessories-index-table td:nth-child(24){ width: 170px; } /* Cost Per Pcs Garment */
-            #accessories-index-table th:nth-child(25),
-            #accessories-index-table td:nth-child(25){ width: 170px; } /* Cost Per DZN Garments */
-
-            #accessories-index-table th:nth-child(26),
-            #accessories-index-table td:nth-child(26){ width: 140px; } /* Acc Value */
-            #accessories-index-table th:nth-child(27),
-            #accessories-index-table td:nth-child(27){ width: 180px; } /* Accessories Cost (%) From Order Value */
-
-            #accessories-index-table th:nth-child(28),
-            #accessories-index-table td:nth-child(28){ width: 170px; } /* Rate for Accessories item $ */
-            #accessories-index-table th:nth-child(29),
-            #accessories-index-table td:nth-child(29){ width: 120px; } /* Unit */
-
-            #accessories-index-table th:nth-child(30),
-            #accessories-index-table td:nth-child(30){ width: 200px; } /* Remarks */
-
-            #accessories-index-table th:nth-child(31),
-            #accessories-index-table td:nth-child(31){ width: 140px; }  /* Entry Date */
-</style>
-@endsection
 @section('content')
     @include('layouts.partials.page-title', ['subtitle' => 'Accessories', 'title' => 'Accessories Requisitions'])
     {{-- Summary Cards --}}
@@ -314,7 +88,7 @@
             <div class="row g-3 mb-2">
                 <div class="col-lg-2 col-md-4 col-6">
                     <label class="form-label">Factory</label>
-                    <select name="factory_id[]" id="factory_filter" class="form-select" multiple>
+                    <select name="factory_id[]" id="factory_filter" class="form-select select2-single" multiple>
                         @foreach($factories as $factory)
                             <option value="{{ $factory->id }}" {{ in_array($factory->id, (array)request('factory_id', [])) ? 'selected' : '' }}>{{ $factory->name }}</option>
                         @endforeach
@@ -322,7 +96,7 @@
                 </div>
                 <div class="col-lg-2 col-md-4 col-6">
                     <label class="form-label">Buyer</label>
-                    <select name="buyer_id[]" id="buyer_filter" class="form-select" multiple>
+                    <select name="buyer_id[]" id="buyer_filter" class="form-select select2-single" multiple>
                         @foreach($buyers as $b)
                             <option value="{{ $b->id }}" {{ in_array($b->id, (array)request('buyer_id', [])) ? 'selected' : '' }}>{{ $b->name }}</option>
                         @endforeach
@@ -330,7 +104,7 @@
                 </div>
                 <div class="col-lg-2 col-md-4 col-6">
                     <label class="form-label">Brand</label>
-                    <select name="brand_id[]" id="brand_filter" class="form-select" multiple>
+                    <select name="brand_id[]" id="brand_filter" class="form-select select2-single" multiple>
                         @foreach($brands as $b)
                             <option value="{{ $b->id }}" {{ in_array($b->id, (array)request('brand_id', [])) ? 'selected' : '' }}>{{ $b->name }}</option>
                         @endforeach
@@ -338,7 +112,7 @@
                 </div>
                 <div class="col-lg-2 col-md-4 col-6">
                     <label for="style" class="form-label">Style</label>
-                    <select name="style[]" id="style_filter" class="form-select" multiple>
+                    <select name="style[]" id="style_filter" class="form-select select2-single" multiple>
                         @foreach($stylesList as $st)
                             <option value="{{ $st }}" {{ in_array($st, (array)request('style', [])) ? 'selected' : '' }}>{{ $st }}</option>
                         @endforeach
@@ -346,7 +120,7 @@
                 </div>
                 <div class="col-lg-2 col-md-4 col-6">
                     <label class="form-label">Accessories Item</label>
-                    <select name="accessories_item[]" id="accessories_item_filter" class="form-select" multiple>
+                    <select name="accessories_item[]" id="accessories_item_filter" class="form-select select2-single" multiple>
                         @foreach($accessoriesItems as $item)
                             <option value="{{ $item->id }}" {{ in_array($item->id, (array)request('accessories_item', [])) ? 'selected' : '' }}>{{ $item->name }}</option>
                         @endforeach
@@ -354,7 +128,7 @@
                 </div>
                 <div class="col-lg-2 col-md-4 col-6">
                     <label class="form-label">Supplier</label>
-                    <select name="supplier_id[]" id="supplier_filter" class="form-select" multiple>
+                    <select name="supplier_id[]" id="supplier_filter" class="form-select select2-single" multiple>
                         @foreach($suppliers as $supplier)
                             <option value="{{ $supplier->id }}" {{ in_array($supplier->id, (array)request('supplier_id', [])) ? 'selected' : '' }}>{{ $supplier->name }}</option>
                         @endforeach
@@ -423,7 +197,7 @@
                         <button type="button" id="column-view-btn" class="btn btn-sm btn-outline-secondary">
                             <i class="ti ti-columns me-1"></i> Column View
                         </button>
-                        <div id="column-view-panel" class="border rounded bg-white shadow-sm p-2 position-fixed d-none" 
+                        <div id="column-view-panel" class="border rounded bg-white shadow-sm p-2 position-fixed d-none"
                     style="min-width: 200px; max-height: 250px; overflow-y: auto; z-index: 1050;">
                             <div class="column-view-actions mb-2">
                                 <button class="btn btn-sm btn-primary" id="selectAllColumns">Select All</button>
@@ -456,276 +230,270 @@
 
                 </div>
 
-                <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-                <!-- SweetAlert2 JS -->
-                <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-                <!-- Select2 JS - Load after jQuery -->
-                <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.full.min.js"></script>
-                <!-- Bootstrap 5 JS -->
-                <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
                 <script>
                 // Robust Select2 initialization for all filter selects (matches Knit-Woven)
-                (function() {
-                    console.log('🔍 Initializing Select2...');
-                    console.log('jQuery available:', typeof jQuery !== 'undefined');
-                    console.log('Select2 available:', typeof jQuery !== 'undefined' && typeof jQuery.fn.select2 !== 'undefined');
-                    if (typeof jQuery === 'undefined' || typeof jQuery.fn.select2 === 'undefined') {
-                        console.error('❌ Required libraries not loaded!');
-                        return;
-                    }
-                    // Global matcher function for case-insensitive search
-                    function matchCustom(params, data) {
-                        if (jQuery.trim(params.term) === '') {
-                            return data;
+                    (function() {
+                        console.log('🔍 Initializing Select2...');
+                        console.log('jQuery available:', typeof jQuery !== 'undefined');
+                        console.log('Select2 available:', typeof jQuery !== 'undefined' && typeof jQuery.fn.select2 !== 'undefined');
+                        if (typeof jQuery === 'undefined' || typeof jQuery.fn.select2 === 'undefined') {
+                            console.error('❌ Required libraries not loaded!');
+                            return;
                         }
-                        if (typeof data.text === 'undefined') {
+                        // Global matcher function for case-insensitive search
+                        function matchCustom(params, data) {
+                            if (jQuery.trim(params.term) === '') {
+                                return data;
+                            }
+                            if (typeof data.text === 'undefined') {
+                                return null;
+                            }
+                            if (data.text.toLowerCase().indexOf(params.term.toLowerCase()) > -1) {
+                                return data;
+                            }
                             return null;
                         }
-                        if (data.text.toLowerCase().indexOf(params.term.toLowerCase()) > -1) {
-                            return data;
-                        }
-                        return null;
-                    }
-                    // Initialize Select2 ONLY on filter form select elements (not per_page)
-                    jQuery('#filterForm select').each(function() {
-                        const $select = jQuery(this);
-                        // Skip if already initialized
-                        if ($select.data('select2')) {
-                            console.log('🔄 Destroying existing Select2 for:', $select.attr('id'));
-                            $select.select2('destroy');
-                        }
-                        const isMultiple = $select.prop('multiple');
-                        console.log('✅ Initializing Select2 for:', $select.attr('id'), 'Multiple:', isMultiple);
-                        console.log('Selected options count:', $select.find('option:selected').length);
-                        $select.select2({
-                            theme: 'bootstrap-5',
-                            width: '100%',
-                            placeholder: isMultiple ? 'Select multiple...' : ($select.attr('placeholder') || 'Select...'),
-                            allowClear: true,
-                            minimumResultsForSearch: 0,  // Always show search box
-                            closeOnSelect: !isMultiple,  // Keep open for multi-select, close for single
-                            matcher: matchCustom,
-                            language: {
-                                noResults: function() {
-                                    return "No results found";
-                                },
-                                searching: function() {
-                                    return "Searching...";
+                        // Initialize Select2 ONLY on filter form select elements (not per_page)
+                        jQuery('#filterForm select').each(function() {
+                            const $select = jQuery(this);
+                            // Skip if already initialized
+                            if ($select.data('select2')) {
+                                console.log('🔄 Destroying existing Select2 for:', $select.attr('id'));
+                                $select.select2('destroy');
+                            }
+                            const isMultiple = $select.prop('multiple');
+                            console.log('✅ Initializing Select2 for:', $select.attr('id'), 'Multiple:', isMultiple);
+                            console.log('Selected options count:', $select.find('option:selected').length);
+                            $select.select2({
+                                theme: 'bootstrap-5',
+                                width: '100%',
+                                placeholder: isMultiple ? 'Select multiple...' : ($select.attr('placeholder') || 'Select...'),
+                                allowClear: true,
+                                minimumResultsForSearch: 0,  // Always show search box
+                                closeOnSelect: !isMultiple,  // Keep open for multi-select, close for single
+                                matcher: matchCustom,
+                                language: {
+                                    noResults: function() {
+                                        return "No results found";
+                                    },
+                                    searching: function() {
+                                        return "Searching...";
+                                    }
                                 }
+                            });
+                            // Prevent auto-submit on change
+                            $select.off('change.select2');
+                            $select.off('select2:select');
+                            $select.off('select2:unselect');
+                            // Trigger change to ensure selected values are displayed
+                            $select.trigger('change');
+                        });
+                        console.log('✅ Select2 initialized on', jQuery('#filterForm select').length, 'filter select elements');
+                        // Prevent any form auto-submit for filter selects and dates
+                        jQuery('#filterForm select, #filterForm input[type="date"]').off('change');
+                        // Auto-submit removed for filters - user must click Filter button
+                    })();
+                </script>
+                <!-- Column view toggle script: allows users to show/hide table columns via a custom panel. -->
+                <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    const columnBtn = document.getElementById('column-view-btn');
+                    const panel = document.getElementById('column-view-panel');
+                    const columnCheckboxesDiv = document.getElementById('columnCheckboxes');
+                    const table = document.getElementById('accessories-index-table');
+                    const headerRow = table.querySelector('thead tr:first-child'); // First header row
+                    const filterRow = table.querySelector('thead tr:nth-child(2)'); // Second header row (filter inputs)
+
+                    // Default visible column titles based on the current table headers
+                    // These are the columns that will be visible by default when the page loads.
+                    const defaultVisibleColumnsTitles = [
+                        'S/L', 'Style', 'Images', 'Order Quantity', 'Order Qty With (%)', 'Garment FOB Price',
+                        'Total Garment Value $', 'Accessories Item', 'Acc. Name', 'Supplier',
+                        'Buyer Nominated or Not', 'Cost Per Pcs Garment', 'Cost Per DZN Garments',
+                        'Acc Value', 'Accessories Cost (%) From Order Value', 'Rate for Accessories item $',
+                        'Unit', 'Remarks', 'Actions'
+                    ];
+
+                    /**
+                     * Adds the d-none class to hide a column.
+                     * Works for the main header, filter header, and body cells.
+                     * @param {number} idx - The index of the column.
+                     */
+                    function hideColumn(idx) {
+                        if (headerRow.children[idx]) headerRow.children[idx].classList.add('d-none');
+                        if (filterRow && filterRow.children[idx]) filterRow.children[idx].classList.add('d-none');
+                        table.querySelectorAll('tbody tr').forEach(row => {
+                            if (row.children[idx]) row.children[idx].classList.add('d-none');
+                        });
+                    }
+
+                    /**
+                     * Removes the d-none class to show a column.
+                     * Works for the main header, filter header, and body cells.
+                     * @param {number} idx - The index of the column.
+                     */
+                    function showColumn(idx) {
+                        if (headerRow.children[idx]) headerRow.children[idx].classList.remove('d-none');
+                        if (filterRow && filterRow.children[idx]) filterRow.children[idx].classList.remove('d-none');
+                        table.querySelectorAll('tbody tr').forEach(row => {
+                            if (row.children[idx]) row.children[idx].classList.remove('d-none');
+                        });
+                    }
+
+                    /**
+                     * Builds the column selector panel.
+                     * Creates a checkbox for each column header.
+                     */
+                    function buildColumnToggleMenu() {
+                        columnCheckboxesDiv.innerHTML = ''; // Clear previous checkboxes
+                        const columns = headerRow.children;
+
+                        // Start from index 0 to include the checkbox column if needed
+                        for (let i = 0; i < columns.length; i++) {
+                            const th = columns[i];
+                            const text = th.innerText.trim();
+
+                            // Skip empty headers and the checkbox column
+                            if (text === '' || i === 0) {
+                                continue;
+                            }
+
+                            const listItem = document.createElement('li');
+                            const formCheckDiv = document.createElement('div');
+                            formCheckDiv.classList.add('form-check', 'px-3');
+
+                            const checkbox = document.createElement('input');
+                            checkbox.type = 'checkbox';
+                            checkbox.classList.add('form-check-input', 'column-toggle-checkbox');
+                            checkbox.id = `toggle-column-${i}`;
+                            checkbox.dataset.index = i; // Store column index
+
+                            // Set initial checked state based on current visibility
+                            checkbox.checked = !th.classList.contains('d-none');
+
+                            const label = document.createElement('label');
+                            label.classList.add('form-check-label');
+                            label.htmlFor = `toggle-column-${i}`;
+                            label.textContent = text;
+
+                            formCheckDiv.appendChild(checkbox);
+                            formCheckDiv.appendChild(label);
+                            listItem.appendChild(formCheckDiv);
+                            columnCheckboxesDiv.appendChild(listItem);
+
+                            // Add event listener for each checkbox
+                            checkbox.addEventListener('change', function () {
+                                const index = parseInt(this.dataset.index);
+                                if (this.checked) {
+                                    showColumn(index);
+                                } else {
+                                    hideColumn(index);
+                                }
+                            });
+                        }
+                    }
+
+                    // Apply initial column visibility based on defaultVisibleColumnsTitles
+                    function applyInitialColumnVisibility() {
+                        const allColumnHeaders = Array.from(headerRow.children);
+                        const visibleColumnTitlesSet = new Set(defaultVisibleColumnsTitles);
+
+                        // Iterate through all columns and set visibility
+                        allColumnHeaders.forEach((th, index) => {
+                            const columnTitle = th.innerText.trim();
+                            if (index === 0) { // Always show the checkbox column
+                                showColumn(index);
+                            } else if (visibleColumnTitlesSet.has(columnTitle)) {
+                                showColumn(index);
+                            } else {
+                                hideColumn(index);
                             }
                         });
-                        // Prevent auto-submit on change
-                        $select.off('change.select2');
-                        $select.off('select2:select');
-                        $select.off('select2:unselect');
-                        // Trigger change to ensure selected values are displayed
-                        $select.trigger('change');
+                    }
+
+                    // Event listener for "Select All" button
+                    const selectAllBtn = document.getElementById('selectAllColumns');
+                    if (selectAllBtn) {
+                        selectAllBtn.addEventListener('click', function (e) {
+                            e.preventDefault(); // Prevent any form submission
+                            document.querySelectorAll('.column-toggle-checkbox').forEach(cb => {
+                                if (!cb.checked) {
+                                    cb.checked = true;
+                                    showColumn(parseInt(cb.dataset.index));
+                                }
+                            });
+                        });
+                    }
+
+                    // Event listener for "Clear All" button
+                    const clearAllBtn = document.getElementById('clearAllColumns');
+                    if (clearAllBtn) {
+                        clearAllBtn.addEventListener('click', function (e) {
+                            e.preventDefault(); // Prevent any form submission
+                            document.querySelectorAll('.column-toggle-checkbox').forEach(cb => {
+                                if (cb.checked) {
+                                    cb.checked = false;
+                                    hideColumn(parseInt(cb.dataset.index));
+                                }
+                            });
+                        });
+                    }
+
+                    // Event listener for the main "Column View" button
+                    if (columnBtn) {
+                        columnBtn.addEventListener('click', function (e) {
+                            e.preventDefault(); // Prevent any form submission
+                            e.stopPropagation(); // Prevent document click from immediately closing the panel
+
+                            if (panel.classList.contains('d-none')) {
+                                // Ensure panel is built and visible for accurate width calculation
+                                buildColumnToggleMenu();
+                                panel.style.visibility = 'hidden';
+                                panel.classList.remove('d-none');
+                                panel.style.display = 'block'; // Temporarily display to get offsetWidth
+
+                                const rect = columnBtn.getBoundingClientRect();
+                                const panelWidth = panel.offsetWidth;
+                                const viewportWidth = window.innerWidth || document.documentElement.clientWidth;
+
+                                let calculatedLeft = rect.left; // Use rect.left directly as panel is fixed position
+
+                                // Adjust position if panel goes off-screen to the right
+                                if (calculatedLeft + panelWidth > viewportWidth) {
+                                    calculatedLeft = viewportWidth - panelWidth - 10; // 10px padding from right edge
+                                    if (calculatedLeft < 0) calculatedLeft = 0; // Prevent going off-screen to the left
+                                }
+
+                                panel.style.top = (rect.bottom + window.scrollY) + 'px'; // Add scrollY for fixed positioning
+                                panel.style.left = calculatedLeft + 'px';
+
+                                // Make panel fully visible
+                                panel.style.visibility = 'visible';
+                                panel.style.display = 'block';
+                            } else {
+                                panel.classList.add('d-none');
+                                panel.style.display = 'none'; // Hide completely
+                            }
+                        });
+                    }
+
+                    // Close panel when clicking outside of it
+                    document.addEventListener('click', function (ev) {
+                        if (panel && columnBtn && !panel.contains(ev.target) && ev.target !== columnBtn) {
+                            panel.classList.add('d-none');
+                            panel.style.display = 'none'; // Hide completely
+                        }
                     });
-                    console.log('✅ Select2 initialized on', jQuery('#filterForm select').length, 'filter select elements');
-                    // Prevent any form auto-submit for filter selects and dates
-                    jQuery('#filterForm select, #filterForm input[type="date"]').off('change');
-                    // Auto-submit removed for filters - user must click Filter button
-                })();
+
+                    // Initialize on DOMContentLoaded
+                    applyInitialColumnVisibility(); // Set initial visibility first
+                    // buildColumnToggleMenu() is now called when the button is clicked to ensure fresh state
+                });
                 </script>
-    <!-- Column view toggle script: allows users to show/hide table columns via a custom panel. -->
-    <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const columnBtn = document.getElementById('column-view-btn');
-        const panel = document.getElementById('column-view-panel');
-        const columnCheckboxesDiv = document.getElementById('columnCheckboxes');
-        const table = document.getElementById('accessories-index-table');
-        const headerRow = table.querySelector('thead tr:first-child'); // First header row
-        const filterRow = table.querySelector('thead tr:nth-child(2)'); // Second header row (filter inputs)
 
-        // Default visible column titles based on the current table headers
-        // These are the columns that will be visible by default when the page loads.
-        const defaultVisibleColumnsTitles = [
-            'S/L', 'Style', 'Images', 'Order Quantity', 'Order Qty With (%)', 'Garment FOB Price',
-            'Total Garment Value $', 'Accessories Item', 'Acc. Name', 'Supplier',
-            'Buyer Nominated or Not', 'Cost Per Pcs Garment', 'Cost Per DZN Garments',
-            'Acc Value', 'Accessories Cost (%) From Order Value', 'Rate for Accessories item $',
-            'Unit', 'Remarks', 'Actions'
-        ];
-
-        /**
-         * Adds the d-none class to hide a column.
-         * Works for the main header, filter header, and body cells.
-         * @param {number} idx - The index of the column.
-         */
-        function hideColumn(idx) {
-            if (headerRow.children[idx]) headerRow.children[idx].classList.add('d-none');
-            if (filterRow && filterRow.children[idx]) filterRow.children[idx].classList.add('d-none');
-            table.querySelectorAll('tbody tr').forEach(row => {
-                if (row.children[idx]) row.children[idx].classList.add('d-none');
-            });
-        }
-
-        /**
-         * Removes the d-none class to show a column.
-         * Works for the main header, filter header, and body cells.
-         * @param {number} idx - The index of the column.
-         */
-        function showColumn(idx) {
-            if (headerRow.children[idx]) headerRow.children[idx].classList.remove('d-none');
-            if (filterRow && filterRow.children[idx]) filterRow.children[idx].classList.remove('d-none');
-            table.querySelectorAll('tbody tr').forEach(row => {
-                if (row.children[idx]) row.children[idx].classList.remove('d-none');
-            });
-        }
-
-        /**
-         * Builds the column selector panel.
-         * Creates a checkbox for each column header.
-         */
-        function buildColumnToggleMenu() {
-            columnCheckboxesDiv.innerHTML = ''; // Clear previous checkboxes
-            const columns = headerRow.children;
-
-            // Start from index 0 to include the checkbox column if needed
-            for (let i = 0; i < columns.length; i++) {
-                const th = columns[i];
-                const text = th.innerText.trim();
-
-                // Skip empty headers and the checkbox column
-                if (text === '' || i === 0) {
-                    continue;
-                }
-
-                const listItem = document.createElement('li');
-                const formCheckDiv = document.createElement('div');
-                formCheckDiv.classList.add('form-check', 'px-3');
-
-                const checkbox = document.createElement('input');
-                checkbox.type = 'checkbox';
-                checkbox.classList.add('form-check-input', 'column-toggle-checkbox');
-                checkbox.id = `toggle-column-${i}`;
-                checkbox.dataset.index = i; // Store column index
-
-                // Set initial checked state based on current visibility
-                checkbox.checked = !th.classList.contains('d-none');
-
-                const label = document.createElement('label');
-                label.classList.add('form-check-label');
-                label.htmlFor = `toggle-column-${i}`;
-                label.textContent = text;
-
-                formCheckDiv.appendChild(checkbox);
-                formCheckDiv.appendChild(label);
-                listItem.appendChild(formCheckDiv);
-                columnCheckboxesDiv.appendChild(listItem);
-
-                // Add event listener for each checkbox
-                checkbox.addEventListener('change', function () {
-                    const index = parseInt(this.dataset.index);
-                    if (this.checked) {
-                        showColumn(index);
-                    } else {
-                        hideColumn(index);
-                    }
-                });
-            }
-        }
-        
-        // Apply initial column visibility based on defaultVisibleColumnsTitles
-        function applyInitialColumnVisibility() {
-            const allColumnHeaders = Array.from(headerRow.children);
-            const visibleColumnTitlesSet = new Set(defaultVisibleColumnsTitles);
-
-            // Iterate through all columns and set visibility
-            allColumnHeaders.forEach((th, index) => {
-                const columnTitle = th.innerText.trim();
-                if (index === 0) { // Always show the checkbox column
-                    showColumn(index);
-                } else if (visibleColumnTitlesSet.has(columnTitle)) {
-                    showColumn(index);
-                } else {
-                    hideColumn(index);
-                }
-            });
-        }
-
-        // Event listener for "Select All" button
-        const selectAllBtn = document.getElementById('selectAllColumns');
-        if (selectAllBtn) {
-            selectAllBtn.addEventListener('click', function (e) {
-                e.preventDefault(); // Prevent any form submission
-                document.querySelectorAll('.column-toggle-checkbox').forEach(cb => {
-                    if (!cb.checked) {
-                        cb.checked = true;
-                        showColumn(parseInt(cb.dataset.index));
-                    }
-                });
-            });
-        }
-
-        // Event listener for "Clear All" button
-        const clearAllBtn = document.getElementById('clearAllColumns');
-        if (clearAllBtn) {
-            clearAllBtn.addEventListener('click', function (e) {
-                e.preventDefault(); // Prevent any form submission
-                document.querySelectorAll('.column-toggle-checkbox').forEach(cb => {
-                    if (cb.checked) {
-                        cb.checked = false;
-                        hideColumn(parseInt(cb.dataset.index));
-                    }
-                });
-            });
-        }
-
-        // Event listener for the main "Column View" button
-        if (columnBtn) {
-            columnBtn.addEventListener('click', function (e) {
-                e.preventDefault(); // Prevent any form submission
-                e.stopPropagation(); // Prevent document click from immediately closing the panel
-
-                if (panel.classList.contains('d-none')) {
-                    // Ensure panel is built and visible for accurate width calculation
-                    buildColumnToggleMenu();
-                    panel.style.visibility = 'hidden';
-                    panel.classList.remove('d-none');
-                    panel.style.display = 'block'; // Temporarily display to get offsetWidth
-
-                    const rect = columnBtn.getBoundingClientRect();
-                    const panelWidth = panel.offsetWidth;
-                    const viewportWidth = window.innerWidth || document.documentElement.clientWidth;
-
-                    let calculatedLeft = rect.left; // Use rect.left directly as panel is fixed position
-
-                    // Adjust position if panel goes off-screen to the right
-                    if (calculatedLeft + panelWidth > viewportWidth) {
-                        calculatedLeft = viewportWidth - panelWidth - 10; // 10px padding from right edge
-                        if (calculatedLeft < 0) calculatedLeft = 0; // Prevent going off-screen to the left
-                    }
-
-                    panel.style.top = (rect.bottom + window.scrollY) + 'px'; // Add scrollY for fixed positioning
-                    panel.style.left = calculatedLeft + 'px';
-
-                    // Make panel fully visible
-                    panel.style.visibility = 'visible';
-                    panel.style.display = 'block';
-                } else {
-                    panel.classList.add('d-none');
-                    panel.style.display = 'none'; // Hide completely
-                }
-            });
-        }
-
-        // Close panel when clicking outside of it
-        document.addEventListener('click', function (ev) {
-            if (panel && columnBtn && !panel.contains(ev.target) && ev.target !== columnBtn) {
-                panel.classList.add('d-none');
-                panel.style.display = 'none'; // Hide completely
-            }
-        });
-
-        // Initialize on DOMContentLoaded
-        applyInitialColumnVisibility(); // Set initial visibility first
-        // buildColumnToggleMenu() is now called when the button is clicked to ensure fresh state
-    });
-    </script>
-
-    <!-- Bulk edit functionality script -->
-    <script>
+                <!-- Bulk edit functionality script -->
+                <script>
     document.addEventListener('DOMContentLoaded', function() {
         // Handle select-all checkbox
         const selectAllCb = document.getElementById('select-all');
@@ -897,272 +665,276 @@
                         });
                     }
                 }
-                </script>
-                        <div class="ms-auto">{{ $requisitions->links('pagination::bootstrap-5') }}</div>
-                    </div>
-                    
-                    <form id="bulkForm" method="POST" action="{{ route('accessoriesrequisition.requisitions.bulk') }}">
-                        @csrf
-                    </form>
-                    
-                    <!-- Bulk Edit Controls -->
-                    
-                    
-                    <div class="table-responsive">
-                        <table class="table table-bordered table-striped" id="accessories-index-table" style="border-collapse: collapse; min-width: 2000px; font-size: 12px; table-layout: fixed;">
-                            <thead class="table-secondary">
-                                <tr>
-                                    <th><input type="checkbox" id="select-all"></th>
-                                    <th>S/L</th>
-                                    <th>Factory</th>
-                                    <th>Buyer</th>
-                                    <th>Brand</th>
-                                    <th>Season</th>
-                                    <th>Style</th>
-                                    <th>JOB List</th>
-                                    <th>Fabrication</th>
-                                    <th>Ord Rcvd date</th>
-                                    <th>Delivery Date</th>
-                                    <th>Images</th>
-                                    <th>Ticket Qty</th>
-                                    <th>Pac</th>
-                                    <th>Order Quantity</th>
-                                    <th>Extra Purchase %</th>
-                                    <th>Order Qty With (%)</th>
-                                    <th>Garment FOB Price</th>
-                                    <th>Total Garment Value $</th>
-                                    <th>Accessories Item</th>
-                                    <th>Acc. Name</th>
-                                    <th>Supplier</th>
-                                    <th>Buyer Nominated or Not</th>
-                                    <th>Cost Per Pcs Garment</th>
-                                    <th>Cost Per DZN Garments</th>
-                                    <th>Acc Value</th>
-                                    <th>Acc Cost (%) From Order Value</th>
-                                    <th>Rate for Accessories item $</th>
-                                    <th>Unit</th>
-                                    <th>Remarks</th>
-                                    <th>Entry Date</th>
-                                </tr>
-                                <tr>
-                                    <!-- Filter inputs: the first two columns (checkbox and S/L) have no filters -->
-                                    <th></th>
-                                    <th><input type="text" class="form-control form-control-sm filter-input" data-column="1" placeholder="S/L"></th>
-                                    <th><input type="text" class="form-control form-control-sm filter-input" data-column="2" placeholder="Factory"></th>
-                                    <th><input type="text" class="form-control form-control-sm filter-input" data-column="3" placeholder="Buyer"></th>
-                                    <th><input type="text" class="form-control form-control-sm filter-input" data-column="4" placeholder="Brand"></th>
-                                    <th><input type="text" class="form-control form-control-sm filter-input" data-column="5" placeholder="Season"></th>
-                                    <th><input type="text" class="form-control form-control-sm filter-input" data-column="6" placeholder="Style"></th>
-                                    <th><input type="text" class="form-control form-control-sm filter-input" data-column="7" placeholder="JOB List"></th>
-                                    <th><input type="text" class="form-control form-control-sm filter-input" data-column="8" placeholder="Fabrication"></th>
-                                    <th><input type="text" class="form-control form-control-sm filter-input" data-column="9" placeholder="Ord Rcvd date"></th>
-                                    <th><input type="text" class="form-control form-control-sm filter-input" data-column="10" placeholder="Delivery Date"></th>
-                                    <th></th>
-                                    <th><input type="text" class="form-control form-control-sm filter-input" data-column="12" placeholder="Ticket Qty"></th>
-                                    <th><input type="text" class="form-control form-control-sm filter-input" data-column="13" placeholder="Pac"></th>
-                                    <th><input type="text" class="form-control form-control-sm filter-input" data-column="14" placeholder="Order Quantity"></th>
-                                    <th><input type="text" class="form-control form-control-sm filter-input" data-column="15" placeholder="Extra Purchase %"></th>
-                                    <th><input type="text" class="form-control form-control-sm filter-input" data-column="16" placeholder="Order Qty With (%)"></th>
-                                    <th><input type="text" class="form-control form-control-sm filter-input" data-column="17" placeholder="Garment FOB Price"></th>
-                                    <th><input type="text" class="form-control form-control-sm filter-input" data-column="18" placeholder="Total Garment Value $"></th>
-                                    <th><input type="text" class="form-control form-control-sm filter-input" data-column="19" placeholder="Accessories Item"></th>
-                                    <th><input type="text" class="form-control form-control-sm filter-input" data-column="20" placeholder="Acc. Name"></th>
-                                    <th><input type="text" class="form-control form-control-sm filter-input" data-column="21" placeholder="Supplier"></th>
-                                    <th><input type="text" class="form-control form-control-sm filter-input" data-column="22" placeholder="Buyer Nominated or Not"></th>
-                                    <th><input type="text" class="form-control form-control-sm filter-input" data-column="23" placeholder="Cost Per Pcs Garment"></th>
-                                    <th><input type="text" class="form-control form-control-sm filter-input" data-column="24" placeholder="Cost Per DZN Garments"></th>
-                                    <th><input type="text" class="form-control form-control-sm filter-input" data-column="25" placeholder="Acc Value"></th>
-                                    <th><input type="text" class="form-control form-control-sm filter-input" data-column="26" placeholder="Accessories Cost (%) From Order Value"></th>
-                                    <th><input type="text" class="form-control form-control-sm filter-input" data-column="27" placeholder="Rate for Accessories item $"></th>
-                                    <th><input type="text" class="form-control form-control-sm filter-input" data-column="28" placeholder="Unit"></th>
-                                    <th><input type="text" class="form-control form-control-sm filter-input" data-column="29" placeholder="Remarks"></th>
-                                    <th><input type="text" class="form-control form-control-sm filter-input" data-column="30" placeholder="Entry Date"></th>
-                                </tr>
-                            <tbody>
-                            @foreach($requisitions as $requisition)
-                                <tr>
-                                    <td><input type="checkbox" class="row-select" name="selected[]" value="{{ $requisition->id }}"></td>
-                                    <td>{{ $requisition->id }}</td>
-                                    <td>
-                                        <span class="display-value">{{ $requisition->factory->name ?? 'N/A' }}</span>
-                                        <select name="rows[{{ $requisition->id }}][factory_id]" form="bulkForm" class="form-select form-select-sm d-none" disabled>
-                                            <option value="">Select Factory</option>
-                                            @foreach($factories as $factory)
-                                                <option value="{{ $factory->id }}" {{ $requisition->factory_id == $factory->id ? 'selected' : '' }}>{{ $factory->name }}</option>
-                                            @endforeach
-                                        </select>
-                                    </td>
-                                    <td>
-                                        <span class="display-value">{{ $requisition->buyer->name ?? 'N/A' }}</span>
-                                        <select name="rows[{{ $requisition->id }}][buyer_id]" form="bulkForm" class="form-select form-select-sm d-none" disabled>
-                                            <option value="">Select Buyer</option>
-                                            @foreach($buyers as $buyer)
-                                                <option value="{{ $buyer->id }}" {{ $requisition->buyer_id == $buyer->id ? 'selected' : '' }}>{{ $buyer->name }}</option>
-                                            @endforeach
-                                        </select>
-                                    </td>
-                                    <td>
-                                        <span class="display-value">{{ $requisition->brand->name ?? 'N/A' }}</span>
-                                        <select name="rows[{{ $requisition->id }}][brand_id]" form="bulkForm" class="form-select form-select-sm d-none" disabled>
-                                            <option value="">Select Brand</option>
-                                            @foreach($brands as $brand)
-                                                <option value="{{ $brand->id }}" {{ $requisition->brand_id == $brand->id ? 'selected' : '' }}>{{ $brand->name }}</option>
-                                            @endforeach
-                                        </select>
-                                    </td>
-                                    <td>
-                                        <span class="display-value">{{ $requisition->season->name ?? 'N/A' }}</span>
-                                        <select name="rows[{{ $requisition->id }}][season_id]" form="bulkForm" class="form-select form-select-sm d-none" disabled>
-                                            <option value="">Select Season</option>
-                                            @foreach($seasons as $season)
-                                                <option value="{{ $season->id }}" {{ $requisition->season_id == $season->id ? 'selected' : '' }}>{{ $season->name }}</option>
-                                            @endforeach
-                                        </select>
-                                    </td>
-                                    <td>
-                                        <span class="display-value">{{ $requisition->style }}</span>
-                                        <input type="text" name="rows[{{ $requisition->id }}][style]" value="{{ $requisition->style }}" class="form-control form-control-sm d-none" form="bulkForm" disabled>
-                                    </td>
-                                    <td>
-                                        <span class="display-value">{{ $requisition->job_no ?? 'N/A' }}</span>
-                                        <input type="text" name="rows[{{ $requisition->id }}][job_no]" value="{{ $requisition->job_no }}" class="form-control form-control-sm d-none" form="bulkForm" disabled>
-                                    </td>
-                                    <td>
-                                        <span class="display-value">{{ $requisition->fabrication ?? 'N/A' }}</span>
-                                        <input type="text" name="rows[{{ $requisition->id }}][fabrication]" value="{{ $requisition->fabrication }}" class="form-control form-control-sm d-none" form="bulkForm" disabled>
-                                    </td>
-                                    <td>
-                                        <span class="display-value">{{ $requisition->order_booking_date ? \Carbon\Carbon::parse($requisition->order_booking_date)->format('Y-m-d') : 'N/A' }}</span>
-                                        <input type="date" name="rows[{{ $requisition->id }}][order_booking_date]" value="{{ $requisition->order_booking_date }}" class="form-control form-control-sm d-none" form="bulkForm" disabled>
-                                    </td>
-                                    <td>
-                                        <span class="display-value">{{ $requisition->delivery_date ? \Carbon\Carbon::parse($requisition->delivery_date)->format('Y-m-d') : 'N/A' }}</span>
-                                        <input type="date" name="rows[{{ $requisition->id }}][delivery_date]" value="{{ $requisition->delivery_date }}" class="form-control form-control-sm d-none" form="bulkForm" disabled>
-                                    </td>
-                                    <td>
-                                        @if($requisition->image)
-                                            <img src="{{ asset('storage/' . $requisition->image) }}" alt="Image" style="width: 40px; height: 40px; object-fit: cover;">
-                                        @else
-                                            No Image
-                                        @endif
-                                    </td>
-                                    <td>
-                                        <span class="display-value">{{ number_format($requisition->ticket_qty ?? 0, 2) }}</span>
-                                        <input type="number" step="0.01" name="rows[{{ $requisition->id }}][ticket_qty]" value="{{ $requisition->ticket_qty }}" class="form-control form-control-sm d-none" form="bulkForm" disabled max="999999999">
-                                    </td>
-                                    <td>
-                                        <span class="display-value">{{ number_format($requisition->pac ?? 0, 2) }}</span>
-                                        <input type="number" step="0.01" name="rows[{{ $requisition->id }}][pac]" value="{{ $requisition->pac }}" class="form-control form-control-sm d-none" form="bulkForm" disabled max="999999999">
-                                    </td>
-                                    <td>
-                                        <span class="display-value">{{ number_format($requisition->order_qty ?? 0) }}</span>
-                                        <input type="number" step="1" name="rows[{{ $requisition->id }}][order_qty]" value="{{ $requisition->order_qty }}" class="form-control form-control-sm d-none" form="bulkForm" disabled max="999999999">
-                                    </td>
-                                    <td>
-                                        <span class="display-value">{{ number_format($requisition->extra_purchase_percentage ?? 0, 2) }}%</span>
-                                        <input type="number" step="0.01" name="rows[{{ $requisition->id }}][extra_purchase_percentage]" value="{{ $requisition->extra_purchase_percentage }}" class="form-control form-control-sm d-none" form="bulkForm" disabled max="999">
-                                    </td>
-                                    <td>{{ number_format($requisition->order_qty_with_percentage ?? 0) }}</td>
-                                    <td>
-                                        <span class="display-value">${{ number_format($requisition->garment_fob_price ?? 0, 2) }}</span>
-                                        <input type="number" step="0.01" name="rows[{{ $requisition->id }}][garment_fob_price]" value="{{ $requisition->garment_fob_price }}" class="form-control form-control-sm d-none" form="bulkForm" disabled max="999999">
-                                    </td>
-                                    <td>${{ number_format($requisition->total_garment_value ?? 0, 2) }}</td>
-                                    <td>
-                                        <span class="display-value">{{ $requisition->accessoriesItem->name ?? 'N/A' }}</span>
-                                        <select name="rows[{{ $requisition->id }}][accessories_item]" form="bulkForm" class="form-select form-select-sm d-none" disabled>
-                                            <option value="">Select Accessories Item</option>
-                                            @foreach($accessoriesItems as $item)
-                                                <option value="{{ $item->id }}" {{ $requisition->accessories_item == $item->id ? 'selected' : '' }}>{{ $item->name }}</option>
-                                            @endforeach
-                                        </select>
-                                    </td>
-                                    <td>
-                                        <span class="display-value">{{ $requisition->accessoriesName->name ?? 'N/A' }}</span>
-                                        <select name="rows[{{ $requisition->id }}][accessories_name_id]" form="bulkForm" class="form-select form-select-sm d-none" disabled>
-                                            <option value="">Select Acc. Name</option>
-                                            @foreach($accessoriesNames as $name)
-                                                <option value="{{ $name->id }}" {{ $requisition->accessories_name_id == $name->id ? 'selected' : '' }}>{{ $name->name }}</option>
-                                            @endforeach
-                                        </select>
-                                    </td>
-                                    <td>
-                                        <span class="display-value">{{ $requisition->supplier->name ?? 'N/A' }}</span>
-                                        <select name="rows[{{ $requisition->id }}][supplier_id]" form="bulkForm" class="form-select form-select-sm d-none" disabled>
-                                            <option value="">Select Supplier</option>
-                                            @foreach($suppliers as $supplier)
-                                                <option value="{{ $supplier->id }}" {{ $requisition->supplier_id == $supplier->id ? 'selected' : '' }}>{{ $supplier->name }}</option>
-                                            @endforeach
-                                        </select>
-                                    </td>
-                                    <td>
-                                        <span class="display-value">{{ $requisition->buyer_nominated ?? 'N/A' }}</span>
-                                        <select name="rows[{{ $requisition->id }}][buyer_nominated]" form="bulkForm" class="form-select form-select-sm d-none" disabled>
-                                            <option value="">Select</option>
-                                            <option value="Yes" {{ $requisition->buyer_nominated == 'Yes' ? 'selected' : '' }}>Yes</option>
-                                            <option value="No" {{ $requisition->buyer_nominated == 'No' ? 'selected' : '' }}>No</option>
-                                        </select>
-                                    </td>
-                                    <td>
-                                        <span class="display-value">${{ number_format($requisition->cost_per_pcs ?? 0, 4) }}</span>
-                                        <input type="number" step="0.0001" name="rows[{{ $requisition->id }}][cost_per_pcs]" value="{{ $requisition->cost_per_pcs }}" class="form-control form-control-sm d-none" form="bulkForm" disabled max="999999">
-                                    </td>
-                                    <td>
-                                        <span class="display-value">${{ number_format($requisition->cost_per_dzn ?? 0, 4) }}</span>
-                                        <input type="number" step="0.0001" name="rows[{{ $requisition->id }}][cost_per_dzn]" value="{{ $requisition->cost_per_dzn }}" class="form-control form-control-sm d-none" form="bulkForm" disabled max="999999">
-                                    </td>
-                                    <td>${{ number_format($requisition->acc_value ?? 0, 2) }}</td>
-                                    <td>{{ number_format($requisition->accessories_cost_percentage ?? 0, 2) }}%</td>
-                                    <td>
-                                        <span class="display-value">${{ number_format($requisition->accessories_rate ?? 0, 4) }}</span>
-                                        <input type="number" step="0.0001" name="rows[{{ $requisition->id }}][accessories_rate]" value="{{ $requisition->accessories_rate }}" class="form-control form-control-sm d-none" form="bulkForm" disabled max="999999">
-                                    </td>
-                                    <td>
-                                        <span class="display-value">{{ $requisition->unit->name ?? 'N/A' }}</span>
-                                        <select name="rows[{{ $requisition->id }}][unit_id]" form="bulkForm" class="form-select form-select-sm d-none" disabled>
-                                            <option value="">Select Unit</option>
-                                            @foreach($units as $unit)
-                                                <option value="{{ $unit->id }}" {{ $requisition->unit_id == $unit->id ? 'selected' : '' }}>{{ $unit->name }}</option>
-                                            @endforeach
-                                        </select>
-                                    </td>
-                                    <td>
-                                        <span class="display-value">{{ $requisition->remarks ?? 'N/A' }}</span>
-                                        <input type="text" name="rows[{{ $requisition->id }}][remarks]" value="{{ $requisition->remarks }}" class="form-control form-control-sm d-none" form="bulkForm" disabled>
-                                    </td>
-                                    <td>{{ $requisition->created_at ? $requisition->created_at->format('Y-m-d') : 'N/A' }}</td>
+            </script>
+                <div class="ms-auto">{{ $requisitions->links('pagination::bootstrap-5') }}</div>
+            </div>
+        </form>
 
-                                </tr>
-                            @endforeach
-                            </tbody>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            <div class="d-flex justify-content-between align-items-center mb-2">
-                <div>
-                    <button type="button" id="edit-selected" class="btn btn-sm btn-warning me-2">
-                        <i class="ti ti-edit me-1"></i> Edit
-                    </button>
-                    <button type="button" id="delete-selected" class="btn btn-sm btn-danger me-2">
-                        <i class="ti ti-trash me-1"></i> Delete
-                    </button>
-                    <button type="button" id="cancel-edit" class="btn btn-sm btn-secondary d-none">
-                        <i class="ti ti-x me-1"></i> Cancel Edit
-                    </button>
-                    <button type="submit" form="bulkForm" class="btn btn-sm btn-success d-none" id="save-changes">
-                        <i class="ti ti-device-floppy me-1"></i> Save Changes
-                    </button>
-                </div>
-            </div>
-            </div>
+        <form id="bulkForm" method="POST" action="{{ route('accessoriesrequisition.requisitions.bulk') }}">
+            @csrf
+        </form>
+
+        <!-- Bulk Edit Controls -->
+
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped" id="accessories-index-table" style="border-collapse: collapse; min-width: 2000px; font-size: 12px; table-layout: fixed;">
+                <thead class="table-secondary">
+                    <tr>
+                        <th><input type="checkbox" id="select-all"></th>
+                        <th>S/L</th>
+                        <th>Factory</th>
+                        <th>Buyer</th>
+                        <th>Brand</th>
+                        <th>Season</th>
+                        <th>Style</th>
+                        <th>JOB List</th>
+                        <th>Fabrication</th>
+                        <th>Ord Rcvd date</th>
+                        <th>Delivery Date</th>
+                        <th>Images</th>
+                        <th>Ticket Qty</th>
+                        <th>Pac</th>
+                        <th>Order Quantity</th>
+                        <th>Extra Purchase %</th>
+                        <th>Order Qty With (%)</th>
+                        <th>Garment FOB Price</th>
+                        <th>Total Garment Value $</th>
+                        <th>Accessories Item</th>
+                        <th>Acc. Name</th>
+                        <th>Supplier</th>
+                        <th>Buyer Nominated or Not</th>
+                        <th>Cost Per Pcs Garment</th>
+                        <th>Cost Per DZN Garments</th>
+                        <th>Acc Value</th>
+                        <th>Acc Cost (%) From Order Value</th>
+                        <th>Rate for Accessories item $</th>
+                        <th>Unit</th>
+                        <th>Remarks</th>
+                        <th>Entry Date</th>
+                    </tr>
+                    <tr>
+                        <!-- Filter inputs: the first two columns (checkbox and S/L) have no filters -->
+                        <th></th>
+                        <th><input type="text" class="form-control form-control-sm filter-input" data-column="1" placeholder="S/L"></th>
+                        <th><input type="text" class="form-control form-control-sm filter-input" data-column="2" placeholder="Factory"></th>
+                        <th><input type="text" class="form-control form-control-sm filter-input" data-column="3" placeholder="Buyer"></th>
+                        <th><input type="text" class="form-control form-control-sm filter-input" data-column="4" placeholder="Brand"></th>
+                        <th><input type="text" class="form-control form-control-sm filter-input" data-column="5" placeholder="Season"></th>
+                        <th><input type="text" class="form-control form-control-sm filter-input" data-column="6" placeholder="Style"></th>
+                        <th><input type="text" class="form-control form-control-sm filter-input" data-column="7" placeholder="JOB List"></th>
+                        <th><input type="text" class="form-control form-control-sm filter-input" data-column="8" placeholder="Fabrication"></th>
+                        <th><input type="text" class="form-control form-control-sm filter-input" data-column="9" placeholder="Ord Rcvd date"></th>
+                        <th><input type="text" class="form-control form-control-sm filter-input" data-column="10" placeholder="Delivery Date"></th>
+                        <th></th>
+                        <th><input type="text" class="form-control form-control-sm filter-input" data-column="12" placeholder="Ticket Qty"></th>
+                        <th><input type="text" class="form-control form-control-sm filter-input" data-column="13" placeholder="Pac"></th>
+                        <th><input type="text" class="form-control form-control-sm filter-input" data-column="14" placeholder="Order Quantity"></th>
+                        <th><input type="text" class="form-control form-control-sm filter-input" data-column="15" placeholder="Extra Purchase %"></th>
+                        <th><input type="text" class="form-control form-control-sm filter-input" data-column="16" placeholder="Order Qty With (%)"></th>
+                        <th><input type="text" class="form-control form-control-sm filter-input" data-column="17" placeholder="Garment FOB Price"></th>
+                        <th><input type="text" class="form-control form-control-sm filter-input" data-column="18" placeholder="Total Garment Value $"></th>
+                        <th><input type="text" class="form-control form-control-sm filter-input" data-column="19" placeholder="Accessories Item"></th>
+                        <th><input type="text" class="form-control form-control-sm filter-input" data-column="20" placeholder="Acc. Name"></th>
+                        <th><input type="text" class="form-control form-control-sm filter-input" data-column="21" placeholder="Supplier"></th>
+                        <th><input type="text" class="form-control form-control-sm filter-input" data-column="22" placeholder="Buyer Nominated or Not"></th>
+                        <th><input type="text" class="form-control form-control-sm filter-input" data-column="23" placeholder="Cost Per Pcs Garment"></th>
+                        <th><input type="text" class="form-control form-control-sm filter-input" data-column="24" placeholder="Cost Per DZN Garments"></th>
+                        <th><input type="text" class="form-control form-control-sm filter-input" data-column="25" placeholder="Acc Value"></th>
+                        <th><input type="text" class="form-control form-control-sm filter-input" data-column="26" placeholder="Accessories Cost (%) From Order Value"></th>
+                        <th><input type="text" class="form-control form-control-sm filter-input" data-column="27" placeholder="Rate for Accessories item $"></th>
+                        <th><input type="text" class="form-control form-control-sm filter-input" data-column="28" placeholder="Unit"></th>
+                        <th><input type="text" class="form-control form-control-sm filter-input" data-column="29" placeholder="Remarks"></th>
+                        <th><input type="text" class="form-control form-control-sm filter-input" data-column="30" placeholder="Entry Date"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach($requisitions as $requisition)
+                    <tr>
+                        <td><input type="checkbox" class="row-select" name="selected[]" value="{{ $requisition->id }}"></td>
+                        <td>{{ $requisition->id }}</td>
+                        <td>
+                            <span class="display-value">{{ $requisition->factory->name ?? 'N/A' }}</span>
+                            <select name="rows[{{ $requisition->id }}][factory_id]" form="bulkForm" class="form-select form-select-sm d-none" disabled>
+                                <option value="">Select Factory</option>
+                                @foreach($factories as $factory)
+                                    <option value="{{ $factory->id }}" {{ $requisition->factory_id == $factory->id ? 'selected' : '' }}>{{ $factory->name }}</option>
+                                @endforeach
+                            </select>
+                        </td>
+                        <td>
+                            <span class="display-value">{{ $requisition->buyer->name ?? 'N/A' }}</span>
+                            <select name="rows[{{ $requisition->id }}][buyer_id]" form="bulkForm" class="form-select form-select-sm d-none" disabled>
+                                <option value="">Select Buyer</option>
+                                @foreach($buyers as $buyer)
+                                    <option value="{{ $buyer->id }}" {{ $requisition->buyer_id == $buyer->id ? 'selected' : '' }}>{{ $buyer->name }}</option>
+                                @endforeach
+                            </select>
+                        </td>
+                        <td>
+                            <span class="display-value">{{ $requisition->brand->name ?? 'N/A' }}</span>
+                            <select name="rows[{{ $requisition->id }}][brand_id]" form="bulkForm" class="form-select form-select-sm d-none" disabled>
+                                <option value="">Select Brand</option>
+                                @foreach($brands as $brand)
+                                    <option value="{{ $brand->id }}" {{ $requisition->brand_id == $brand->id ? 'selected' : '' }}>{{ $brand->name }}</option>
+                                @endforeach
+                            </select>
+                        </td>
+                        <td>
+                            <span class="display-value">{{ $requisition->season->name ?? 'N/A' }}</span>
+                            <select name="rows[{{ $requisition->id }}][season_id]" form="bulkForm" class="form-select form-select-sm d-none" disabled>
+                                <option value="">Select Season</option>
+                                @foreach($seasons as $season)
+                                    <option value="{{ $season->id }}" {{ $requisition->season_id == $season->id ? 'selected' : '' }}>{{ $season->name }}</option>
+                                @endforeach
+                            </select>
+                        </td>
+                        <td>
+                            <span class="display-value">{{ $requisition->style }}</span>
+                            <input type="text" name="rows[{{ $requisition->id }}][style]" value="{{ $requisition->style }}" class="form-control form-control-sm d-none" form="bulkForm" disabled>
+                        </td>
+                        <td>
+                            <span class="display-value">{{ $requisition->job_no ?? 'N/A' }}</span>
+                            <input type="text" name="rows[{{ $requisition->id }}][job_no]" value="{{ $requisition->job_no }}" class="form-control form-control-sm d-none" form="bulkForm" disabled>
+                        </td>
+                        <td>
+                            <span class="display-value">{{ $requisition->fabrication ?? 'N/A' }}</span>
+                            <input type="text" name="rows[{{ $requisition->id }}][fabrication]" value="{{ $requisition->fabrication }}" class="form-control form-control-sm d-none" form="bulkForm" disabled>
+                        </td>
+                        <td>
+                            <span class="display-value">{{ $requisition->order_booking_date ? \Carbon\Carbon::parse($requisition->order_booking_date)->format('Y-m-d') : 'N/A' }}</span>
+                            <input type="date" name="rows[{{ $requisition->id }}][order_booking_date]" value="{{ $requisition->order_booking_date }}" class="form-control form-control-sm d-none" form="bulkForm" disabled>
+                        </td>
+                        <td>
+                            <span class="display-value">{{ $requisition->delivery_date ? \Carbon\Carbon::parse($requisition->delivery_date)->format('Y-m-d') : 'N/A' }}</span>
+                            <input type="date" name="rows[{{ $requisition->id }}][delivery_date]" value="{{ $requisition->delivery_date }}" class="form-control form-control-sm d-none" form="bulkForm" disabled>
+                        </td>
+                        <td>
+                            @if($requisition->image)
+                                <img src="{{ asset('storage/' . $requisition->image) }}" alt="Image" style="width: 40px; height: 40px; object-fit: cover;">
+                            @else
+                                No Image
+                            @endif
+                        </td>
+                        <td>
+                            <span class="display-value">{{ number_format($requisition->ticket_qty ?? 0, 2) }}</span>
+                            <input type="number" step="0.01" name="rows[{{ $requisition->id }}][ticket_qty]" value="{{ $requisition->ticket_qty }}" class="form-control form-control-sm d-none" form="bulkForm" disabled max="999999999">
+                        </td>
+                        <td>
+                            <span class="display-value">{{ number_format($requisition->pac ?? 0, 2) }}</span>
+                            <input type="number" step="0.01" name="rows[{{ $requisition->id }}][pac]" value="{{ $requisition->pac }}" class="form-control form-control-sm d-none" form="bulkForm" disabled max="999999999">
+                        </td>
+                        <td>
+                            <span class="display-value">{{ number_format($requisition->order_qty ?? 0) }}</span>
+                            <input type="number" step="1" name="rows[{{ $requisition->id }}][order_qty]" value="{{ $requisition->order_qty }}" class="form-control form-control-sm d-none" form="bulkForm" disabled max="999999999">
+                        </td>
+                        <td>
+                            <span class="display-value">{{ number_format($requisition->extra_purchase_percentage ?? 0, 2) }}%</span>
+                            <input type="number" step="0.01" name="rows[{{ $requisition->id }}][extra_purchase_percentage]" value="{{ $requisition->extra_purchase_percentage }}" class="form-control form-control-sm d-none" form="bulkForm" disabled max="999">
+                        </td>
+                        <td>{{ number_format($requisition->order_qty_with_percentage ?? 0) }}</td>
+                        <td>
+                            <span class="display-value">${{ number_format($requisition->garment_fob_price ?? 0, 2) }}</span>
+                            <input type="number" step="0.01" name="rows[{{ $requisition->id }}][garment_fob_price]" value="{{ $requisition->garment_fob_price }}" class="form-control form-control-sm d-none" form="bulkForm" disabled max="999999">
+                        </td>
+                        <td>${{ number_format($requisition->total_garment_value ?? 0, 2) }}</td>
+                        <td>
+                            <span class="display-value">{{ $requisition->accessoriesItem->name ?? 'N/A' }}</span>
+                            <select name="rows[{{ $requisition->id }}][accessories_item]" form="bulkForm" class="form-select form-select-sm d-none" disabled>
+                                <option value="">Select Accessories Item</option>
+                                @foreach($accessoriesItems as $item)
+                                    <option value="{{ $item->id }}" {{ $requisition->accessories_item == $item->id ? 'selected' : '' }}>{{ $item->name }}</option>
+                                @endforeach
+                            </select>
+                        </td>
+                        <td>
+                            <span class="display-value">{{ $requisition->accessoriesName->name ?? 'N/A' }}</span>
+                            <select name="rows[{{ $requisition->id }}][accessories_name_id]" form="bulkForm" class="form-select form-select-sm d-none" disabled>
+                                <option value="">Select Acc. Name</option>
+                                @foreach($accessoriesNames as $name)
+                                    <option value="{{ $name->id }}" {{ $requisition->accessories_name_id == $name->id ? 'selected' : '' }}>{{ $name->name }}</option>
+                                @endforeach
+                            </select>
+                        </td>
+                        <td>
+                            <span class="display-value">{{ $requisition->supplier->name ?? 'N/A' }}</span>
+                            <select name="rows[{{ $requisition->id }}][supplier_id]" form="bulkForm" class="form-select form-select-sm d-none" disabled>
+                                <option value="">Select Supplier</option>
+                                @foreach($suppliers as $supplier)
+                                    <option value="{{ $supplier->id }}" {{ $requisition->supplier_id == $supplier->id ? 'selected' : '' }}>{{ $supplier->name }}</option>
+                                @endforeach
+                            </select>
+                        </td>
+                        <td>
+                            <span class="display-value">{{ $requisition->buyer_nominated ?? 'N/A' }}</span>
+                            <select name="rows[{{ $requisition->id }}][buyer_nominated]" form="bulkForm" class="form-select form-select-sm d-none" disabled>
+                                <option value="">Select</option>
+                                <option value="Yes" {{ $requisition->buyer_nominated == 'Yes' ? 'selected' : '' }}>Yes</option>
+                                <option value="No" {{ $requisition->buyer_nominated == 'No' ? 'selected' : '' }}>No</option>
+                            </select>
+                        </td>
+                        <td>
+                            <span class="display-value">${{ number_format($requisition->cost_per_pcs ?? 0, 4) }}</span>
+                            <input type="number" step="0.0001" name="rows[{{ $requisition->id }}][cost_per_pcs]" value="{{ $requisition->cost_per_pcs }}" class="form-control form-control-sm d-none" form="bulkForm" disabled max="999999">
+                        </td>
+                        <td>
+                            <span class="display-value">${{ number_format($requisition->cost_per_dzn ?? 0, 4) }}</span>
+                            <input type="number" step="0.0001" name="rows[{{ $requisition->id }}][cost_per_dzn]" value="{{ $requisition->cost_per_dzn }}" class="form-control form-control-sm d-none" form="bulkForm" disabled max="999999">
+                        </td>
+                        <td>${{ number_format($requisition->acc_value ?? 0, 2) }}</td>
+                        <td>{{ number_format($requisition->accessories_cost_percentage ?? 0, 2) }}%</td>
+                        <td>
+                            <span class="display-value">${{ number_format($requisition->accessories_rate ?? 0, 4) }}</span>
+                            <input type="number" step="0.0001" name="rows[{{ $requisition->id }}][accessories_rate]" value="{{ $requisition->accessories_rate }}" class="form-control form-control-sm d-none" form="bulkForm" disabled max="999999">
+                        </td>
+                        <td>
+                            <span class="display-value">{{ $requisition->unit->name ?? 'N/A' }}</span>
+                            <select name="rows[{{ $requisition->id }}][unit_id]" form="bulkForm" class="form-select form-select-sm d-none" disabled>
+                                <option value="">Select Unit</option>
+                                @foreach($units as $unit)
+                                    <option value="{{ $unit->id }}" {{ $requisition->unit_id == $unit->id ? 'selected' : '' }}>{{ $unit->name }}</option>
+                                @endforeach
+                            </select>
+                        </td>
+                        <td>
+                            <span class="display-value">{{ $requisition->remarks ?? 'N/A' }}</span>
+                            <input type="text" name="rows[{{ $requisition->id }}][remarks]" value="{{ $requisition->remarks }}" class="form-control form-control-sm d-none" form="bulkForm" disabled>
+                        </td>
+                        <td>{{ $requisition->created_at ? $requisition->created_at->format('Y-m-d') : 'N/A' }}</td>
+
+                    </tr>
+                @endforeach
+                </tbody>
+            </table>
         </div>
     </div>
-    
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <div>
+            <button type="button" id="edit-selected" class="btn btn-sm btn-warning me-2">
+                <i class="ti ti-edit me-1"></i> Edit
+            </button>
+            <button type="button" id="delete-selected" class="btn btn-sm btn-danger me-2">
+                <i class="ti ti-trash me-1"></i> Delete
+            </button>
+            <button type="button" id="cancel-edit" class="btn btn-sm btn-secondary d-none">
+                <i class="ti ti-x me-1"></i> Cancel Edit
+            </button>
+            <button type="submit" form="bulkForm" class="btn btn-sm btn-success d-none" id="save-changes">
+                <i class="ti ti-device-floppy me-1"></i> Save Changes
+            </button>
+        </div>
+    </div>
+@endsection
+@push('css')
+    @vite(['public/plugins/select2/select2.min.css', 'public/plugins/select2/select2-bootstrap-5-theme.min.css'])
+@endpush
+@push('js')
+    @vite(['public/plugins/select2/select2.min.js'])
+    @vite(['public/js/select2-config.js'])
+@endpush
 @section('scripts')
-<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
+
 function initSelect2Filters() {
     if (window.jQuery && $.fn.select2) {
         $('#filterForm select').each(function() {
@@ -1271,9 +1043,4 @@ $(document).ready(function() {
     });
 });
 </script>
-
 @endsection
-        </div>
-    </div>
-@endsection
-        

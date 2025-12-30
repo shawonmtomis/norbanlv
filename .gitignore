@@ -9,3 +9,5 @@ vendor
 /database/*.sqlite-wal
 /database/*.sqlite-shm
 /public/hot
+/package-lock.json
+/composer.lock

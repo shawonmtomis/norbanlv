@@ -33,7 +33,7 @@ import * as echarts from 'echarts';
 
 import 'simplebar'
 import 'iconify-icon'
-import 'select2/dist/js/select2.full.min.js'
+// import 'select2/dist/js/select2.full.min.js'
 
 import Swal from 'sweetalert2'
 

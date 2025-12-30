@@ -116,12 +116,12 @@ export default defineConfig({
                 'resources/js/pages/datatables-scroll.js',
                 'resources/js/pages/datatables-select.js',
                 'resources/js/pages/datatables-show-hide-columns.js',
+                'public/plugins/select2/select2.min.js',
+                'public/js/select2-config.js',
                 'public/js/pages/nchat.js',
 
                 //css
                 'resources/scss/app.scss',
-                'public/css/global.css',
-                'public/css/nchat.css',
                 'node_modules/quill/dist/quill.core.css',
                 'node_modules/quill/dist/quill.snow.css',
                 'node_modules/quill/dist/quill.bubble.css',
@@ -154,7 +154,11 @@ export default defineConfig({
                 'node_modules/datatables.net-bs5/css/dataTables.bootstrap5.min.css',
                 'node_modules/datatables.net-fixedheader-bs5/css/fixedHeader.bootstrap5.min.css',
                 'node_modules/spinkit/spinkit.min.css',
-                'node_modules/ladda/dist/ladda-themeless.min.css'
+                'node_modules/ladda/dist/ladda-themeless.min.css',
+                'public/plugins/select2/select2.min.css',
+                'public/plugins/select2/select2-bootstrap-5-theme.min.css',
+                'public/css/global.css',
+                'public/css/nchat.css',
             ],
             refresh: true,
         }),

@@ -36,11 +36,9 @@
 
     </div>
 
+    <script>
+        window.authUserId = @json(auth()->id());
+    </script>
+    @vite('public/js/pages/nchat.js')
 </body>
-
-<script>
-    window.authUserId = @json(auth()->id());
-</script>
-
-@vite('public/js/pages/nchat.js')
 </html>
