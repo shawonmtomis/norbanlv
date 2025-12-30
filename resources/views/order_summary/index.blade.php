@@ -1,27 +1,82 @@
 @extends('layouts.vertical', ['title' => 'Order Summary'])
 
+@section('css')
+    <!-- SweetAlert2 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    
+    <style>
+        /* Native multi-select styling */
+        select[multiple] {
+            padding: 8px !important;
+            border: 1px solid #ced4da !important;
+            border-radius: 0.375rem !important;
+            background-color: #fff !important;
+            font-size: 0.875rem !important;
+        }
+        
+        select[multiple] option {
+            padding: 4px 8px;
+            font-size: 0.875rem;
+        }
+        
+        select[multiple] option:checked {
+            background-color: #0d6efd !important;
+            color: white !important;
+        }
+        
+        /* Fixed height for multi-select with scrollable */
+        .select2-container--bootstrap-5 .select2-selection--multiple {
+            min-height: 80px !important;
+            max-height: 80px !important;
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+        }
+        .select2-container--bootstrap-5 .select2-selection--multiple .select2-selection__rendered {
+            display: flex !important;
+            flex-wrap: wrap !important;
+            padding: 0.125rem 0.375rem !important;
+        }
+        
+        /* Hide dropdown arrow icon */
+        .select2-container--bootstrap-5 .select2-selection__arrow {
+            display: none !important;
+        }
+        
+        /* KPI Cards custom colors */
+        .bg-purple-lighten {
+            background-color: rgba(105, 78, 193, 0.15) !important;
+        }
+        .text-purple {
+            color: #694ec1 !important;
+        }
+    </style>
+@endsection
+
 @section('content')
 
     <style>
         /* Grid container styling */
         #osGridContainer {
-            overflow: visible;
+            overflow: hidden;
+            width: 100%;
         }
         #orderSummaryGrid { 
             width: 100%;
             height: 100%;
-            overflow: visible;
+            overflow: hidden;
         }
         /* Frappe DataTable scrollable area */
         #orderSummaryGrid .datatable {
             height: 100%;
-            overflow: visible !important;
+            overflow: hidden !important;
+            width: 100% !important;
         }
         #orderSummaryGrid .dt-scrollable {
             height: calc(100vh - 450px) !important;
-            overflow: scroll !important;
-            overflow-x: scroll !important;
-            overflow-y: scroll !important;
+            overflow: auto !important;
+            overflow-x: auto !important;
+            overflow-y: auto !important;
+            width: 100% !important;
         }
         /* Ensure scrollbars are always visible */
         #orderSummaryGrid .dt-scrollable::-webkit-scrollbar {
@@ -65,6 +120,13 @@
             justify-content: center !important;
             text-align: center !important;
             height: 100% !important;
+        }
+        /* Fix zoom out issue - ensure body rows match header width */
+        #orderSummaryGrid .dt-row {
+            min-width: max-content !important;
+        }
+        #orderSummaryGrid .dt-body {
+            min-width: max-content !important;
         }
     </style>
 
@@ -137,37 +199,46 @@
         </div>
     </div>
 
-    {{-- Toolbar --}}
-    <div class="d-flex align-items-center justify-content-between mb-2">
-        <div class="d-flex gap-2">
-            <a href="{{ route('order-summary.create') }}" class="btn btn-success btn-sm">
-                <i class="mdi mdi-plus"></i> Create Entry
-            </a>
+{{-- Toolbar (Create Entry + Reload + Column View in one row) --}}
+<div class="d-flex align-items-center justify-content-between mb-2">
+    <div class="d-flex gap-2 align-items-center">
+        <a href="{{ route('order-summary.create') }}" class="btn btn-success btn-sm">
+            <i class="mdi mdi-plus"></i> Create Entry
+        </a>
 
-            <button id="btnReload" class="btn btn-outline-secondary btn-sm">
-                <i class="mdi mdi-refresh"></i> Reload
-            </button>
-        </div>
+        <button id="btnSaveChanges" class="btn btn-primary btn-sm" style="display:none;">
+            <i class="mdi mdi-content-save"></i> Save Changes <span id="changeCount" class="badge bg-light text-dark ms-1">0</span>
+        </button>
 
-        <div class="d-flex align-items-center gap-2">
-            <small class="text-muted">Per Page</small>
-            <select id="perPage" class="form-select form-select-sm" style="width: 90px;">
-                <option value="20" selected>20</option>
-                <option value="25">25</option>
-                <option value="50">50</option>
-                <option value="100">100</option>
-            </select>
-        </div>
-    </div>
+        <button id="btnCopySelected" class="btn btn-info btn-sm" style="display:none;">
+            <i class="mdi mdi-content-copy"></i> Copy Selected <span id="copyCount" class="badge bg-light text-dark ms-1">0</span>
+        </button>
 
-    {{-- Column View + Group Header --}}
-    <div class="d-flex align-items-center justify-content-between mb-2">
+        <button id="btnDeleteSelected" class="btn btn-danger btn-sm" style="display:none;">
+            <i class="mdi mdi-delete"></i> Delete Selected <span id="deleteCount" class="badge bg-light text-dark ms-1">0</span>
+        </button>
+
+        <button id="btnReload" class="btn btn-outline-secondary btn-sm">
+            <i class="mdi mdi-refresh"></i> Reload
+        </button>
+
         <button class="btn btn-outline-primary btn-sm" id="btnColumnView">
             <i class="mdi mdi-view-column"></i> Column View
         </button>
-        <small class="text-muted">Tip: If Need To See More Column Select Column View Button</small>
+
+        <small class="text-muted ms-2">Tip: Double-click cell to edit. Click Save Changes when done.</small>
     </div>
 
+    <div class="d-flex align-items-center gap-2">
+        <small class="text-muted">Per Page</small>
+        <select id="perPage" class="form-select form-select-sm" style="width: 90px;">
+            <option value="20" selected>20</option>
+            <option value="25">25</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+        </select>
+    </div>
+</div>
     {{-- Grid with DataTable's own header --}}
     <div class="card">
         <div class="card-body p-0">
@@ -209,3 +280,88 @@
 
     @vite(['resources/js/pages/order-summary.js'])
 @endsection
+
+@push('js')
+<!-- SweetAlert2 JS -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.js"></script>
+<script>
+    // Simple native multi-select initialization (no Select2 dependency)
+    function initNativeFilters() {
+        console.log('Initializing native multi-select filters');
+        
+        const filterIds = ['filterBuyer', 'filterBrand', 'filterStyle', 'filterItem', 'filterJobNo', 'filterContractNo'];
+        
+        filterIds.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                // Add some basic styling and functionality
+                el.style.height = 'auto';
+                el.style.minHeight = '38px';
+                el.size = Math.min(el.options.length, 5); // Show max 5 options at once
+                
+                console.log(`✅ Native filter initialized for ${id} with ${el.options.length} options`);
+            }
+        });
+        
+        console.log('Native filters ready!');
+        window.__FILTERS_READY__ = true;
+    }
+
+    // Initialize immediately
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initNativeFilters);
+    } else {
+        initNativeFilters();
+    }
+
+    // Custom matcher for Select2 search
+    function matchCustom(params, data) {
+        if ($.trim(params.term) === '') {
+            return data;
+        }
+        if (typeof data.text === 'undefined') {
+            return null;
+        }
+        if (data.text.toLowerCase().indexOf(params.term.toLowerCase()) > -1) {
+            return data;
+        }
+        return null;
+    }
+
+    // Expose globally
+    window.debugFilters = window.debugFilters;
+    
+    // Auto-initialize when options are loaded
+    $(document).ready(function() {
+        console.log('Document ready - using native filters');
+        
+        // Wait for meta data to load, then initialize native filters
+        const waitForMeta = () => {
+            if (window.__OS_FILTER_META_LOADED__) {
+                console.log('Meta loaded, initializing native filters');
+                setTimeout(() => {
+                    if (typeof initNativeFilters === 'function') {
+                        initNativeFilters();
+                    }
+                }, 100);
+            } else {
+                setTimeout(waitForMeta, 200);
+            }
+        };
+        
+        setTimeout(waitForMeta, 100);
+        
+        // Manual debug function
+        window.debugFilters = function() {
+            console.log('=== Filter Debug ===');
+            console.log('Meta loaded:', window.__OS_FILTER_META_LOADED__);
+            console.log('Filters ready:', window.__FILTERS_READY__);
+            
+            ['filterBuyer', 'filterBrand', 'filterStyle', 'filterItem', 'filterJobNo', 'filterContractNo'].forEach(id => {
+                const el = document.getElementById(id);
+                console.log(`${id}:`, el ? `${el.options.length} options` : 'not found');
+            });
+        };
+    });
+</script>
+@endpush

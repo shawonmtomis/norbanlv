@@ -240,6 +240,250 @@
                     </ul>
                 </div>
             </li>
+
+            <!-- Vehicle Management -->
+            <li class="side-nav-item">
+                <a data-bs-toggle="collapse" href="#sidebarVehicleManagement" aria-expanded="false" aria-controls="sidebarVehicleManagement" class="side-nav-link">
+                    <span class="menu-icon"><i class="ti ti-car"></i></span>
+                    <span class="menu-text">Vehicle Management</span>
+                    <span class="menu-arrow"></span>
+                </a>
+                <div class="collapse" id="sidebarVehicleManagement">
+                    <ul class="sub-menu">
+                        <!-- Dashboard -->
+                        <li class="side-nav-item">
+                            <a href="{{ route('vehicle.dashboard') }}" class="side-nav-link">
+                                <span class="menu-icon"><i class="ti ti-dashboard"></i></span>
+                                <span class="menu-text">Dashboard</span>
+                            </a>
+                        </li>
+                        
+                        <!-- Master Data -->
+                        <li class="side-nav-item">
+                            <a data-bs-toggle="collapse" href="#vehicleMasterData" aria-expanded="false" aria-controls="vehicleMasterData" class="side-nav-link">
+                                <span class="menu-icon"><i class="ti ti-database"></i></span>
+                                <span class="menu-text">Master Data</span>
+                                <span class="menu-arrow"></span>
+                            </a>
+                            <div class="collapse" id="vehicleMasterData">
+                                <ul class="sub-menu">
+                                    <li class="side-nav-item">
+                                        <a href="{{ route('vehicles.index') }}" class="side-nav-link">
+                                            <span class="menu-icon"><i class="ti ti-car"></i></span>
+                                            <span class="menu-text">Vehicles</span>
+                                        </a>
+                                    </li>
+                                    <li class="side-nav-item">
+                                        <a href="{{ route('vehicle.drivers.index') }}" class="side-nav-link">
+                                            <span class="menu-icon"><i class="ti ti-user-circle"></i></span>
+                                            <span class="menu-text">Drivers</span>
+                                        </a>
+                                    </li>
+                                    <li class="side-nav-item">
+                                        <a href="{{ route('vehicle.customers.index') }}" class="side-nav-link">
+                                            <span class="menu-icon"><i class="ti ti-building"></i></span>
+                                            <span class="menu-text">Customers</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </li>
+                        
+                        <!-- Trip / Rent Management -->
+                        <li class="side-nav-item">
+                            <a data-bs-toggle="collapse" href="#vehicleTrips" aria-expanded="false" aria-controls="vehicleTrips" class="side-nav-link">
+                                <span class="menu-icon"><i class="ti ti-route"></i></span>
+                                <span class="menu-text">Trip / Rent</span>
+                                <span class="menu-arrow"></span>
+                            </a>
+                            <div class="collapse" id="vehicleTrips">
+                                <ul class="sub-menu">
+                                    <li class="side-nav-item">
+                                        <a href="{{ route('vehicle.trips.index') }}" class="side-nav-link">
+                                            <span class="menu-icon"><i class="ti ti-list"></i></span>
+                                            <span class="menu-text">All Trips</span>
+                                        </a>
+                                    </li>
+                                    <li class="side-nav-item">
+                                        <a href="{{ route('vehicle.trips.create') }}" class="side-nav-link">
+                                            <span class="menu-icon"><i class="ti ti-plus"></i></span>
+                                            <span class="menu-text">Create Trip</span>
+                                        </a>
+                                    </li>
+                                    <li class="side-nav-item">
+                                        <a href="{{ route('vehicle.daily-runs.index') }}" class="side-nav-link">
+                                            <span class="menu-icon"><i class="ti ti-calendar-stats"></i></span>
+                                            <span class="menu-text">Daily KM Runs</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </li>
+                        
+                        <!-- Billing & Invoice -->
+                        <li class="side-nav-item">
+                            <a data-bs-toggle="collapse" href="#vehicleBilling" aria-expanded="false" aria-controls="vehicleBilling" class="side-nav-link">
+                                <span class="menu-icon"><i class="ti ti-receipt"></i></span>
+                                <span class="menu-text">Billing & Invoice</span>
+                                <span class="menu-arrow"></span>
+                            </a>
+                            <div class="collapse" id="vehicleBilling">
+                                <ul class="sub-menu">
+                                    <li class="side-nav-item">
+                                        <a href="{{ route('vehicle.rate-cards.index') }}" class="side-nav-link">
+                                            <span class="menu-icon"><i class="ti ti-calculator"></i></span>
+                                            <span class="menu-text">Rate Cards</span>
+                                        </a>
+                                    </li>
+                                    <li class="side-nav-item">
+                                        <a href="{{ route('vehicle.invoices.index') }}" class="side-nav-link">
+                                            <span class="menu-icon"><i class="ti ti-file-invoice"></i></span>
+                                            <span class="menu-text">Invoices</span>
+                                        </a>
+                                    </li>
+                                    <li class="side-nav-item">
+                                        <a href="{{ route('vehicle.invoices.create') }}" class="side-nav-link">
+                                            <span class="menu-icon"><i class="ti ti-file-plus"></i></span>
+                                            <span class="menu-text">Create Invoice</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </li>
+                        
+                        <!-- Fuel Management -->
+                        <li class="side-nav-item">
+                            <a data-bs-toggle="collapse" href="#vehicleFuel" aria-expanded="false" aria-controls="vehicleFuel" class="side-nav-link">
+                                <span class="menu-icon"><i class="ti ti-gas-station"></i></span>
+                                <span class="menu-text">Fuel Management</span>
+                                <span class="menu-arrow"></span>
+                            </a>
+                            <div class="collapse" id="vehicleFuel">
+                                <ul class="sub-menu">
+                                    <li class="side-nav-item">
+                                        <a href="{{ route('vehicle.fuel.index') }}" class="side-nav-link">
+                                            <span class="menu-icon"><i class="ti ti-list"></i></span>
+                                            <span class="menu-text">Fuel Logs</span>
+                                        </a>
+                                    </li>
+                                    <li class="side-nav-item">
+                                        <a href="{{ route('vehicle.fuel.create') }}" class="side-nav-link">
+                                            <span class="menu-icon"><i class="ti ti-plus"></i></span>
+                                            <span class="menu-text">Add Fuel Entry</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </li>
+                        
+                        <!-- Maintenance -->
+                        <li class="side-nav-item">
+                            <a data-bs-toggle="collapse" href="#vehicleMaintenance" aria-expanded="false" aria-controls="vehicleMaintenance" class="side-nav-link">
+                                <span class="menu-icon"><i class="ti ti-tools"></i></span>
+                                <span class="menu-text">Maintenance</span>
+                                <span class="menu-arrow"></span>
+                            </a>
+                            <div class="collapse" id="vehicleMaintenance">
+                                <ul class="sub-menu">
+                                    <li class="side-nav-item">
+                                        <a href="{{ route('vehicle.maintenance.index') }}" class="side-nav-link">
+                                            <span class="menu-icon"><i class="ti ti-list"></i></span>
+                                            <span class="menu-text">Maintenance Logs</span>
+                                        </a>
+                                    </li>
+                                    <li class="side-nav-item">
+                                        <a href="{{ route('vehicle.maintenance.create') }}" class="side-nav-link">
+                                            <span class="menu-icon"><i class="ti ti-plus"></i></span>
+                                            <span class="menu-text">Add Maintenance</span>
+                                        </a>
+                                    </li>
+                                    <li class="side-nav-item">
+                                        <a href="{{ route('vehicle.maintenance.schedule') }}" class="side-nav-link">
+                                            <span class="menu-icon"><i class="ti ti-calendar-time"></i></span>
+                                            <span class="menu-text">Maintenance Schedule</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </li>
+                        
+                        <!-- Reports -->
+                        <li class="side-nav-item">
+                            <a data-bs-toggle="collapse" href="#vehicleReports" aria-expanded="false" aria-controls="vehicleReports" class="side-nav-link">
+                                <span class="menu-icon"><i class="ti ti-chart-bar"></i></span>
+                                <span class="menu-text">Reports</span>
+                                <span class="menu-arrow"></span>
+                            </a>
+                            <div class="collapse" id="vehicleReports">
+                                <ul class="sub-menu">
+                                    <li class="side-nav-item">
+                                        <a href="{{ route('vehicle.reports.index') }}" class="side-nav-link">
+                                            <span class="menu-icon"><i class="ti ti-report"></i></span>
+                                            <span class="menu-text">All Reports</span>
+                                        </a>
+                                    </li>
+                                    <li class="side-nav-item">
+                                        <a href="{{ route('vehicle.reports.trips') }}" class="side-nav-link">
+                                            <span class="menu-icon"><i class="ti ti-route"></i></span>
+                                            <span class="menu-text">Trip Report</span>
+                                        </a>
+                                    </li>
+                                    <li class="side-nav-item">
+                                        <a href="{{ route('vehicle.reports.billing') }}" class="side-nav-link">
+                                            <span class="menu-icon"><i class="ti ti-receipt"></i></span>
+                                            <span class="menu-text">Billing Report</span>
+                                        </a>
+                                    </li>
+                                    <li class="side-nav-item">
+                                        <a href="{{ route('vehicle.reports.fuel') }}" class="side-nav-link">
+                                            <span class="menu-icon"><i class="ti ti-gas-station"></i></span>
+                                            <span class="menu-text">Fuel Report</span>
+                                        </a>
+                                    </li>
+                                    <li class="side-nav-item">
+                                        <a href="{{ route('vehicle.reports.maintenance') }}" class="side-nav-link">
+                                            <span class="menu-icon"><i class="ti ti-tools"></i></span>
+                                            <span class="menu-text">Maintenance Report</span>
+                                        </a>
+                                    </li>
+                                    <li class="side-nav-item">
+                                        <a href="{{ route('vehicle.reports.cost') }}" class="side-nav-link">
+                                            <span class="menu-icon"><i class="ti ti-coin"></i></span>
+                                            <span class="menu-text">Cost Report</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </li>
+                        
+                        <!-- Settings -->
+                        <li class="side-nav-item">
+                            <a data-bs-toggle="collapse" href="#vehicleSettings" aria-expanded="false" aria-controls="vehicleSettings" class="side-nav-link">
+                                <span class="menu-icon"><i class="ti ti-settings"></i></span>
+                                <span class="menu-text">Settings</span>
+                                <span class="menu-arrow"></span>
+                            </a>
+                            <div class="collapse" id="vehicleSettings">
+                                <ul class="sub-menu">
+                                    <li class="side-nav-item">
+                                        <a href="{{ route('vehicle.configuration.index') }}" class="side-nav-link">
+                                            <span class="menu-icon"><i class="ti ti-settings-2"></i></span>
+                                            <span class="menu-text">Configuration</span>
+                                        </a>
+                                    </li>
+                                    <li class="side-nav-item">
+                                        <a href="{{ route('vehicle.rate-cards.create') }}" class="side-nav-link">
+                                            <span class="menu-icon"><i class="ti ti-calculator"></i></span>
+                                            <span class="menu-text">Rate Card Setup</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+
             <!-- Chat links -->
             <li class="side-nav-item">
                 <a data-bs-toggle="collapse" href="#sidebarChat" aria-expanded="false" aria-controls="sidebarChat" class="side-nav-link">

@@ -7,6 +7,10 @@ use App\Http\Controllers\OrderSummaryController;
 Route::get('/order-summary/test-dropdown', [OrderSummaryController::class, 'getDropdownData'])
     ->name('order-summary.test-dropdown');
 
+// Test meta endpoint without auth for debugging
+Route::get('/order-summary/test-meta', [OrderSummaryController::class, 'meta'])
+    ->name('order-summary.test-meta');
+
 Route::middleware(['web', 'auth'])->group(function () {
 
     Route::get('/order-summary', [OrderSummaryController::class, 'index'])
@@ -17,6 +21,9 @@ Route::middleware(['web', 'auth'])->group(function () {
 
     Route::get('/order-summary/data', [OrderSummaryController::class, 'data'])
         ->name('order-summary.data');
+
+    Route::get('/order-summary/meta', [OrderSummaryController::class, 'meta'])
+        ->name('order-summary.meta');
 
     Route::get('/order-summary/dropdown-data', [OrderSummaryController::class, 'getDropdownData'])
         ->name('order-summary.dropdown-data');
@@ -32,4 +39,10 @@ Route::middleware(['web', 'auth'])->group(function () {
 
     Route::post('/order-summary/upload-artwork/{order}', [OrderSummaryController::class, 'uploadArtwork'])
         ->name('order-summary.upload-artwork');
+
+    Route::post('/order-summary/bulk-copy', [OrderSummaryController::class, 'bulkCopy'])
+        ->name('order-summary.bulk-copy');
+
+    Route::post('/order-summary/bulk-delete', [OrderSummaryController::class, 'bulkDelete'])
+        ->name('order-summary.bulk-delete');
 });

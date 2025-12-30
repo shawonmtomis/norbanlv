@@ -32,7 +32,6 @@ import * as echarts from 'echarts';
 
 import 'simplebar'
 import 'iconify-icon'
-import 'select2/dist/js/select2.full.min.js'
 
 import {createIcons, icons} from "lucide";
 // Common

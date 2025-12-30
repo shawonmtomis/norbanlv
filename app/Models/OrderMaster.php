@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Carbon\Carbon;
 
 class OrderMaster extends Model
 {
@@ -34,4 +35,17 @@ class OrderMaster extends Model
         'payment_rcvd_date' => 'date',
         'last_update_date' => 'date',
     ];
+
+    /**
+     * Boot method - automatically sync last_update_date with updated_at
+     */
+    protected static function boot()
+    {
+        parent::boot();
+
+        // Before saving, set last_update_date to today
+        static::saving(function ($model) {
+            $model->last_update_date = Carbon::today()->format('Y-m-d');
+        });
+    }
 }
