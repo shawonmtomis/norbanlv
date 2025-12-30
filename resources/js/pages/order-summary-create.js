@@ -16,9 +16,9 @@ async function loadDropdownData() {
             throw new Error('Failed to load dropdown data');
         }
         DROPDOWN_DATA = await response.json();
-        console.log('Dropdown data loaded:', DROPDOWN_DATA);
+        // console.log('Dropdown data loaded:', DROPDOWN_DATA);
     } catch (error) {
-        console.error('Error loading dropdown data:', error);
+        // console.error('Error loading dropdown data:', error);
         DROPDOWN_DATA = {};
     }
 }
@@ -28,7 +28,7 @@ function getDropdownOptions(source) {
     if (!source || !DROPDOWN_DATA[source]) {
         return [];
     }
-    
+
     const data = DROPDOWN_DATA[source];
     if (typeof data === 'object' && !Array.isArray(data)) {
         // Convert object {id: name} to array of options
@@ -37,7 +37,7 @@ function getDropdownOptions(source) {
             label: name
         }));
     }
-    
+
     return Array.isArray(data) ? data.map(item => ({
         value: item,
         label: item
@@ -171,7 +171,7 @@ function buildHeader(columns){
   // Clear existing dynamic headers (keep the S/L column)
   const existingGroupHeaders = groupRow.querySelectorAll('th:not(:first-child)');
   existingGroupHeaders.forEach(th => th.remove());
-  
+
   const existingColHeaders = headerRow.querySelectorAll('th:not(:first-child)');
   existingColHeaders.forEach(th => th.remove());
 
@@ -236,14 +236,23 @@ function buildRow(columns, meta, rowIndex, config){
       input.accept = "image/*";
     } else if (isSelect){
       input = document.createElement("select");
+        if (c.multiple) {
+            input.multiple = true;
+            input.classList.add('select2-single');
+        }
+        if (c.tags === true && c.multiple === true) {
+            input.classList.remove('select2-single');
+            input.classList.add('select2-tags');
+        }
       const empty = document.createElement("option");
       empty.value = "";
       empty.textContent = "Select";
+      empty.disabled = true;
       input.appendChild(empty);
 
       const source = getDropdownSource(c.field, config);
       const opts = getDropdownOptions(source);
-      console.log(`Dropdown for ${c.field}:`, opts); // Debug log
+      // console.log(`Dropdown for ${c.field}:`, opts); // Debug log
       opts.forEach(opt => {
         const optEl = document.createElement("option");
         optEl.value = opt.value;
@@ -273,11 +282,11 @@ function buildRow(columns, meta, rowIndex, config){
     }
 
     input.dataset.field = c.field;
-    input.className = "form-control form-control-sm";
-    
+    input.classList.add('form-control', 'form-control-sm');
+
     // Apply consistent styling for all inputs
     td.appendChild(input);
-    
+
     if (!input.disabled) {
       input.addEventListener("input", () => applyFormulasForRow(tr));
       input.addEventListener("change", () => applyFormulasForRow(tr));
@@ -506,25 +515,25 @@ async function saveRows(columns){
   });
 
   fd.append("rows", JSON.stringify(rows));
-  
+
   const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || "";
-  
-  const res = await fetch("/order-summary/store-bulk", { 
-    method: "POST", 
+
+  const res = await fetch("/order-summary/store-bulk", {
+    method: "POST",
     body: fd,
     headers: {
       'X-CSRF-TOKEN': csrfToken,
       'Accept': 'application/json'
     }
   });
-  
+
   // Check if response is ok before parsing JSON
   if (!res.ok) {
     const text = await res.text();
     console.error('Server error:', text);
     return { ok: false, message: 'Server error: ' + res.status };
   }
-  
+
   return res.json();
 }
 
@@ -565,6 +574,7 @@ async function saveRows(columns){
     body.appendChild(tr);
     applyFormulasForRow(tr);
     if (idx > 0) copyFromFirstRow(tr);
+      initSelect2();
   };
 
   // start with 1 row
@@ -582,3 +592,14 @@ async function saveRows(columns){
     window.location.href = "/order-summary";
   });
 })();
+
+function initSelect2() {
+    if ($('.select2-tags').length) {
+        $('.select2-tags').select2({
+            tags: true,
+        });
+    }
+    if ($('.select2-single').length) {
+        $('.select2-single').select2();
+    }
+}
