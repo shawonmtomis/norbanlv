@@ -42,6 +42,25 @@
             font-size: 11.5px;
         }
 
+        /* Collapse headers styling */
+        .card-header {
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .card-header .card-title {
+            color: #495057;
+            font-weight: 600;
+        }
+        .card-header button {
+            transition: all 0.3s ease;
+        }
+        .card-header button:hover {
+            transform: scale(1.05);
+        }
+        .card-header .mdi {
+            transition: transform 0.3s ease;
+        }
+
 
         /* Ensure scrollbars are always visible */
         #orderSummaryGrid .dt-scrollable::-webkit-scrollbar {
@@ -101,14 +120,52 @@
         'title' => 'Garments Order Summary & Tracking'
     ])
 
-    {{-- Summary Cards (Top KPI) --}}
-    <div class="row g-3 mb-3" id="orderSummaryKpi">
-        {{-- JS will render KPI cards here --}}
+    {{-- Summary Cards (Top KPI) with Collapse --}}
+    <div class="card mb-3">
+        <div class="card-header py-2">
+            <div class="d-flex align-items-center justify-content-between">
+                <h6 class="card-title mb-0">
+                    <i class="mdi mdi-chart-box text-primary"></i> Summary Cards (KPI)
+                </h6>
+                <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" 
+                        data-bs-target="#summaryCardsCollapse" aria-expanded="true" aria-controls="summaryCardsCollapse">
+                    <i class="mdi mdi-chevron-up" id="summaryCardsIcon"></i>
+                </button>
+            </div>
+        </div>
+        <div class="collapse show" id="summaryCardsCollapse">
+            <div class="card-body">
+                <div class="row g-3" id="orderSummaryKpi">
+                    {{-- JS will render KPI cards here --}}
+                </div>
+            </div>
+        </div>
     </div>
 
-    {{-- Filter Panel --}}
+    {{-- Filter Panel with Collapse --}}
     <div class="card mb-3">
-        <div class="card-body">
+<div class="card-header py-2 px-3 bg-light border-bottom">
+    <div class="d-flex align-items-center justify-content-between">
+        
+        <h6 class="card-title mb-0 d-flex align-items-center gap-2 text-dark fw-semibold">
+            <i class="mdi mdi-filter-variant text-secondary"></i>
+            <span>Filter Panel</span>
+        </h6>
+
+        <button class="btn btn-sm btn-outline-secondary px-2 py-1"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#filterPanelCollapse"
+                aria-expanded="true"
+                aria-controls="filterPanelCollapse">
+            <i class="mdi mdi-chevron-up" id="filterPanelIcon"></i>
+        </button>
+
+    </div>
+</div>
+
+        <div class="collapse show" id="filterPanelCollapse">
+            <div class="card-body">
             <form id="orderSummaryFilterForm" class="row g-2 align-items-end">
                 <div class="col-md-2">
                     <label class="form-label">Buyer</label>
@@ -164,6 +221,7 @@
             </form>
         </div>
     </div>
+</div>
 
 {{-- Toolbar (Create Entry + Reload + Column View + Reports in one row) --}}
 <div class="d-flex align-items-center justify-content-between mb-2">
@@ -309,6 +367,9 @@
         $(document).ready(function() {
             console.log('Document ready - using native filters');
 
+            // Initialize collapse icon toggles
+            initCollapseToggles();
+
             // Wait for meta data to load, then initialize native filters
             const waitForMeta = () => {
                 if (window.__OS_FILTER_META_LOADED__) {
@@ -337,5 +398,26 @@
                 });
             };
         });
+
+        // Initialize collapse toggles
+        function initCollapseToggles() {
+            // Summary Cards Collapse
+            $('#summaryCardsCollapse').on('show.bs.collapse', function() {
+                $('#summaryCardsIcon').removeClass('mdi-chevron-down').addClass('mdi-chevron-up');
+            });
+            
+            $('#summaryCardsCollapse').on('hide.bs.collapse', function() {
+                $('#summaryCardsIcon').removeClass('mdi-chevron-up').addClass('mdi-chevron-down');
+            });
+
+            // Filter Panel Collapse
+            $('#filterPanelCollapse').on('show.bs.collapse', function() {
+                $('#filterPanelIcon').removeClass('mdi-chevron-down').addClass('mdi-chevron-up');
+            });
+            
+            $('#filterPanelCollapse').on('hide.bs.collapse', function() {
+                $('#filterPanelIcon').removeClass('mdi-chevron-up').addClass('mdi-chevron-down');
+            });
+        }
     </script>
 @endpush

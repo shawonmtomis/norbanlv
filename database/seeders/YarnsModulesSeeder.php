@@ -55,11 +55,16 @@ class YarnsModulesSeeder extends Seeder
 
         // Seed Yarn Statuses
         $yarnStatuses = [
-            ['name' => 'In Stock', 'description' => 'Available in warehouse', 'is_active' => true],
-            ['name' => 'Out of Stock', 'description' => 'Currently unavailable', 'is_active' => true],
-            ['name' => 'On Order', 'description' => 'Ordered from supplier', 'is_active' => true],
-            ['name' => 'Discontinued', 'description' => 'No longer available', 'is_active' => true],
-            ['name' => 'Pre-Order', 'description' => 'Available for pre-booking', 'is_active' => true],
+            [
+                'name' => 'Ship Out',
+                'description' => 'Yarn has been dispatched from supplier and is in transit',
+                'is_active' => true
+            ],
+            [
+                'name' => 'Shipment Pending',
+                'description' => 'Yarn shipment is not yet dispatched and awaiting shipment arrangement',
+                'is_active' => true
+            ],
         ];
 
         foreach ($yarnStatuses as $status) {

@@ -10,11 +10,31 @@ class TestSampleStatusSeeder extends Seeder
     public function run(): void
     {
         $statuses = [
-            ['name' => 'Pending Submission', 'description' => 'Test sample not yet submitted', 'is_active' => true],
-            ['name' => 'Under Testing', 'description' => 'Sample currently undergoing testing', 'is_active' => true],
-            ['name' => 'Lab Test Complete', 'description' => 'Laboratory testing completed', 'is_active' => true],
-            ['name' => 'Passed', 'description' => 'Test sample passed all criteria', 'is_active' => true],
-            ['name' => 'Failed', 'description' => 'Test sample did not pass', 'is_active' => false],
+            [
+                'name' => 'NOT Submitted',
+                'description' => 'Test sample has not yet been submitted to the laboratory',
+                'is_active' => true
+            ],
+            [
+                'name' => 'COMMENTS PENDING',
+                'description' => 'Test sample submitted and laboratory comments or results are pending',
+                'is_active' => true
+            ],
+            [
+                'name' => 'APPROVED',
+                'description' => 'Test sample has been approved after successfully meeting all laboratory requirements',
+                'is_active' => true
+            ],
+            [
+                'name' => 'REJECTED',
+                'description' => 'Test sample has been rejected due to non-compliance with laboratory test standards',
+                'is_active' => true
+            ],
+            [
+                'name' => 'RESUBMITTED',
+                'description' => 'Test sample has been revised and resubmitted for laboratory re-testing',
+                'is_active' => true
+            ],
         ];
 
         foreach ($statuses as $status) {
