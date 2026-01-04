@@ -1,5 +1,5 @@
 @if(isset($message) && $message)
-<div class="nchat-message {{$message->user_id == auth()->user()->id ? 'outgoing': ''}}" data-message-id="{{$message->id}}">
+<div class="nchat-message {{$message->is_read ? 'message-read': ''}} {{$message->user_id == auth()->user()->id ? 'outgoing': ''}}" data-message-id="{{$message->id}}">
     <div class="nchat-message-content">
         <div class="nchat-message-content-body">
             <div class="nchat-message-text">
@@ -24,10 +24,12 @@
             </div>
             <div class="d-flex flex-wrap gap-2 align-items-center">
                 <time class="nchat-message-time">{{\Illuminate\Support\Carbon::parse($message->created_at)->format('H:i A')}}</time>
-                <span class="nchat-message-read-status"><i class="bi bi-check-all"></i></span>
+                @if($message->user_id == auth()->user()->id)
+                    <span class="nchat-message-read-status"><i class="bi bi-check-all"></i></span>
+                @endif
                 <div class="nchat-message-reactions">
                     @foreach($message->reactions as $reaction)
-                        <span class="message-reacted" data-user-id="{{$reaction->user_id}}">{{$reaction->reaction}}</span>
+                        <span class="message-reacted" data-user-id="{{$reaction->user_id}}" title="{{$reaction->user->name}}">{{$reaction->reaction}}</span>
                     @endforeach
                 </div>
             </div>
@@ -45,12 +47,9 @@
                 <hr class="dropdown-divider m-0">
 
                 <div class="reaction-row px-2 pt-2 pb-1">
-                    <span class="message-reaction-btn" data-message-id="{{$message->id}}" data-reaction="👍">👍</span>
-                    <span class="message-reaction-btn" data-message-id="{{$message->id}}" data-reaction="✅">✅</span>
-                    <span class="message-reaction-btn" data-message-id="{{$message->id}}" data-reaction="❎">❎</span>
-                    <span class="message-reaction-btn" data-message-id="{{$message->id}}" data-reaction="❤️">❤️</span>
-                    <span class="message-reaction-btn" data-message-id="{{$message->id}}" data-reaction="😢">😢</span>
-                    <span class="message-reaction-btn" data-message-id="{{$message->id}}" data-reaction="🙏">🙏</span>
+                    @foreach(emojiList() as $emoji)
+                        <span class="message-reaction-btn" data-message-id="{{$message->id}}" data-reaction="{{$emoji}}">{{$emoji}}</span>
+                    @endforeach
                 </div>
             </div>
         </div>

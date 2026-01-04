@@ -1,0 +1,8 @@
+run it every 5 Minuit
+* * * * * cd /var/www/your-project && php artisan schedule:run >> /dev/null 2>&1
+
+
+in localhost
+run php artisan schedule:work
+php artisan reverb:start
+

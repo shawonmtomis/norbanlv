@@ -54,9 +54,9 @@ class Chat extends Model
     public function unreadMessages()
     {
         return $this->hasMany(ChatMessage::class, 'chat_id', 'id')
+            ->where('user_id', '!=', auth()->user()->id)
             ->whereDoesntHave('readUsers', function ($q) {
                 $q->where('user_id', auth()->user()->id);
-            })
-            ->where('user_id', '!=', auth()->user()->id);
+            });
     }
 }

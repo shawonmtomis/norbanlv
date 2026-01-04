@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\NChat\HeartbeatController;
 use App\Http\Controllers\NChat\NChatController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Chat\ChatController;
@@ -17,18 +18,19 @@ use App\Http\Controllers\Chat\MessageController;
 
 
 Route::middleware(['auth'])->prefix('nchat')->name('nchat.')->group(function () {
-
-    Route::get('/', [NChatController::class, 'index'])->name('index');
-    Route::get('/users', [NChatController::class, 'users'])->name('users');
-    Route::post('/create-new-chat', [NChatController::class, 'startNewChat'])->name('start.new.chat');
-    Route::get('{chat_id}/open', [NChatController::class, 'openChat'])->name('open');
-    Route::get('group-info/{chat_id}', [NChatController::class, 'groupInfo'])->name('group.info');
-    Route::post('add-user-to-group', [NChatController::class, 'addUserToGroup'])->name('add.user.to.group');
-    Route::post('update-chat-name', [NChatController::class, 'updateChatName'])->name('update.chat.name');
-    Route::post('send-message/{chat_id}', [NChatController::class, 'sendMessage'])->name('send.message');
-    Route::get('message/attachment/{attachment_id}', [NChatController::class, 'showAttachment'])->name('attachment.show');
-    Route::post('toggle-message-reaction/{message_id}', [NChatController::class, 'toggleMessageReaction'])->name('toggle.message.reaction');
-
+    Route::middleware('updateLastActivity')->group(function () {
+        Route::get('/', [NChatController::class, 'index'])->name('index');
+        Route::get('/users', [NChatController::class, 'users'])->name('users');
+        Route::post('/create-new-chat', [NChatController::class, 'startNewChat'])->name('start.new.chat');
+        Route::get('{chat_id}/open', [NChatController::class, 'openChat'])->name('open');
+        Route::get('group-info/{chat_id}', [NChatController::class, 'groupInfo'])->name('group.info');
+        Route::post('add-user-to-group', [NChatController::class, 'addUserToGroup'])->name('add.user.to.group');
+        Route::post('update-chat-name', [NChatController::class, 'updateChatName'])->name('update.chat.name');
+        Route::post('send-message/{chat_id}', [NChatController::class, 'sendMessage'])->name('send.message');
+        Route::get('message/attachment/{attachment_id}', [NChatController::class, 'showAttachment'])->name('attachment.show');
+        Route::post('toggle-message-reaction/{message_id}', [NChatController::class, 'toggleMessageReaction'])->name('toggle.message.reaction');
+    });
+    Route::get('chat-connected-users', [NChatController::class, 'chatConnectedUsers'])->name('connected.users');
 });
 
 

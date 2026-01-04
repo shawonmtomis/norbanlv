@@ -34,6 +34,10 @@ use Illuminate\Support\Facades\Broadcast;
 //    return ['id' => $user->id, 'name' => $user->full_name];
 //});
 
+Broadcast::channel('new-chat-activated.{user_id}', function ($user, $user_id) {
+    return (int) $user->id === (int) $user_id;
+});
+
 Broadcast::channel('public-chat.', function ($user) {
    return auth()->check();
 });
@@ -70,7 +74,21 @@ Broadcast::channel('presence-chat.{chat_id}', function ($user, $chat_id) {
     ];
 });
 
-Broadcast::channel('chat-user.{user_id}', function ($user, $user_id) {
+//============ Chat user For Notification ==================
+Broadcast::channel('nchat-reaction.{chat_id}', function ($user, $chat_id) {
+    if (auth()->check()) {
+        $chat = \App\Models\Chat\Chat::where('id', $chat_id)->with('users')->first();
+        $users = $chat && $chat->users ? $chat->users->pluck('user_id')->toArray() : [];
+        if (is_countable($users) && count($users) > 0 && in_array(auth()->user()->id, $users)) {
+            return true;
+        }
+        return false;
+    }
+    return false;
+});
+
+//============ Chat user For Notification ==================
+Broadcast::channel('chat-notification-user.{user_id}', function ($user, $user_id) {
     return (int) $user->id === (int) $user_id;
 });
 

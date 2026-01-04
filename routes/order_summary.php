@@ -12,7 +12,7 @@ Route::get('/order-summary/test-dropdown', [OrderSummaryController::class, 'getD
 Route::get('/order-summary/test-meta', [OrderSummaryController::class, 'meta'])
     ->name('order-summary.test-meta');
 
-Route::middleware(['web', 'auth'])->group(function () {
+Route::middleware(['web', 'auth', 'updateLastActivity'])->group(function () {
 
     Route::get('/order-summary', [OrderSummaryController::class, 'index'])
         ->name('order-summary.index');

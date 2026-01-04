@@ -1,4 +1,8 @@
 import Swal from 'sweetalert2';
+
+let activeChatId = null;
+let activeChatType = null;
+
 function initNChat()
 {
     let selectedChatUserIds = [];
@@ -174,6 +178,7 @@ function initNChat()
             $('.nchat-contact-item').removeClass('active')
             $(this).closest('.nchat-contact-item').addClass('active');
             $(this).closest('.nchat-contact-item').find('.unread-chat-count').html(data.countUnread > 0 ? `<span>${data.countUnread}</span>` : '');
+            $(this).closest('.nchat-contact-item').find('.unread-chat-count').attr('data-unread-count', data.countUnread > 0 ? `<span>${data.countUnread}</span>` : '');
 
             // ======== Recall / Establish ===============
             scrollToBottom();
@@ -476,6 +481,7 @@ $(document).on('submit', '.nchat-message-form', function (e) {
             $('.nchat-history-body').append(data.view);
             resetProgress();
             scrollToBottom();
+            window.refreshChatListThrottled();
             return;
         }
         let message = 'Something went wrong. Please contact your support.';
@@ -504,13 +510,13 @@ function resetProgress() {
     $wrap.addClass('d-none');
 }
 
-function scrollToBottom() {
+function scrollToBottom(delay = 1500) {
     $('.nchat-history-body').each(function () {
         let $chatBody = $(this);
         if (!$chatBody.length) return;
         setTimeout(function () {
             $chatBody.scrollTop($chatBody[0].scrollHeight);
-        }, 1500);
+        }, delay);
     });
 }
 scrollToBottom();
@@ -521,11 +527,13 @@ $(document).on('click', '.message-reaction-btn', async function (e) {
     e.stopPropagation();
     const reaction = $(this).data('reaction');
     const messageId = $(this).data('message-id');
+    const socketId = Echo.socketId?.();
     let response = await fetch(`nchat/toggle-message-reaction/${messageId}`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
             'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+            'X-Socket-Id' : socketId
         },
         body: JSON.stringify({ reaction }),
     });
@@ -667,8 +675,21 @@ $(document).on('keydown', function (e) {
 
 
 // ============== Chat Echo Broadcast =================
-let activeChatId = null;
-let activeChatType = null;
+
+// ========= Start New Chat ==================
+window.Echo.private('new-chat-activated.' + authUserId)
+    .listen('.new.chat.activated', e => {
+        // If current chat is open, ignore
+        if (e.chat_id === activeChatId) return;
+
+        let target = $('.nchat-contact-list');
+        let html = $(e.viewContent);
+        html.find('.unread-chat-count').html('<span>Hi</span>');
+        $(target).prepend(html);
+        window.refreshChatListThrottled();
+    });
+
+// ============= Opened Chat Init Channel ==============
 function initChatChannel() {
     let chatId = $('.nchat-history').data('chat-id');
     let chatType = $('.nchat-history').data('chat-type');
@@ -687,12 +708,18 @@ function initChatChannel() {
     if (chatType === 'private') {
         window.Echo.private('private-chat.' + chatId)
             .listen('.nchat.sent', (e) => {
-                // console.log('Incoming message:', e.message);
                 const $message = $(e.viewContent);
                 $message.removeClass('outgoing');
                 $('.nchat-history-body').append($message);
-                // setChatContactUnreadCount(chatId);
                 scrollToBottom();
+                window.refreshChatListThrottled();
+            });
+
+        // ============= reacted ================
+        window.Echo.private('nchat-reaction.' + chatId)
+            .listen('.nchat.reacted', e => {
+                setReactionToMessage(e.chat_id, e.message_id, e.reaction, e.reacted_by, e.reacted_user_name);
+                window.refreshChatListThrottled();
             });
     }
 
@@ -706,18 +733,20 @@ function initChatChannel() {
             })
 
             // 🟢 When SOMEONE joins
-            .joining(user => {
-                showAlert(`${user.name} joined the chat`);
-            })
+            // .joining(user => {
+            //     showAlert(`${user.name} joined the chat`);
+            // })
 
             // 🔴 When SOMEONE leaves
-            .leaving(user => {
-                showAlert(`${user.name} left the chat`);
-            })
+            // .leaving(user => {
+            //     showAlert(`${user.name} left the chat`);
+            // })
             .listen('.nchat.sent', e => {
-                $('.nchat-history-body').append(e.view ?? e.text);
-                // setChatContactUnreadCount(chatId);
+                const $message = $(e.viewContent);
+                $message.removeClass('outgoing');
+                $('.nchat-history-body').append($message);
                 scrollToBottom();
+                window.refreshChatListThrottled();
             });
 
         function showAlert(text) {
@@ -736,34 +765,36 @@ function initChatChannel() {
     }
 }
 
-function setChatContactUnreadCount(chatId) {
-    let $targetUnreadCounter = $('.nchat-contact-item[data-chat-id="'+chatId+'"]').find('.unread-chat-count');
-    let $current = parseInt($targetUnreadCounter.attr('data-unread-count'));
-    let $total = $current + 1;
-    $targetUnreadCounter.attr('data-unread-count', $total);
-    $targetUnreadCounter.html(`<span>${$total}</span>`);
+function setReactionToMessage(chat_id, message_id, reaction, reacted_by, reacted_user_name) {
+    let parent = $('.nchat-message[data-message-id="'+message_id+'"]').find('.nchat-message-reactions');
+    let targetChild = parent.find('.message-reacted[data-user-id="'+reacted_by+'"]');
+    if (targetChild.length) {
+        targetChild.html(reaction);
+    } else {
+        parent.append(`<span class="message-reacted" data-user-id="${reacted_by}" title="${reacted_user_name}">${reaction}</span>`);
+    }
 }
 
-// ======= Incomplete Notification for user not in opened chat then =========
-window.Echo.private('chat-user.' + authUserId)
+// ======= Notification for chat =========
+window.Echo.private('chat-notification-user.' + authUserId)
     .listen('.nchat.notification', e => {
-        console.log(e);
-        // If current chat is open, ignore
-        if (e.chat_id === activeChatId) return;
-
-        console.log(`New message in chat #${e.chat_id}`);
-        incrementUnread(e.chat_id);
+        setChatContactUnreadCount(e.chat_id);
+        window.refreshChatListThrottled();
     });
 
-function incrementUnread(chatId) {
-    const $chat = $(`.chat-item[data-chat-id="${chatId}"]`);
-    if (!$chat.length) return;
-    const $badge = $chat.find('.unread-badge');
-    let count = parseInt($badge.text() || '0', 10);
-    count++;
-    $badge.text(count).removeClass('d-none');
+function setChatContactUnreadCount(chatId) {
+    let $targetUnreadCounter = $('.nchat-contact-item[data-chat-id="'+chatId+'"]').find('.unread-chat-count');
+    if (activeChatId == chatId) {
+        $targetUnreadCounter.attr('data-unread-count', 0);
+        $targetUnreadCounter.text('');
+    } else {
+        let $current = parseInt($targetUnreadCounter.attr('data-unread-count'));
+        $current = Number.isFinite($current) ? $current : 0;
+        let $total = parseInt($current) + 1;
+        $targetUnreadCounter.attr('data-unread-count', $total);
+        $targetUnreadCounter.html(`<span>${$total}</span>`);
+    }
 }
-// ========= End Incomplete =============
 
 
 // ============== Filter Chat, User, Group =================

@@ -5,6 +5,8 @@ namespace App\Http\Controllers\NChat;
 use App\Events\BroadcastNotification;
 use App\Events\NChatBroadcaster;
 use App\Events\NChatNotification;
+use App\Events\NChatReaction;
+use App\Events\NewChatActivated;
 use App\Http\Controllers\Controller;
 use App\Models\Chat\Chat;
 use App\Models\Chat\ChatMessage;
@@ -62,6 +64,63 @@ class NChatController extends Controller
 
     }
 
+    //    ============ User List Already Chat Connected with this user ====================
+    public function chatConnectedUsers(Request $request) {
+//        $users = Chat::whereHas('users', function ($q) {
+//            $q->where('user_id', auth()->id());
+//        })
+//            ->with(['users.user' => function ($q) {
+//                $q->where('id', '!=', auth()->id())
+//                    ->select(['id', 'last_activity_at']);
+//            }])
+//            ->get()
+//            ->pluck('users')
+//            ->flatten()
+//            ->pluck('user')
+//            ->filter(fn ($user) => $user !== null) // ✅ MUST
+//            ->unique('id')
+//            ->values()
+//            ->map(function ($user) {
+//                return [
+//                    'id' => $user->id,
+//                    'last_activity_at' => $user->last_activity_at,
+//                    'is_online' => $user->is_online, // accessor
+//                ];
+//            });
+
+        $items = Chat::whereHas('users', function ($q) {
+            $q->where('user_id', auth()->id());
+        })
+            ->with(['users.user' => function ($q) {
+                $q->where('id', '!=', auth()->id())
+                    ->select(['id', 'last_activity_at']);
+            }])
+            ->get()
+            ->flatMap(function ($chat) {
+                return $chat->users
+                    ->map(function ($chatUser) use ($chat) {
+                        if (!$chatUser->user) {
+                            return null;
+                        }
+
+                        return [
+                            'chat_id' => $chat->id,
+                            'user_id' => $chatUser->user->id,
+                            'last_activity_at' => $chatUser->user->last_activity_at,
+                            'is_online' => $chatUser->user->is_online,
+                        ];
+                    });
+            })
+            ->filter()
+            ->values();
+
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $items,
+        ]);
+
+    }
     public function startNewChat(Request $request, ChatService $chatService) {
 
         $userIds = $request->user_id;
@@ -72,6 +131,12 @@ class NChatController extends Controller
 
         $generateChatContact = view('nchat.component.nchat-contact', ['chat' => $renderChat])->render();
         $generateChatHistory = view('nchat.component.chat-history.chat-history', ['openedChat' => $renderChat])->render();
+
+        foreach ($userIds as $userId) {
+            if ($userId != auth()->user()->id) {
+                broadcast(new NewChatActivated($userId, $generateChatContact))->toOthers();
+            }
+        }
 
         if ($request->expectsJson()) {
             return response()->json([
@@ -132,6 +197,7 @@ class NChatController extends Controller
         if ($request->expectsJson()) {
             return response()->json([
                 'status' => 'success',
+                'chat_id' => $chat->id,
                 'view' => $generateChatHistory,
                 'countUnread' => is_countable($chat->unreadMessages) ? count($chat->unreadMessages): 0,
             ], 200);
@@ -189,6 +255,14 @@ class NChatController extends Controller
 
         $users = User::whereIn('id', $newUserIdsArray)->pluck('full_name')->toArray();
         $userNames = implode(', ', $users);
+
+        foreach ($userIds as $userId) {
+            if ($userId != auth()->user()->id) {
+                $generateChatContact = view('nchat.component.nchat-contact', ['chat' => $chat])->render();
+                broadcast(new NewChatActivated($userId, $generateChatContact))->toOthers();
+            }
+        }
+
         return response()->json([
             'status' => 'success',
             'totalUsers' => $totalUsers,
@@ -201,29 +275,23 @@ class NChatController extends Controller
     {
         $message = $chatService->storeMessage($request, $chatId);
         // ======== Reload Message ===========
-        $message = ChatMessage::with('attachments')->find($message->id);
+        $message = ChatMessage::with(['chat', 'chat.users', 'attachments'])->find($message->id);
         $view = view('nchat.component.chat-history.message', ['message' => $message])->render();
 
         // ====== Chat Message Broadcast ==========
         broadcast(new NChatBroadcaster(["message" => $message, "viewContent" => $view]))->toOthers();
 
         // ================ Chat Notification alert Broadcast ==================
-        $notification = [
-            'chat_id' => $message->chat_id,
-        ];
-        broadcast(new NChatNotification($notification))->toOthers();
-
-
-        // ========== Send Notification if User On Other Chat ============
-//        foreach ($message->chat->users as $user) {
-//            if ($user->id !== auth()->id()) {
-//                broadcast(new NChatNotification(
-//                    $message->chat->id,
-//                    $message->body
-//                ))->toOthers();
-//            }
-//        }
-
+        $chatUsersId = $message->chat->users->pluck('user_id')->toArray();
+        foreach ($chatUsersId as $chatUserId) {
+            if ($chatUserId != auth()->user()->id) {
+                $notification = [
+                    'chat_id' => $message->chat_id,
+                    'user_id' => $chatUserId,
+                ];
+                broadcast(new NChatNotification($notification))->toOthers();
+            }
+        }
 
         return response()->json([
             'status' => 'success',
@@ -256,6 +324,14 @@ class NChatController extends Controller
             $reacted->user_id = $userId;
             $reacted->reaction = $request->reaction;
             $reacted->save();
+            $reaction = [
+                'chat_id' => $message->chat->id,
+                'message_id' => $message->id,
+                'reacted_by' => $reacted->user_id,
+                'reacted_user_name' => $reacted->user->full_name,
+                'reaction' => $request->reaction,
+            ];
+            broadcast(new NChatReaction($reaction))->toOthers();
         } else {
             if ($existing->reaction === $request->reaction) {
                 $existing->delete();
@@ -264,6 +340,14 @@ class NChatController extends Controller
                 $existing->reaction = $request->reaction;
                 $existing->save();
                 $reacted = $existing;
+                $reaction = [
+                    'chat_id' => $message->chat->id,
+                    'message_id' => $message->id,
+                    'reacted_by' => $reacted->user_id,
+                    'reacted_user_name' => $reacted->user->full_name,
+                    'reaction' => $request->reaction,
+                ];
+                broadcast(new NChatReaction($reaction))->toOthers();
             }
         }
 
@@ -273,45 +357,7 @@ class NChatController extends Controller
             'reaction' => $reacted,
         ]);
 
-//        broadcast(new MessageReactionUpdated($message->id, $reactions))->toOthers();
-
-        // Return updated counts
-
     }
-
-
-    public function joinPresenceKnock(Request $request, $roomId)
-    {
-        $room = Room::where('id', $roomId)->where('type', 'presence')->first();
-        if ($room) {
-            $roomMember = RoomMember::where('room_id', $room->id)->where('user_id', Auth::user()->id)->first();
-            if (!$roomMember) {
-                $roomMember = new RoomMember();
-                $roomMember->room_id = $room->id;
-                $roomMember->user_id = Auth::user()->id;
-                $roomMember->save();
-            }
-
-            if ($request->ajax()) {
-                return response()->json([
-                    'status_code' => 200,
-                    'status' => 'success',
-                    'data' => $room
-                ]);
-            }
-            return redirect()->back();
-        }
-
-        if ($request->ajax()) {
-            return response()->json([
-                'status_code' => 404,
-                'status' => 'request not found'
-            ]);
-        }
-        return redirect()->back();
-    }
-
-
 
 
     public function showAttachment(Request $request, $attachment_id)
