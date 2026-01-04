@@ -219,11 +219,26 @@
     position: relative;
 }
 
+.focus-message {
+    background-color: #e3e89c;
+    border-radius: 4px;
+}
+
 .nchat-message-content, .nchat-message-info {
     display: flex;
     display: -webkit-flex;
     width: auto;
     margin-bottom: 1rem;
+}
+
+.reply-to-message-content-text {
+    display: block;
+    background-color: #f5f5f5;
+    border-left: 4px solid var(--nchat-primary);
+    padding: 8px;
+    border-radius: 4px;
+    margin-bottom: 4px;
+    color: #888888;
 }
 
 .nchat-message.outgoing .nchat-message-content,

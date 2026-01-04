@@ -477,8 +477,9 @@ $(document).on('submit', '.nchat-message-form', function (e) {
             const data = JSON.parse(xhr.responseText);
             form.reset();
             resetTextarea();
-            $('.nchat-input-attachment-appear').text('');
-            $('.nchat-history-body').append(data.view);
+            $(form).find('.nchat-input-attachment-appear').text('');
+            $(form).closest('.nchat-history').find('.nchat-history-body').append(data.view);
+            $(form).find('.replayable-alert-content').remove();
             resetProgress();
             scrollToBottom();
             window.refreshChatListThrottled();
@@ -710,6 +711,7 @@ function initChatChannel() {
             .listen('.nchat.sent', (e) => {
                 const $message = $(e.viewContent);
                 $message.removeClass('outgoing');
+                $message.find('.nchat-message-read-status').remove();
                 $('.nchat-history-body').append($message);
                 scrollToBottom();
                 window.refreshChatListThrottled();
@@ -796,6 +798,35 @@ function setChatContactUnreadCount(chatId) {
     }
 }
 
+// ============== NChat =================
+$(document).on('click', '.reply-message', function (e) {
+   e.preventDefault();
+   let replayableText = $(this).closest('.nchat-message').find('.nchat-message-text').text();
+   let messageId = $(this).data('message-id');
+   let html =`
+    <div class="alert alert-secondary alert-dismissible fade show replayable-alert-content" role="alert">
+    <input type="hidden" name="reply_to_message_id" value="${messageId}">
+      ${replayableText}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+   `;
+   let targetToPaste = $(this).closest('.nchat-history').find('.nchat-message-form-group');
+   targetToPaste.find('.replayable-alert-content').remove();
+   targetToPaste.prepend(html);
+});
+
+$(document).on('click', '.reply-to-message-content-text', function (e) {
+    e.preventDefault();
+    let targetId = $(this).data('reply-to-message-id');
+    let target = $('.nchat-message[data-message-id="'+targetId+'"]');
+    let targetParent = $(this).closest('.nchat-history-body');
+    targetParent.animate({
+        scrollTop: target.offset().top
+    }, 300);
+    target.addClass('focus-message').delay(3000).queue(function () {
+       $(this).removeClass('focus-message').dequeue();
+    });
+});
 
 // ============== Filter Chat, User, Group =================
 $(document).on('input', '.nchat-user-filter', function () {

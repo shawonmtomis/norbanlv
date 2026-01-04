@@ -31,6 +31,10 @@ class ChatMessage extends Model
     {
         return $this->reactions()->selectRaw('reaction, COUNT(*) as count')->groupBy('reaction');
     }
+    public function replyToMessage()
+    {
+        return $this->hasOne(ChatMessage::class, 'id', 'reply_to_message_id');
+    }
 
     public function readUsers()
     {

@@ -111,6 +111,7 @@ class ChatService {
         $message->chat_id = $chat->id;
         $message->user_id = $request->user()->id;
         $message->type = $request->type ?? 'text';
+        $message->reply_to_message_id = $request->reply_to_message_id;
         $message->save();
 
         if ($request->has('chat_message_files')) {

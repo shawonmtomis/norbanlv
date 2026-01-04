@@ -2,6 +2,12 @@
 <div class="nchat-message {{$message->is_read ? 'message-read': ''}} {{$message->user_id == auth()->user()->id ? 'outgoing': ''}}" data-message-id="{{$message->id}}">
     <div class="nchat-message-content">
         <div class="nchat-message-content-body">
+            @if($message->replyToMessage)
+                <a href="#" data-reply-to-message-id="{{$message->reply_to_message_id}}" class="reply-to-message-content-text">
+                    <div class="fw-bold fs-6 text-primary">{{$message->replyToMessage->user->full_name}}</div>
+                    {!! nl2br($message->replyToMessage->message) !!}
+                </a>
+            @endif
             <div class="nchat-message-text">
                 {!! nl2br($message->message) !!}
             </div>
@@ -36,15 +42,16 @@
         </div>
     </div>
 
+
     <div class="nchat-message-info ">
         <div class="dropdown">
             <button class="btn btn-sm" data-bs-toggle="dropdown" data-bs-boundary="scrollParent" type="button" data-message-id="{{ $message->id }}">
                 <i class="ti ti-dots"></i>
             </button>
 
-            <div class="dropdown-menu shadow">
-{{--                <a href="#" class="dropdown-item reply-message">Reply</a>--}}
-                <hr class="dropdown-divider m-0">
+            <div class="dropdown-menu shadow p-2">
+                <a href="#" data-message-id="{{$message->id}}" class="dropdown-item px-2 fs-4 reply-message"><i class="bi bi-reply text-primary fs-3 me-1"></i> Reply</a>
+
 
                 <div class="reaction-row px-2 pt-2 pb-1">
                     @foreach(emojiList() as $emoji)
