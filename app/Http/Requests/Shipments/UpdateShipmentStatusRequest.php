@@ -14,7 +14,7 @@ class UpdateShipmentStatusRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255', 'unique:shipment_statuses,name,' . $this->route('shipment_status')],
+            'name' => ['required', 'string', 'max:255', 'unique:shipment_statuses,name,' . $this->route('shipment_status')->id],
             'description' => ['nullable', 'string'],
             'is_active' => ['boolean'],
         ];

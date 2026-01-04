@@ -14,7 +14,7 @@ class UpdateShipmentModeRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255', 'unique:shipment_modes,name,' . $this->route('shipment_mode')],
+            'name' => ['required', 'string', 'max:255', 'unique:shipment_modes,name,' . $this->route('shipment_mode')->id],
             'description' => ['nullable', 'string'],
             'is_active' => ['boolean'],
         ];

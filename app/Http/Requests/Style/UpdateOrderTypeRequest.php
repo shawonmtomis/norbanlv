@@ -26,7 +26,7 @@ class UpdateOrderTypeRequest extends FormRequest
             $orderTypeId = $orderTypeId->id;
         }
         return [
-            'name' => ['required', 'string', 'max:255', 'unique:order_types,name,' . $orderTypeId],
+            'name' => ['required', 'string', 'max:255', 'unique:order_types,name,' . ($orderTypeId ?? 'NULL')],
             'description' => ['nullable', 'string'],
             'is_active' => ['boolean'],
         ];

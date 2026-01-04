@@ -13,7 +13,16 @@
             height: 100%;
             overflow: hidden;
         }
-        /* Frappe DataTable scrollable area */
+        #orderSummaryGrid {
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            font-size: 11.5px;
+        }
+        #orderSummaryGrid .dt-row-header .dt-cell__content {
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
         #orderSummaryGrid .datatable {
             height: 100%;
             overflow: hidden !important;
@@ -26,6 +35,14 @@
             overflow-y: auto !important;
             width: 100% !important;
         }
+
+        /* Filter container */
+        #orderSummaryFilterForm {
+            font-family: "Segoe UI", SegoeUI, Tahoma, Arial, sans-serif;
+            font-size: 11.5px;
+        }
+
+
         /* Ensure scrollbars are always visible */
         #orderSummaryGrid .dt-scrollable::-webkit-scrollbar {
             width: 12px !important;
@@ -76,6 +93,7 @@
         #orderSummaryGrid .dt-body {
             min-width: max-content !important;
         }
+        
     </style>
 
     @include('layouts.partials.page-title', [
@@ -147,11 +165,15 @@
         </div>
     </div>
 
-{{-- Toolbar (Create Entry + Reload + Column View in one row) --}}
+{{-- Toolbar (Create Entry + Reload + Column View + Reports in one row) --}}
 <div class="d-flex align-items-center justify-content-between mb-2">
     <div class="d-flex gap-2 align-items-center">
         <a href="{{ route('order-summary.create') }}" class="btn btn-success btn-sm">
             <i class="mdi mdi-plus"></i> Create Entry
+        </a>
+
+        <a href="{{ route('order-summary.reports.index') }}" class="btn btn-warning btn-sm">
+            <i class="mdi mdi-chart-line"></i> Reports
         </a>
 
         <button id="btnSaveChanges" class="btn btn-primary btn-sm" style="display:none;">

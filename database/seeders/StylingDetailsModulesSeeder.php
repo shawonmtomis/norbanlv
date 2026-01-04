@@ -17,30 +17,148 @@ class StylingDetailsModulesSeeder extends Seeder
      */
     public function run(): void
     {
-        // Embellishments
-        Embellishment::firstOrCreate(['name' => 'Sequins'], ['description' => 'Shiny decorative sequins', 'is_active' => true]);
-        Embellishment::firstOrCreate(['name' => 'Beads'], ['description' => 'Glass and plastic bead embellishments', 'is_active' => true]);
-        Embellishment::firstOrCreate(['name' => 'Studs'], ['description' => 'Metallic studs for jackets', 'is_active' => false]);
+       // Embellishments
+        Embellishment::firstOrCreate(['name' => 'N / A'], [
+            'description' => 'No embellishment applicable',
+            'is_active' => true,
+        ]);
+
+        Embellishment::firstOrCreate(['name' => 'PRINT'], [
+            'description' => 'Print embellishment only',
+            'is_active' => true,
+        ]);
+
+        Embellishment::firstOrCreate(['name' => 'EMBROIDERY'], [
+            'description' => 'Embroidery embellishment only',
+            'is_active' => true,
+        ]);
+
+        Embellishment::firstOrCreate(['name' => 'PRINT + EMBROIDERY'], [
+            'description' => 'Combination of print and embroidery',
+            'is_active' => true,
+        ]);
+
+        Embellishment::firstOrCreate(['name' => 'PRINT + Other'], [
+            'description' => 'Print with additional embellishments',
+            'is_active' => true,
+        ]);
+
+        Embellishment::firstOrCreate(['name' => 'EMBROIDERY + Other'], [
+            'description' => 'Embroidery with additional embellishments',
+            'is_active' => true,
+        ]);
+
+        Embellishment::firstOrCreate(['name' => 'PRINT + EMBROIDERY + Other'], [
+            'description' => 'Print, embroidery and other embellishments combined',
+            'is_active' => true,
+        ]);
 
         // Zippers
-        Zipper::firstOrCreate(['name' => 'Metal Zipper'], ['description' => 'Durable brass zipper', 'is_active' => true]);
-        Zipper::firstOrCreate(['name' => 'Concealed Zipper'], ['description' => 'Hidden seam zipper', 'is_active' => true]);
-        Zipper::firstOrCreate(['name' => 'Plastic Zipper'], ['description' => 'Lightweight plastic teeth zipper', 'is_active' => true]);
+        Zipper::firstOrCreate(['name' => 'N / A'], [
+            'description' => 'Zipper not applicable',
+            'is_active' => true,
+        ]);
+
+        Zipper::firstOrCreate(['name' => 'ZIPPER - Pending Approval'], [
+            'description' => 'Zipper pending buyer or internal approval',
+            'is_active' => true,
+        ]);
+
+        Zipper::firstOrCreate(['name' => 'ZIPPER - Pending Booking'], [
+            'description' => 'Zipper approved but booking not yet done',
+            'is_active' => true,
+        ]);
+
+        Zipper::firstOrCreate(['name' => 'ZIPPER - Booking Done'], [
+            'description' => 'Zipper booking completed',
+            'is_active' => true,
+        ]);
+
+        Zipper::firstOrCreate(['name' => 'ZIPPER - INHOUSE'], [
+            'description' => 'Zipper received in factory',
+            'is_active' => true,
+        ]);
+
 
         // Buttons
-        Button::firstOrCreate(['name' => 'Wooden Button'], ['description' => 'Eco-friendly wooden button', 'is_active' => true]);
-        Button::firstOrCreate(['name' => 'Snap Button'], ['description' => 'Press fastener button', 'is_active' => true]);
-        Button::firstOrCreate(['name' => 'Horn Button'], ['description' => 'Polished horn button', 'is_active' => false]);
+        Button::firstOrCreate(['name' => 'N / A'], [
+            'description' => 'Button not applicable',
+            'is_active' => true,
+        ]);
+
+        Button::firstOrCreate(['name' => 'BUTTON - Pending Approval'], [
+            'description' => 'Button pending buyer or internal approval',
+            'is_active' => true,
+        ]);
+
+        Button::firstOrCreate(['name' => 'BUTTON - Pending Booking'], [
+            'description' => 'Button approved but booking not yet done',
+            'is_active' => true,
+        ]);
+
+        Button::firstOrCreate(['name' => 'BUTTON - Booking Done'], [
+            'description' => 'Button booking completed',
+            'is_active' => true,
+        ]);
+
+        Button::firstOrCreate(['name' => 'BUTTON - INHOUSE'], [
+            'description' => 'Button received in factory',
+            'is_active' => true,
+        ]);
 
         // Woven Trims
-        WovenTrim::firstOrCreate(['name' => 'Jacquard Trim'], ['description' => 'Intricate woven jacquard trim', 'is_active' => true]);
-        WovenTrim::firstOrCreate(['name' => 'Twill Tape'], ['description' => 'Strong twill weave tape', 'is_active' => true]);
-        WovenTrim::firstOrCreate(['name' => 'Elastic Trim'], ['description' => 'Stretch elastic decorative trim', 'is_active' => true]);
+        WovenTrim::firstOrCreate(['name' => 'N / A'], [
+            'description' => 'Woven trim not applicable',
+            'is_active' => true,
+        ]);
+
+        WovenTrim::firstOrCreate(['name' => 'WOVEN TRIM - Pending Approval'], [
+            'description' => 'Woven trim pending approval',
+            'is_active' => true,
+        ]);
+
+        WovenTrim::firstOrCreate(['name' => 'WOVEN TRIM - Pending Booking'], [
+            'description' => 'Woven trim approved but booking pending',
+            'is_active' => true,
+        ]);
+
+        WovenTrim::firstOrCreate(['name' => 'WOVEN TRIM - Booking Done'], [
+            'description' => 'Woven trim booking completed',
+            'is_active' => true,
+        ]);
+
+        WovenTrim::firstOrCreate(['name' => 'WOVEN TRIM - INHOUSE'], [
+            'description' => 'Woven trim received in factory',
+            'is_active' => true,
+        ]);
+
 
         // Import Items
-        ImportItem::firstOrCreate(['name' => 'Imported Lace'], ['description' => 'Fine French lace material', 'is_active' => true]);
-        ImportItem::firstOrCreate(['name' => 'Italian Lining'], ['description' => 'High-quality Italian lining', 'is_active' => true]);
-        ImportItem::firstOrCreate(['name' => 'Japanese Denim'], ['description' => 'Premium selvedge denim', 'is_active' => false]);
+        ImportItem::firstOrCreate(['name' => 'N / A'], [
+            'description' => 'Import item not applicable',
+            'is_active' => true,
+        ]);
+
+        ImportItem::firstOrCreate(['name' => 'IMPORT ITEM - Pending Approval'], [
+            'description' => 'Import item pending approval',
+            'is_active' => true,
+        ]);
+
+        ImportItem::firstOrCreate(['name' => 'IMPORT ITEM - Pending Booking'], [
+            'description' => 'Import item approved but booking pending',
+            'is_active' => true,
+        ]);
+
+        ImportItem::firstOrCreate(['name' => 'IMPORT ITEM - Booking Done'], [
+            'description' => 'Import item booking completed',
+            'is_active' => true,
+        ]);
+
+        ImportItem::firstOrCreate(['name' => 'IMPORT ITEM - INHOUSE'], [
+            'description' => 'Import item received in factory',
+            'is_active' => true,
+        ]);
+
 
         // --- Fabric Types (Truncate first to ensure no old duplicates cause errors) ---
 

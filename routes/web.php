@@ -13,33 +13,43 @@ require base_path('routes/assets.php');
 require __DIR__.'/order_summary.php';
 require __DIR__.'/vehicle-management.php';
 
-// Broadcasting authentication routes
-Route::post('/broadcasting/auth', function(\Illuminate\Http\Request $request) {
-    return Auth::check() ? response()->json(['auth' => Auth::user()->createToken('broadcasting')->plainTextToken ?? 'authenticated']) : response()->json(['error' => 'Unauthorized'], 403);
-})->middleware('auth');
+    // Broadcasting authentication routes
+    Route::post('/broadcasting/auth', function(\Illuminate\Http\Request $request) {
+        return Auth::check() ? response()->json(['auth' => Auth::user()->createToken('broadcasting')->plainTextToken ?? 'authenticated']) : response()->json(['error' => 'Unauthorized'], 403);
+    })->middleware('auth');
 
-// Test broadcasting endpoint
-Route::get('/test-broadcast/{conversationId}', function($conversationId) {
+    // Serve .well-known files
+    // ---------------------
+    Route::get('/.well-known/{file}', function($file) {
+        $path = public_path(".well-known/{$file}");
+        if (!file_exists($path)) {
+            abort(404);
+        }
+        $contentType = 'application/json'; // adjust if needed
+        return response()->file($path, ['Content-Type' => $contentType]);
+    })->where('file', '.*');
+    // Test broadcasting endpoint
+    Route::get('/test-broadcast/{conversationId}', function($conversationId) {
     $message = \App\Models\Chat\Message::where('conversation_id', $conversationId)->latest()->first();
     if ($message) {
         event(new \App\Events\MessageSent($message));
         return response()->json(['status' => 'Event broadcasted', 'message' => $message]);
     }
     return response()->json(['error' => 'No message found']);
-})->middleware('auth');
+    })->middleware('auth');
 
-// Real-time test page
-Route::get('/test-realtime', function() {
-    return view('test-realtime');
-})->middleware('auth');
+    // Real-time test page
+    Route::get('/test-realtime', function() {
+        return view('test-realtime');
+    })->middleware('auth');
 
-Route::group(['prefix' => '/', 'middleware' => 'auth'], function () {
+    Route::group(['prefix' => '/', 'middleware' => 'auth'], function () {
     Route::get('', [RoutingController::class, 'index'])->name('dashboard');
 
     // Lock Screen routes
     Route::get('auth1/lock-screen', function() {
         return view('auth.lock-screen');
-    })->name('lock-screen');
+        })->name('lock-screen');
 
     Route::post('auth1/lock-screen', function(Illuminate\Http\Request $request) {
         $request->validate(['password' => 'required']);
@@ -49,7 +59,7 @@ Route::group(['prefix' => '/', 'middleware' => 'auth'], function () {
         }
 
         return back()->withErrors(['password' => 'The provided password is incorrect.']);
-    })->name('lock-screen.unlock');
+        })->name('lock-screen.unlock');
 
     // Resource routes for Users, Roles and Permissions under apps/users
     Route::group(['prefix' => 'apps/users'], function () {
@@ -376,7 +386,8 @@ Route::middleware(['auth'])
         Route::delete('/conversations/{conversation}/participants/{participant}', [ChatController::class, 'removeParticipant'])->name('conversations.participants.remove')
             ->whereNumber('conversation');
     });
-    Route::get('{first}/{second}/{third}', [RoutingController::class, 'thirdLevel'])->name('third');
-    Route::get('{first}/{second}', [RoutingController::class, 'secondLevel'])->name('second');
-    Route::get('{any}', [RoutingController::class, 'root'])->name('any');
+        Route::get('{first}/{second}/{third}', [RoutingController::class, 'thirdLevel'])->name('third');
+        Route::get('{first}/{second}', [RoutingController::class, 'secondLevel'])->name('second');
+        Route::get('{any}', [RoutingController::class, 'root'])->name('any');
+    
 });

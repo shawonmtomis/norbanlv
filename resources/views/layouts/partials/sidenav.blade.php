@@ -91,6 +91,30 @@
                                 <span class="menu-text">Create New</span>
                             </a>
                         </li>
+                        <li class="side-nav-item">
+                            <a href="{{ route('order-summary.reports.index') }}" class="side-nav-link">
+                                <span class="menu-icon"><i class="ti ti-dashboard"></i></span>
+                                <span class="menu-text">Report Dashboard</span>
+                            </a>
+                        </li>
+                        <li class="side-nav-item">
+                            <a href="{{ route('order-summary.reports.ldd-summary') }}" class="side-nav-link">
+                                <span class="menu-icon"><i class="ti ti-calendar-clock"></i></span>
+                                <span class="menu-text">LDD Pending Summary</span>
+                            </a>
+                        </li>
+                        <li class="side-nav-item">
+                            <a href="{{ route('order-summary.reports.rfi-summary') }}" class="side-nav-link">
+                                <span class="menu-icon"><i class="ti ti-file-alert"></i></span>
+                                <span class="menu-text">RFI Pending Summary</span>
+                            </a>
+                        </li>
+                        <li class="side-nav-item">
+                            <a href="{{ route('order-summary.reports.buyer-month-wise') }}" class="side-nav-link">
+                                <span class="menu-icon"><i class="ti ti-table"></i></span>
+                                <span class="menu-text">Buyer Month Wise</span>
+                            </a>
+                        </li>
                     </ul>
                 </div>
             </li>
@@ -612,9 +636,9 @@
             </li>
             <li class="side-nav-item">
                 <a data-bs-toggle="collapse" href="#sidebarBaseModule" aria-expanded="false" aria-controls="sidebarBaseModule" class="side-nav-link">
-                    <i class="ti ti-package"></i>
-                    <span> Base Module </span>
-                    <span class="menu-arrow"></span>
+                        <span class="menu-icon"><i class="ti ti-package"></i></span>
+                        <span class="menu-text" data-lang="Base Module"> Base Module </span>
+                        <span class="menu-arrow"></span>
                 </a>
                 <div class="collapse" id="sidebarBaseModule">
                     <ul class="sub-menu">
@@ -1028,8 +1052,8 @@
             </li> 
             <li class="side-nav-item">
                 <a data-bs-toggle="collapse" href="#sidebarUsers" aria-expanded="false" aria-controls="sidebarUsers" class="side-nav-link">
-                    <i class="ti ti-users"></i>
-                    <span> Users Management </span>
+                    <span class="menu-icon"><i class="ti ti-users"></i></span>
+                    <span class="menu-text" data-lang="Users Management"> Users Management </span>
                     <span class="menu-arrow"></span>
                 </a>
                 <div class="collapse" id="sidebarUsers">

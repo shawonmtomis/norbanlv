@@ -27,7 +27,7 @@ class UpdateItemRequest extends FormRequest
         }
         return [
             'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'],
-            'name' => ['required', 'string', 'max:255', 'unique:items,name,' . $itemId],
+            'name' => ['required', 'string', 'max:255', 'unique:items,name,' . ($itemId ?? 'NULL')],
             'description' => ['nullable', 'string'],
             'is_active' => ['boolean'],
         ];

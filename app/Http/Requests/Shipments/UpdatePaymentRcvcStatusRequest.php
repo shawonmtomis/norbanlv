@@ -14,7 +14,7 @@ class UpdatePaymentRcvcStatusRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255', 'unique:payment_rcvc_statuses,name,' . $this->route('payment_rcvc_status')],
+            'name' => ['required', 'string', 'max:255', 'unique:payment_rcvc_statuses,name,' . $this->route('payment_rcvc_status')->id],
             'description' => ['nullable', 'string'],
             'is_active' => ['boolean'],
         ];

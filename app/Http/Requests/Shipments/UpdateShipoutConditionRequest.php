@@ -14,7 +14,7 @@ class UpdateShipoutConditionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255', 'unique:shipout_conditions,name,' . $this->route('shipout_condition')],
+            'name' => ['required', 'string', 'max:255', 'unique:shipout_conditions,name,' . $this->route('shipout_condition')->id],
             'description' => ['nullable', 'string'],
             'is_active' => ['boolean'],
         ];

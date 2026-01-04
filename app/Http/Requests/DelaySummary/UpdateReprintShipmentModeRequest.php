@@ -22,7 +22,7 @@ class UpdateReprintShipmentModeRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255', 'unique:reprint_shipment_modes,name,' . $this->route('reprint_shipment_mode')],
+            'name' => ['required', 'string', 'max:255', 'unique:reprint_shipment_modes,name,' . $this->route('reprint_shipment_mode')->id],
             'description' => ['nullable', 'string'],
             'is_active' => ['boolean'],
         ];

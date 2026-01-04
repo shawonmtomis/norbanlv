@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\OrderSummaryController;
+use App\Http\Controllers\OrderSummaryReportsController;
 
 // Test route without auth for debugging
 Route::get('/order-summary/test-dropdown', [OrderSummaryController::class, 'getDropdownData'])
@@ -45,4 +46,41 @@ Route::middleware(['web', 'auth'])->group(function () {
 
     Route::post('/order-summary/bulk-delete', [OrderSummaryController::class, 'bulkDelete'])
         ->name('order-summary.bulk-delete');
+
+    // ===============================
+    // Order Summary Reports Routes
+    // ===============================
+    Route::prefix('order-summary/reports')->name('order-summary.reports.')->group(function () {
+        
+        // Reports Dashboard
+        Route::get('/', [OrderSummaryReportsController::class, 'index'])
+            ->name('index');
+        
+        // LDD wise Reports
+        Route::get('/ldd-summary', [OrderSummaryReportsController::class, 'lddSummary'])
+            ->name('ldd-summary');
+        
+        // RFI wise Reports  
+        Route::get('/rfi-summary', [OrderSummaryReportsController::class, 'rfiSummary'])
+            ->name('rfi-summary');
+        
+        // Buyer Month wise Pivot Reports
+        Route::get('/buyer-month-ldd', [OrderSummaryReportsController::class, 'buyerMonthWiseLDD'])
+            ->name('buyer-month-ldd');
+            
+        Route::get('/buyer-month-rfi', [OrderSummaryReportsController::class, 'buyerMonthWiseRFI'])
+            ->name('buyer-month-rfi');
+        
+        // Alias route for backward compatibility
+        Route::get('/buyer-month-wise', [OrderSummaryReportsController::class, 'buyerMonthWiseLDD'])
+            ->name('buyer-month-wise');
+        
+        // Export Reports
+        Route::get('/export/{type}', [OrderSummaryReportsController::class, 'export'])
+            ->name('export');
+            
+        // Filter Options API
+        Route::get('/filter-options', [OrderSummaryReportsController::class, 'getFilterOptions'])
+            ->name('filter-options');
+    });
 });

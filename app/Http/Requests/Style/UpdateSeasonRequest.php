@@ -26,7 +26,7 @@ class UpdateSeasonRequest extends FormRequest
             $seasonId = $seasonId->id;
         }
         return [
-            'name' => ['required', 'string', 'max:255', 'unique:seasons,name,' . $seasonId],
+            'name' => ['required', 'string', 'max:255', 'unique:seasons,name,' . ($seasonId ?? 'NULL')],
             'description' => ['nullable', 'string'],
             'start_date' => ['nullable', 'date'],
             'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],

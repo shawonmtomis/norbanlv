@@ -22,7 +22,7 @@ class UpdateClassRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255', 'unique:classes,name,' . $this->route('class')],
+            'name' => ['required', 'string', 'max:255', 'unique:classes,name,' . $this->route('class')->id],
             'description' => ['nullable', 'string'],
             'is_active' => ['boolean'],
         ];

@@ -1,4 +1,4 @@
-const DEFAULT_SELECTED_COLUMNS = ["serial_no", "factory", "buyer", "department", "order_type", "tp_rcvd_date", "artwork", "item", "style_number_name", "job_no", "updated_at", "commercial_contract_number", "po_number", "colors", "quantity_ticket", "pac", "quantity_pcs", "delay_planning_inspection", "delay_rfi_proposed", "delay_ldd_proposed", "buyers_feedback_on_delay", "reprint_rfi_sd", "reprint_days_left", "reprint_shipment_mode", "discount_penalty_percent", "discount_value", "po_wise_ldd_etd", "po_wise_rfi_sd", "days_left_in_hand", "shipment_status", "fabric_type", "gsm", "composition", "sustainability", "fob", "fob_value", "yarn_status", "fabric_status", "trims_status", "ffp_status", "prod_file_status", "bulk_hangr_submit_date", "bulk_hangr_approv_date", "bulk_hangr_status", "garment_production_status", "rfi_plan_date", "rfi_diff_in_plan", "reason_of_discount_penalty", "remarks"];
+const DEFAULT_SELECTED_COLUMNS = ["serial_no", "buyer", "department", "order_type", "tp_rcvd_date", "artwork", "item", "style_number_name", "job_no", "updated_at", "colors", "quantity_pcs", "po_wise_rfi_sd", "days_left_in_hand", "shipout_date", "shipout_condition", "shipment_status", "fabric_type", "gsm", "sustainability", "actual_leadtime_vs_confirm", "actual_po_issue_date", "act_leadtime_vs_po", "fob", "fob_value", "price_status", "short_order_status", "yarn_booking_date", "yarn_status", "fabric_status", "trims_status", "ffp_status", "prod_file_status", "garment_production_status", "rfi_plan_date", "reason_of_discount_penalty", "remarks"];
 
 // SweetAlert2 Helper Functions with Fallback
 function showAlert(message, icon = 'info') {
@@ -162,8 +162,10 @@ function getColumnWidth(column) {
   const field = column.field || column.id || '';
   const label = column.label || column.name || '';
   // Style Detail
-  if (field === 'tp_rcvd_date') return 120;
-  if (field === 'updated_at') return 140;
+  if (field === 'tp_rcvd_date') return 90;
+  if (field === 'updated_at') return 90;
+  if (field === 'colors') return 110;
+  if (field === 'quantity_pcs') return 90;
 
   // Delay Summary
   if (field === 'delay_planning_inspection') return 170;
@@ -242,10 +244,10 @@ function getColumnWidth(column) {
   if (field === 'payment_rcvd_date') return 120;
   if (field === 'smv') return 60;
   if (field === 'fob') return 60;
-  if (field === 'fob_value') return 80;
-  if (field === 'serial_no') return 60;
+  if (field === 'fob_value') return 110;
+  if (field === 'serial_no') return 40;
   if (field === 'buyer') return 100;
-  if (field === 'factory') return 100;
+  if (field === 'factory') return 90;
   if (field === 'class') return 100;
   if (field === 'department') return 120;
   if (field === 'item') return 100;
