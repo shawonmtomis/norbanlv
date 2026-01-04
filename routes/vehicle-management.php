@@ -28,8 +28,8 @@ use App\Http\Controllers\VehicleManagement\PaymentController;
 |
 */
 
-Route::middleware(['auth'])->group(function () {
-    
+Route::middleware(['auth', 'updateLastActivity'])->group(function () {
+
     // Vehicle Dashboard (using the expected route name)
     Route::get('vehicle/dashboard', [DashboardController::class, 'index'])->name('vehicle.dashboard');
     Route::get('vehicle/stats/km', [DashboardController::class, 'getKmStats'])->name('vehicle.stats.km');
@@ -50,33 +50,33 @@ Route::middleware(['auth'])->group(function () {
         Route::patch('trips/{trip}/cancel', [TripController::class, 'cancel'])->name('trips.cancel');
         Route::post('trips/calculate-preview', [TripController::class, 'calculatePreview'])->name('trips.calculate');
         Route::get('api/trips/ongoing', [TripController::class, 'getOngoingTrips'])->name('trips.ongoing');
-        
+
         // Drivers
         Route::resource('drivers', DriverController::class);
         Route::patch('drivers/{driver}/toggle-status', [DriverController::class, 'toggleStatus'])->name('drivers.toggle-status');
         Route::get('api/drivers/available', [DriverController::class, 'getAvailableDrivers'])->name('drivers.available');
         Route::get('api/drivers/{driver}/stats', [DriverController::class, 'getDriverStats'])->name('drivers.stats');
-        
+
         // Customers
         Route::resource('customers', CustomerController::class);
         Route::patch('customers/{customer}/toggle-status', [CustomerController::class, 'toggleStatus'])->name('customers.toggle-status');
         Route::get('api/customers/active', [CustomerController::class, 'getActiveCustomers'])->name('customers.active');
         Route::get('api/customers/{customer}/rate-cards', [CustomerController::class, 'getCustomerRateCards'])->name('customers.rate-cards');
-        
+
         // Rate Cards
         Route::resource('rate-cards', RateCardController::class);
         Route::patch('rate-cards/{rateCard}/toggle-status', [RateCardController::class, 'toggleStatus'])->name('rate-cards.toggle-status');
         Route::get('api/rate-cards/active', [RateCardController::class, 'getActiveRateCards'])->name('rate-cards.active');
         Route::get('api/rate-cards/customer', [RateCardController::class, 'getCustomerRateCards'])->name('rate-cards.customer');
         Route::get('rate-cards/{rateCard}/duplicate', [RateCardController::class, 'duplicate'])->name('rate-cards.duplicate');
-        
+
         // Invoices
         Route::resource('invoices', InvoiceController::class);
         Route::patch('invoices/{invoice}/mark-paid', [InvoiceController::class, 'markAsPaid'])->name('invoices.mark-paid');
         Route::patch('invoices/{invoice}/mark-overdue', [InvoiceController::class, 'markAsOverdue'])->name('invoices.mark-overdue');
         Route::get('invoices/{invoice}/download', [InvoiceController::class, 'downloadPdf'])->name('invoices.download');
         Route::get('api/customers/{customer}/unbilled-trips', [InvoiceController::class, 'getCustomerUnbilledTrips'])->name('invoices.unbilled-trips');
-        
+
         // Maintenance
         Route::resource('maintenance', MaintenanceController::class);
         Route::get('maintenance-schedule', [MaintenanceController::class, 'schedule'])->name('maintenance.schedule');
@@ -84,16 +84,16 @@ Route::middleware(['auth'])->group(function () {
         Route::patch('maintenance/{maintenance}/status', [MaintenanceController::class, 'updateStatus'])->name('maintenance.update-status');
         Route::get('api/vehicles/{vehicle}/maintenance-history', [MaintenanceController::class, 'getVehicleMaintenanceHistory'])->name('maintenance.vehicle-history');
         Route::get('api/maintenance/stats', [MaintenanceController::class, 'getMaintenanceStats'])->name('maintenance.stats');
-        
+
         // Fuel Management
         Route::resource('fuel', FuelController::class);
         Route::get('api/fuel/efficiency', [FuelController::class, 'getEfficiencyData'])->name('fuel.efficiency');
-        
+
         // Daily KM Runs
         Route::resource('daily-runs', DailyKmRunController::class);
         Route::get('api/daily-runs/chart', [DailyKmRunController::class, 'getChartData'])->name('daily-runs.chart');
         Route::post('daily-runs/generate', [DailyKmRunController::class, 'generateFromTrips'])->name('daily-runs.generate');
-        
+
         // Reports
         Route::get('reports', [ReportsController::class, 'index'])->name('reports.index');
         Route::get('reports/trips', [ReportsController::class, 'trips'])->name('reports.trips');
@@ -102,7 +102,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('reports/maintenance', [ReportsController::class, 'maintenance'])->name('reports.maintenance');
         Route::get('reports/cost', [ReportsController::class, 'cost'])->name('reports.cost');
         Route::get('reports/export', [ReportsController::class, 'export'])->name('reports.export');
-        
+
         // API routes for AJAX calls
         Route::prefix('api')->group(function () {
             // Fuel logs API
@@ -119,7 +119,7 @@ Route::middleware(['auth'])->group(function () {
                         ];
                     });
             });
-            
+
             // Daily runs API
             Route::get('daily-runs/{vehicle}/recent', function($vehicleId) {
                 return \App\Models\VehicleManagement\DailyKmRun::where('vehicle_id', $vehicleId)
@@ -135,7 +135,7 @@ Route::middleware(['auth'])->group(function () {
                         ];
                     });
             });
-            
+
             // Maintenance API
             Route::get('maintenance/{vehicle}/recent', function($vehicleId) {
                 return \App\Models\VehicleManagement\MaintenanceLog::where('vehicle_id', $vehicleId)
@@ -150,7 +150,7 @@ Route::middleware(['auth'])->group(function () {
                         ];
                     });
             });
-            
+
             // Trips API
             Route::get('trips', function(\Illuminate\Http\Request $request) {
                 $query = \App\Models\VehicleManagement\Trip::with(['vehicle', 'customer'])
@@ -169,20 +169,20 @@ Route::middleware(['auth'])->group(function () {
                     ->when($request->uninvoiced, function($q) {
                         return $q->whereNull('invoice_id');
                     });
-                    
+
                 return $query->get();
             });
-            
+
             // Configuration API
             Route::get('configuration/rate-multiplier', function(\Illuminate\Http\Request $request) {
                 $date = $request->input('date', date('Y-m-d'));
                 $dayOfWeek = date('w', strtotime($date));
-                
+
                 // Check for holidays first
                 $holiday = \App\Models\Vehicle\WeekendHolidayConfig::where('date', $date)
                     ->where('is_active', true)
                     ->first();
-                    
+
                 if ($holiday) {
                     return response()->json([
                         'multiplier' => $holiday->multiplier,
@@ -191,12 +191,12 @@ Route::middleware(['auth'])->group(function () {
                         'name' => $holiday->name
                     ]);
                 }
-                
+
                 // Check for weekends
                 $weekend = \App\Models\Vehicle\WeekendHolidayConfig::where('day_of_week', $dayOfWeek)
                     ->where('is_active', true)
                     ->first();
-                    
+
                 if ($weekend) {
                     return response()->json([
                         'multiplier' => $weekend->multiplier,
@@ -205,7 +205,7 @@ Route::middleware(['auth'])->group(function () {
                         'name' => $weekend->name
                     ]);
                 }
-                
+
                 return response()->json([
                     'multiplier' => 1.0,
                     'type' => 'regular',
@@ -213,15 +213,15 @@ Route::middleware(['auth'])->group(function () {
                 ]);
             });
         });
-        
+
         // Daily runs management
         Route::resource('daily-runs', DailyKmRunController::class)->except(['show']);
         Route::post('daily-runs/generate-today', [DailyKmRunController::class, 'generateToday'])->name('daily-runs.generate-today');
         Route::post('daily-runs/{run}/complete', [DailyKmRunController::class, 'complete'])->name('daily-runs.complete');
-        
-        // Fuel management 
+
+        // Fuel management
         Route::resource('fuel', FuelController::class);
-        
+
         // Configuration
         Route::get('configuration', [ConfigurationController::class, 'index'])->name('configuration.index');
         Route::post('configuration/weekend', [ConfigurationController::class, 'storeWeekend'])->name('configuration.weekend.store');
@@ -235,7 +235,7 @@ Route::middleware(['auth'])->group(function () {
 
 // Legacy routes for backward compatibility (vehicle-management prefix)
 Route::middleware(['auth'])->prefix('vehicle-management')->name('vehicle-management.')->group(function () {
-    
+
     // Dashboard
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/stats/km', [DashboardController::class, 'getKmStats'])->name('stats.km');
@@ -252,7 +252,7 @@ Route::middleware(['auth'])->prefix('vehicle-management')->name('vehicle-managem
     Route::patch('trips/{trip}/cancel', [TripController::class, 'cancel'])->name('trips.cancel');
     Route::post('trips/calculate-preview', [TripController::class, 'calculatePreview'])->name('trips.calculate');
     Route::get('api/trips/ongoing', [TripController::class, 'getOngoingTrips'])->name('trips.ongoing');
-    
+
     // Maintenance API
     Route::get('vehicle/maintenance/due-alerts', [MaintenanceController::class, 'dueAlerts'])->name('vehicle.maintenance.due-alerts');
     Route::get('vehicle/reports/advanced', [AdvancedReportController::class, 'index'])->name('reports.advanced.index');

@@ -9,7 +9,13 @@
                     <h5 class="nchat-contact-name">
                         {{$openedChat->chat_name ??  'Group Chat'}}
                     </h5>
-                    <small>Total <span class="nchat-group-user-count">{{count($openedChat->users)}}</span>  Participant</small>
+                    <div>
+                        @php
+                            $openedChatGroupUserIds = $openedChat->users()->pluck('user_id')->toArray();
+                            $openedChatGroupUsers = \App\Models\User::where('id', '!=', auth()->user()->id)->whereIn('id', $openedChatGroupUserIds)->pluck('full_name')->toArray();
+                        @endphp
+                        <small @if(is_countable($openedChatGroupUsers) && count($openedChatGroupUsers) > 0) title="{{implode(', ', $openedChatGroupUsers)}}" @endif>Total <span class="nchat-group-user-count">{{count($openedChat->users)}}</span>  Participant</small>
+                    </div>
                 </div>
             @else
                 @php $singleChatReceiverUser = $openedChat->singleChatReceiver ? $openedChat->singleChatReceiver->user : null @endphp
@@ -20,7 +26,7 @@
                         @else
                             <span class="nchat-avatar nchat-avatar-md">{{ucfirst(substr($singleChatReceiverUser->name, 0, 1))}}</span>
                         @endif
-                        <span class="nchat-online-status"></span>
+                            <span class="nchat-online-status {{$singleChatReceiverUser->is_online ? 'online': 'offline'}}"></span>
                     </div>
                     <div class="px-3">
                         <h5 class="nchat-contact-name">{{$singleChatReceiverUser->full_name}}</h5>
@@ -45,17 +51,18 @@
             </div>
 
             @if($openedChat->is_group)
-                <div>
-                    <div class="dropdown">
-                        <a href="#" data-bs-toggle="dropdown" class="text-primary fs-4 px-2"><i class="bi bi-three-dots-vertical"></i></a>
-                        <div class="dropdown-menu dropdown-menu-end min-w-280 p-2">
+            <div>
+                <div class="dropdown">
+                    <a href="#" data-bs-toggle="dropdown" class="text-primary fs-4 px-2"><i class="bi bi-three-dots-vertical"></i></a>
+                    <div class="dropdown-menu dropdown-menu-end min-w-280 p-2">
+
                             <a href="#" data-url="{{route('nchat.group.info', $openedChat->id)}}" class="dropdown-item py-2 nchat-group-info fs-5"><i class="bi bi-info-square me-2"></i> Group Info</a>
-                            <a href="#" data-chat-id="{{$openedChat->id}}" data-url="{{route('nchat.users')}}" class="dropdown-item py-2 add-nchat-group-user fs-5"><i class="bi bi-person-fill-add me-2"></i> Add Group User</a>
-                        </div>
+
+                        <a href="#" data-chat-id="{{$openedChat->id}}" data-url="{{route('nchat.users')}}" class="dropdown-item py-2 add-nchat-group-user fs-5"><i class="bi bi-person-fill-add me-2"></i> Add Group User</a>
                     </div>
                 </div>
+            </div>
             @endif
-
         </div>
     </div>
 

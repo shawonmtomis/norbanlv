@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -30,7 +31,14 @@ class User extends Authenticatable
         'custom_status',     // text status
         'last_seen',         // last online timestamp
         'chat_theme',        // light, dark, custom
+        'last_activity_at',
     ];
+
+    protected $casts = [
+        'last_activity_at' => 'datetime',
+        'last_seen_at'     => 'datetime',
+    ];
+
 
     protected $hidden = [
         'password',
@@ -127,13 +135,6 @@ class User extends Authenticatable
         return asset('images/users/user-2.jpg');
     }
 
-    /**
-     * Online Status Accessor
-     */
-    public function getIsOnlineAttribute(): bool
-    {
-        return $this->status === 'online';
-    }
 
     /**
      * Last Seen (human readable)
@@ -141,5 +142,17 @@ class User extends Authenticatable
     public function getLastSeenForHumansAttribute()
     {
         return $this->last_seen ? $this->last_seen->diffForHumans() : 'N/A';
+    }
+
+    public function getIsOnlineAttribute(): bool
+    {
+        static $onlineThreshold = null;
+
+        if ($onlineThreshold === null) {
+            $onlineThreshold = now()->subMinutes(5);
+        }
+
+        return $this->last_activity_at !== null
+            && $this->last_activity_at->gt($onlineThreshold);
     }
 }

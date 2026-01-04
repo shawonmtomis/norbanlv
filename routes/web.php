@@ -7,6 +7,10 @@ use App\Http\Controllers\RoutingController;
 use App\Http\Controllers\Chat\ChatController;
 use App\Http\Controllers\Chat\MessageController;
 
+Route::get('/.well-known/{any}', function () {
+    abort(404);
+})->where('any', '.*');
+
 require __DIR__ . '/auth.php';
 require base_path('routes/assets.php');
 
@@ -33,7 +37,7 @@ Route::get('/test-realtime', function() {
     return view('test-realtime');
 })->middleware('auth');
 
-Route::group(['prefix' => '/', 'middleware' => 'auth'], function () {
+Route::group(['prefix' => '/', 'middleware' => ['auth', 'updateLastActivity']], function () {
     Route::get('', [RoutingController::class, 'index'])->name('dashboard');
 
     // Lock Screen routes
@@ -265,7 +269,7 @@ Route::group(['prefix' => '/', 'middleware' => 'auth'], function () {
 
     require __DIR__.'/nchat/web.php';
 
-Route::middleware(['auth'])
+Route::middleware(['auth', 'updateLastActivity'])
     ->prefix('chat')
     ->name('chat.')
     ->group(function () {
