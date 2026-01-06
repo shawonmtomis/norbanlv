@@ -10,12 +10,11 @@ class BlackSsFitStatusSeeder extends Seeder
     public function run(): void
     {
         $statuses = [
-            ['name' => 'Measurement Pending', 'description' => 'Awaiting measurements for black SS/fit sample', 'is_active' => true],
-            ['name' => 'Cutting', 'description' => 'Fabric cutting in progress', 'is_active' => true],
-            ['name' => 'Sewing', 'description' => 'Sample sewing in progress', 'is_active' => true],
-            ['name' => 'Fit Trial', 'description' => 'Ready for fit trial', 'is_active' => true],
-            ['name' => 'Approved', 'description' => 'Black SS/fit approved', 'is_active' => true],
-            ['name' => 'Discontinued', 'description' => 'Sample discontinued', 'is_active' => false],
+            ['name'=>'NOT Submitted','description'=>'The item has not been submitted yet','is_active'=>true],
+            ['name'=>'COMMENTS PENDING','description'=>'Waiting for comments or feedback','is_active'=>true],
+            ['name'=>'APPROVED','description'=>'The item has been approved','is_active'=>true],
+            ['name'=>'REJECTED','description'=>'The item has been rejected','is_active'=>false],
+            ['name'=>'RESUBMITTED','description'=>'The item has been resubmitted after corrections','is_active'=>true],
         ];
 
         foreach ($statuses as $status) {

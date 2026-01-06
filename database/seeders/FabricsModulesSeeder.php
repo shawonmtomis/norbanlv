@@ -20,10 +20,11 @@ class FabricsModulesSeeder extends Seeder
     public function run(): void
     {
         // AOPs (All Over Print)
-        Aop::create(['name' => 'Floral Print', 'description' => 'Beautiful floral all-over print design', 'is_active' => true]);
-        Aop::create(['name' => 'Geometric Pattern', 'description' => 'Modern geometric shapes design', 'is_active' => true]);
-        Aop::create(['name' => 'Abstract Art', 'description' => 'Abstract artistic print', 'is_active' => false]);
-        Aop::create(['name' => 'Animal Print', 'description' => 'Wildlife and animal patterns', 'is_active' => true]);
+        Aop::create(['name' => 'N/A', 'description' => 'All over print not applicable for this style', 'is_active' => true]);
+        Aop::create(['name' => 'AOP Pigment', 'description' => 'All over pigment print applied on fabric surface', 'is_active' => true]);
+        Aop::create(['name' => 'AOP Reactive', 'description' => 'All over reactive print with deep color penetration and wash durability', 'is_active' => true]);
+        Aop::create(['name' => 'AOP Discharged', 'description' => 'All over discharge print created by removing base dye for design effect', 'is_active' => true]);
+
 
         // Compositions (Updated for bulk insert with new, extended data)
         $compositions = [
@@ -194,22 +195,46 @@ class FabricsModulesSeeder extends Seeder
         Composition::insert($compositions);
 
         // Dye Types
-        DyeType::create(['name' => 'Reactive Dye', 'description' => 'Chemical reactive dye for cotton', 'is_active' => true]);
-        DyeType::create(['name' => 'Acid Dye', 'description' => 'Acid-based dye for protein fibers', 'is_active' => true]);
-        DyeType::create(['name' => 'Direct Dye', 'description' => 'Water-soluble direct application dye', 'is_active' => true]);
-        DyeType::create(['name' => 'Vat Dye', 'description' => 'Indigo and other vat dyes', 'is_active' => false]);
+        DyeType::create(['name' => 'SOLID - Single Dye', 'description' => 'Solid color fabric dyed using a single dye process', 'is_active' => true]);
+        DyeType::create(['name' => 'SOLID - Double Dye', 'description' => 'Solid color fabric dyed using double dyeing process for deeper shade', 'is_active' => true]);
+        DyeType::create(['name' => 'Y/D - Feeder Stripe', 'description' => 'Yarn dyed fabric with feeder stripe pattern', 'is_active' => true]);
+        DyeType::create(['name' => 'Y/D - Auto Stripe', 'description' => 'Yarn dyed fabric with automatic stripe design', 'is_active' => true]);
+        DyeType::create(['name' => 'Y/D - BirdsEye', 'description' => 'Yarn dyed fabric with birdseye texture or pattern', 'is_active' => true]);
+        DyeType::create(['name' => 'Melange', 'description' => 'Melange dyed fabric using blended fibers for heather effect', 'is_active' => true]);
+        DyeType::create(['name' => 'Cross Dye Single', 'description' => 'Single-stage cross dyeing process for mixed fiber fabric', 'is_active' => true]);
+        DyeType::create(['name' => 'Cross Dye Double', 'description' => 'Double-stage cross dyeing process for mixed fiber fabric', 'is_active' => true]);
+        DyeType::create(['name' => 'Garment DYE', 'description' => 'Garment dyed after sewing for special wash and shade effect', 'is_active' => true]);
+        DyeType::create(['name' => 'Multiple Type', 'description' => 'Combination of multiple dyeing types applied on the same fabric or garment', 'is_active' => true]);
+        DyeType::create(['name' => 'TBC', 'description' => 'To be confirmed – dye type not finalized yet', 'is_active' => true]);
+
+
 
         // Fabric Finish Types
-        FabricFinishType::create(['name' => 'Sanforized', 'description' => 'Pre-shrunk finish treatment', 'is_active' => true]);
-        FabricFinishType::create(['name' => 'Mercerized', 'description' => 'Lustrous mercerization finish', 'is_active' => true]);
-        FabricFinishType::create(['name' => 'Wrinkle-Free', 'description' => 'Anti-wrinkle chemical finish', 'is_active' => true]);
-        FabricFinishType::create(['name' => 'Water-Repellent', 'description' => 'Water-resistant coating', 'is_active' => false]);
+        FabricFinishType::create(['name' => 'Regular', 'description' => 'Standard fabric finish without any special treatment', 'is_active' => true]);
+        FabricFinishType::create(['name' => 'Clean Finish', 'description' => 'Smooth and clean fabric surface finish', 'is_active' => true]);
+        FabricFinishType::create(['name' => 'Low Enzyme', 'description' => 'Light enzyme wash for mild surface effect', 'is_active' => true]);
+        FabricFinishType::create(['name' => 'Peach Finish', 'description' => 'Soft peach skin feel achieved through brushing process', 'is_active' => true]);
+        FabricFinishType::create(['name' => 'Brushed Inside', 'description' => 'Inside surface brushed for added softness and warmth', 'is_active' => true]);
+        FabricFinishType::create(['name' => 'Brushed Inside Clean Finish', 'description' => 'Inside brushed fabric with clean outer surface finish', 'is_active' => true]);
+        FabricFinishType::create(['name' => 'Brushed + Shearing', 'description' => 'Brushed fabric followed by shearing for even surface', 'is_active' => true]);
+        FabricFinishType::create(['name' => 'Brushed + Shearing Clean Finish', 'description' => 'Brushed and sheared fabric with clean outer finish', 'is_active' => true]);
+        FabricFinishType::create(['name' => 'Peach & Brushed', 'description' => 'Combination of peach finish and brushing process', 'is_active' => true]);
+        FabricFinishType::create(['name' => 'Peached & Brushed + Shearing', 'description' => 'Peached and brushed fabric with additional shearing process', 'is_active' => true]);
+        FabricFinishType::create(['name' => 'TBC', 'description' => 'To be confirmed – fabric finish not finalized yet', 'is_active' => true]);
+
 
         // Fabric Statuses
-        FabricStatus::create(['name' => 'In Stock', 'description' => 'Fabric available in warehouse', 'is_active' => true]);
-        FabricStatus::create(['name' => 'On Order', 'description' => 'Fabric ordered from supplier', 'is_active' => true]);
-        FabricStatus::create(['name' => 'Out of Stock', 'description' => 'Fabric currently unavailable', 'is_active' => true]);
-        FabricStatus::create(['name' => 'Discontinued', 'description' => 'Fabric no longer available', 'is_active' => false]);
+        FabricStatus::create(['name' => 'Fabric Booking PENDING', 'description' => 'Fabric booking is pending and supplier order has not yet been placed', 'is_active' => true]);
+        FabricStatus::create(['name' => 'Fabric Booking DONE', 'description' => 'Fabric booking has been completed with the supplier', 'is_active' => true]);
+        FabricStatus::create(['name' => 'Knitting Running', 'description' => 'Knitting process is currently in progress at the mill', 'is_active' => true]);
+        FabricStatus::create(['name' => 'Dyeing Running', 'description' => 'Fabric dyeing process is currently in progress', 'is_active' => true]);
+        FabricStatus::create(['name' => 'Fabric Delivery Running', 'description' => 'Fabric delivery is in transit from mill to factory', 'is_active' => true]);
+        FabricStatus::create(['name' => 'Fabric Delivery Done', 'description' => 'Fabric has been fully delivered to the factory', 'is_active' => true]);
+        FabricStatus::create(['name' => 'Fabric Delivery ShortFALL', 'description' => 'Fabric delivered with shortage against required quantity', 'is_active' => true]);
+        FabricStatus::create(['name' => 'EFR Required', 'description' => 'Extra fabric requirement identified due to shortage or damage', 'is_active' => true]);
+        FabricStatus::create(['name' => 'EFR Delivery Done', 'description' => 'Extra required fabric has been delivered to the factory', 'is_active' => true]);
+        FabricStatus::create(['name' => 'Other Alert!!', 'description' => 'Special or unexpected fabric-related issue requiring immediate attention', 'is_active' => true]);
+
         
         // Sustainabilities
         Sustainability::create(['name' => 'Conventional', 'description' => 'Conventional cotton.', 'is_active' => true]);
@@ -232,9 +257,11 @@ class FabricsModulesSeeder extends Seeder
         Sustainability::create(['name' => 'Recycle', 'description' => 'Recycled fabric.', 'is_active' => true]);
 
         // Wash Info At Garmentings
-        WashInfoAtGarmenting::create(['name' => 'Enzyme Wash', 'description' => 'Enzyme stone wash treatment', 'is_active' => true]);
-        WashInfoAtGarmenting::create(['name' => 'Acid Wash', 'description' => 'Bleached acid wash effect', 'is_active' => true]);
-        WashInfoAtGarmenting::create(['name' => 'Rinse Wash', 'description' => 'Light rinse wash process', 'is_active' => true]);
-        WashInfoAtGarmenting::create(['name' => 'Stone Wash', 'description' => 'Pumice stone wash for distressed look', 'is_active' => false]);
+        WashInfoAtGarmenting::create(['name' => 'No Wash', 'description' => 'Garment does not require any washing process', 'is_active' => true]);
+        WashInfoAtGarmenting::create(['name' => 'Panel Wash', 'description' => 'Washing process applied on garment panels before sewing', 'is_active' => true]);
+        WashInfoAtGarmenting::create(['name' => 'Garment Wash', 'description' => 'Washing process applied on the complete garment after sewing', 'is_active' => true]);
+        WashInfoAtGarmenting::create(['name' => 'Panel & Garment Wash', 'description' => 'Washing applied on panels and again on the finished garment', 'is_active' => true]);
+
     }
+    
 }

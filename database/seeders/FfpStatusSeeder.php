@@ -10,11 +10,11 @@ class FfpStatusSeeder extends Seeder
     public function run(): void
     {
         $statuses = [
-            ['name' => 'Not Started', 'description' => 'FFP sample not yet started', 'is_active' => true],
-            ['name' => 'In Progress', 'description' => 'FFP sample in production', 'is_active' => true],
-            ['name' => 'Completed', 'description' => 'FFP sample completed', 'is_active' => true],
-            ['name' => 'Approved', 'description' => 'FFP approved for bulk production', 'is_active' => true],
-            ['name' => 'Cancelled', 'description' => 'FFP cancelled', 'is_active' => false],
+            ['name'=>'NOT Submitted','description'=>'The item has not been submitted yet','is_active'=>true],
+            ['name'=>'COMMENTS PENDING','description'=>'Waiting for comments or feedback','is_active'=>true],
+            ['name'=>'APPROVED','description'=>'The item has been approved','is_active'=>true],
+            ['name'=>'REJECTED','description'=>'The item has been rejected','is_active'=>false],
+            ['name'=>'RESUBMITTED','description'=>'The item has been resubmitted after corrections','is_active'=>true],
         ];
 
         foreach ($statuses as $status) {

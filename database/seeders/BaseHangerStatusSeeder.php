@@ -10,11 +10,11 @@ class BaseHangerStatusSeeder extends Seeder
     public function run(): void
     {
         $statuses = [
-            ['name' => 'Pending', 'description' => 'Base hanger sample is pending', 'is_active' => true],
-            ['name' => 'In Progress', 'description' => 'Currently working on base hanger', 'is_active' => true],
-            ['name' => 'Completed', 'description' => 'Base hanger sample completed', 'is_active' => true],
-            ['name' => 'Approved', 'description' => 'Base hanger approved by buyer', 'is_active' => true],
-            ['name' => 'Rejected', 'description' => 'Base hanger rejected - needs revision', 'is_active' => false],
+            ['name' => 'NOT Submitted', 'description' => 'Base hanger sample has not yet been submitted to the buyer', 'is_active' => true],
+            ['name' => 'COMMENTS PENDING', 'description' => 'Base hanger sample submitted and buyer comments or feedback are pending', 'is_active' => true],
+            ['name' => 'APPROVED', 'description' => 'Base hanger sample has been approved by the buyer', 'is_active' => true],
+            ['name' => 'REJECTED', 'description' => 'Base hanger sample has been rejected and requires correction', 'is_active' => true],
+            ['name' => 'RESUBMITTED', 'description' => 'Base hanger sample has been revised and resubmitted to the buyer', 'is_active' => true],
         ];
 
         foreach ($statuses as $status) {

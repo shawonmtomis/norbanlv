@@ -10,11 +10,11 @@ class GssPpStatusSeeder extends Seeder
     public function run(): void
     {
         $statuses = [
-            ['name' => 'Awaiting Approval', 'description' => 'GSS/PP sample awaiting buyer approval', 'is_active' => true],
-            ['name' => 'Under Review', 'description' => 'Currently under buyer review', 'is_active' => true],
-            ['name' => 'Approved', 'description' => 'GSS/PP status approved', 'is_active' => true],
-            ['name' => 'Conditionally Approved', 'description' => 'Approved with minor changes required', 'is_active' => true],
-            ['name' => 'Rejected', 'description' => 'GSS/PP rejected', 'is_active' => false],
+            ['name'=>'NOT Submitted','description'=>'The item has not been submitted yet','is_active'=>true],
+            ['name'=>'COMMENTS PENDING','description'=>'Waiting for comments or feedback','is_active'=>true],
+            ['name'=>'APPROVED','description'=>'The item has been approved','is_active'=>true],
+            ['name'=>'REJECTED','description'=>'The item has been rejected','is_active'=>false],
+            ['name'=>'RESUBMITTED','description'=>'The item has been resubmitted after corrections','is_active'=>true],
         ];
 
         foreach ($statuses as $status) {

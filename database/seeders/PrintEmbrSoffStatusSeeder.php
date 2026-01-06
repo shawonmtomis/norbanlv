@@ -10,11 +10,11 @@ class PrintEmbrSoffStatusSeeder extends Seeder
     public function run(): void
     {
         $statuses = [
-            ['name' => 'Awaiting Design', 'description' => 'Waiting for print/embroidery design approval', 'is_active' => true],
-            ['name' => 'In Production', 'description' => 'Print/embroidery sign-off in production', 'is_active' => true],
-            ['name' => 'Quality Check', 'description' => 'Under quality inspection', 'is_active' => true],
-            ['name' => 'Approved', 'description' => 'Print/embr. sign-off approved', 'is_active' => true],
-            ['name' => 'Rework Required', 'description' => 'Needs corrections', 'is_active' => false],
+            ['name'=>'NOT Submitted','description'=>'The item has not been submitted yet','is_active'=>true],
+            ['name'=>'COMMENTS PENDING','description'=>'Waiting for comments or feedback','is_active'=>true],
+            ['name'=>'APPROVED','description'=>'The item has been approved','is_active'=>true],
+            ['name'=>'REJECTED','description'=>'The item has been rejected','is_active'=>false],
+            ['name'=>'RESUBMITTED','description'=>'The item has been resubmitted after corrections','is_active'=>true],
         ];
 
         foreach ($statuses as $status) {

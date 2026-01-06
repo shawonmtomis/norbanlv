@@ -10,12 +10,13 @@ class FirstProtoStatusSeeder extends Seeder
     public function run(): void
     {
         $statuses = [
-            ['name' => 'Not Started', 'description' => 'First/Proto sample not started yet', 'is_active' => true],
-            ['name' => 'In Development', 'description' => 'Currently developing first/proto sample', 'is_active' => true],
-            ['name' => 'Ready for Review', 'description' => 'Sample ready for buyer review', 'is_active' => true],
-            ['name' => 'Approved', 'description' => 'First/Proto approved', 'is_active' => true],
-            ['name' => 'On Hold', 'description' => 'Sample development on hold', 'is_active' => false],
+            ['name' => 'NOT Submitted', 'description' => 'First/Proto sample has not yet been submitted to the buyer', 'is_active' => true],
+            ['name' => 'COMMENTS PENDING', 'description' => 'First/Proto sample submitted and buyer comments or feedback are pending', 'is_active' => true],
+            ['name' => 'APPROVED', 'description' => 'First/Proto sample has been approved by the buyer', 'is_active' => true],
+            ['name' => 'REJECTED', 'description' => 'First/Proto sample has been rejected and requires revision', 'is_active' => true],
+            ['name' => 'RESUBMITTED', 'description' => 'First/Proto sample has been revised and resubmitted to the buyer', 'is_active' => true],
         ];
+
 
         foreach ($statuses as $status) {
             FirstProtoStatus::create($status);

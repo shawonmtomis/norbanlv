@@ -13,13 +13,15 @@ class GarmentProductionStatusSeeder extends Seeder
     public function run(): void
     {
         $statuses = [
-            ['name' => 'Cutting', 'description' => 'Fabric cutting in progress', 'is_active' => true],
-            ['name' => 'Sewing', 'description' => 'Garment sewing in progress', 'is_active' => true],
-            ['name' => 'Finishing', 'description' => 'Garment finishing and ironing', 'is_active' => true],
-            ['name' => 'Quality Check', 'description' => 'Final quality inspection in progress', 'is_active' => true],
-            ['name' => 'Packaging', 'description' => 'Garment packaging in progress', 'is_active' => true],
-            ['name' => 'Completed', 'description' => 'Garment production completed', 'is_active' => true],
+            ['name'=>'Not Started','description'=>'Production has not started yet','is_active'=>true],
+            ['name'=>'Cutting Running','description'=>'Fabric cutting is in progress','is_active'=>true],
+            ['name'=>'Print/Embr Running','description'=>'Print or embroidery is in progress','is_active'=>true],
+            ['name'=>'Sewing Running','description'=>'Garment sewing is in progress','is_active'=>true],
+            ['name'=>'Sewing Complete','description'=>'Garment sewing completed','is_active'=>true],
+            ['name'=>'Sewing ShortFALL','description'=>'Sewing has shortfall or issue','is_active'=>false],
+            ['name'=>'Other Alert!!','description'=>'Other alerts or exceptions','is_active'=>true],
         ];
+
 
         foreach ($statuses as $status) {
             GarmentProductionStatus::create($status);
