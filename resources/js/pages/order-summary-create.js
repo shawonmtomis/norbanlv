@@ -5,6 +5,51 @@
  * - Dropdown options loaded from /order-summary/dropdown-data
  */
 
+// SweetAlert2 Helper Functions with Fallback
+function showAlert(message, icon = 'info') {
+    console.log('showAlert called:', message, icon);
+    console.log('Swal available:', typeof Swal !== 'undefined');
+    
+    if (typeof Swal !== 'undefined') {
+        console.log('Using SweetAlert2');
+        Swal.fire({
+            icon: icon,
+            title: icon === 'success' ? 'Success!' : icon === 'error' ? 'Error' : icon === 'warning' ? 'Warning' : 'Info',
+            text: message,
+            confirmButtonColor: icon === 'success' ? '#198754' : icon === 'error' ? '#dc3545' : icon === 'warning' ? '#ffc107' : '#0d6efd',
+            timer: icon === 'success' ? 3000 : undefined,
+            showConfirmButton: true,
+            timerProgressBar: icon === 'success'
+        });
+    } else {
+        console.log('SweetAlert2 not available, using browser alert');
+        alert(message);
+    }
+}
+
+async function showConfirm(message, title = 'Confirm', type = 'question') {
+    console.log('showConfirm called:', message, title, type);
+    console.log('Swal available:', typeof Swal !== 'undefined');
+    
+    if (typeof Swal !== 'undefined') {
+        console.log('Using SweetAlert2 confirm dialog');
+        const result = await Swal.fire({
+            icon: type,
+            title: title,
+            text: message,
+            showCancelButton: true,
+            confirmButtonColor: type === 'warning' ? '#dc3545' : '#198754',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: type === 'warning' ? 'Yes, Delete' : 'Yes, Confirm',
+            cancelButtonText: 'Cancel'
+        });
+        return result.isConfirmed;
+    } else {
+        console.log('SweetAlert2 not available, using browser confirm');
+        return confirm(message);
+    }
+}
+
 // Global dropdown data storage
 let DROPDOWN_DATA = {};
 
@@ -583,13 +628,28 @@ async function saveRows(columns){
   document.getElementById("btnAddRow")?.addEventListener("click", add);
 
   document.getElementById("btnSaveRows")?.addEventListener("click", async () => {
-    const resp = await saveRows(cols);
-    if (!resp?.ok){
-      alert(resp?.message || "Save failed");
-      return;
+    console.log('Save button clicked');
+    
+    try {
+      const resp = await saveRows(cols);
+      console.log('Save response:', resp);
+      
+      if (!resp?.ok){
+        showAlert(resp?.message || "Save failed", 'error');
+        return;
+      }
+      
+      showAlert("Data saved successfully!", 'success');
+      
+      // Redirect after a short delay to show the success message
+      setTimeout(() => {
+        window.location.href = "/order-summary";
+      }, 1500);
+      
+    } catch (error) {
+      console.error('Save error:', error);
+      showAlert("An error occurred while saving: " + error.message, 'error');
     }
-    alert("Saved!");
-    window.location.href = "/order-summary";
   });
 })();
 

@@ -2,7 +2,11 @@ const DEFAULT_SELECTED_COLUMNS = ["serial_no", "buyer", "department", "order_typ
 
 // SweetAlert2 Helper Functions with Fallback
 function showAlert(message, icon = 'info') {
+    console.log('showAlert called:', message, icon);
+    console.log('Swal available:', typeof Swal !== 'undefined');
+    
     if (typeof Swal !== 'undefined') {
+        console.log('Using SweetAlert2');
         Swal.fire({
             icon: icon,
             title: icon === 'success' ? 'Success!' : icon === 'error' ? 'Error' : icon === 'warning' ? 'Warning' : 'Info',
@@ -13,12 +17,17 @@ function showAlert(message, icon = 'info') {
             timerProgressBar: icon === 'success'
         });
     } else {
+        console.log('SweetAlert2 not available, using browser alert');
         alert(message);
     }
 }
 
 async function showConfirm(message, title = 'Confirm', type = 'question') {
+    console.log('showConfirm called:', message, title, type);
+    console.log('Swal available:', typeof Swal !== 'undefined');
+    
     if (typeof Swal !== 'undefined') {
+        console.log('Using SweetAlert2 confirm dialog');
         const result = await Swal.fire({
             icon: type,
             title: title,
@@ -31,6 +40,7 @@ async function showConfirm(message, title = 'Confirm', type = 'question') {
         });
         return result.isConfirmed;
     } else {
+        console.log('SweetAlert2 not available, using browser confirm');
         return confirm(message);
     }
 }
