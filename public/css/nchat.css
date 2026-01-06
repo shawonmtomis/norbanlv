@@ -12,6 +12,8 @@
     --online: #23bf23;
     --nchat-primary: #1AB394;
     --nchat-primary-deep: #0b876e;
+    --nchat-secondary: #1c84c6;
+    --nchat-secondary-deep: #1075b5;
 }
 
 .nchat-card {
@@ -109,11 +111,12 @@
 }
 .nchat-history-body {
     position: relative;
-    flex-grow: 1;
     -webkit-flex-grow: 1;
     background-color: #f3f3f3;
     background-blend-mode: screen;
-    overflow: auto;
+    flex-grow: 1;
+    min-height: 0;
+    overflow-y: auto;
 }
 
 .nchat-history-footer {
@@ -193,6 +196,11 @@
     margin-bottom: 3px;
     color: #333333;
 }
+
+.nchat-popup-item .nchat-contact-name {
+    font-size: 13px;
+}
+
 .nchat-contact-time {
     font-size: 11px;
     white-space: nowrap;
@@ -217,6 +225,7 @@
 
 .nchat-message {
     position: relative;
+    margin-bottom: .5rem;
 }
 
 .focus-message {
@@ -224,11 +233,16 @@
     border-radius: 4px;
 }
 
-.nchat-message-content, .nchat-message-info {
+.nchat-message-content {
     display: flex;
     display: -webkit-flex;
     width: auto;
-    margin-bottom: 1rem;
+    margin-bottom: .25rem;
+}
+.nchat-message-info {
+    display: flex;
+    display: -webkit-flex;
+    width: auto;
 }
 
 .reply-to-message-content-text {
@@ -256,7 +270,7 @@
 }
 
 .nchat-message-content-body {
-    padding: .75rem;
+    padding: .5rem;
     border-radius: .5rem;
     background-color: #ffffff;
     box-shadow: 0 1px 1px rgba(0, 0, 0, .1);
@@ -292,7 +306,8 @@
     color: #888888;
 }
 .nchat-message-read-status {
-    font-size: 20px;
+    font-size: 18px;
+    line-height: 100%;
     color: #bbbbbb;
 }
  .message-read .nchat-message-read-status {
@@ -469,3 +484,180 @@ img.nchat-message-image {
 .nchat-gallery-close { top: 20px; right: 30px; }
 .nchat-gallery-prev { left: 30px; }
 .nchat-gallery-next { right: 30px; }
+
+
+
+/*========== Popup ===================*/
+.nchat-popup {
+    position: fixed;
+    height: auto;
+    width: auto;
+    bottom: 1rem;
+    right: 1rem;
+    display: flex;
+    display: -webkit-flex;
+    flex-direction: column;
+    -webkit-flex-direction: column;
+    justify-content: end;
+    align-items: end;
+    z-index: 1001;
+    max-width: 1400px;
+}
+
+@keyframes popupChatBoxFadeInUp {
+    from {
+        margin-bottom: -1.5rem;
+        opacity: .5;
+    }
+}
+@keyframes popupChatBoxZoomIn {
+    from {
+        margin-bottom: -1rem;
+        transform: scale(.1);
+    }
+}
+
+.nchat-popup-init {
+    display: none;
+}
+.nchat-popup-init.open {
+    display: block;
+    animation-name: popupChatBoxFadeInUp;
+    animation-duration: .3s;
+    animation-iteration-count: 1;
+}
+
+.nchat-popup-toggler {
+    position: relative;
+    display: inline-flex;
+    display: -webkit-flex;
+    flex-direction: column;
+    -webkit-flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 48px;
+    width: 48px;
+    /*background-color: var(--nchat-secondary);*/
+    background: #7531F9;
+    /*background: linear-gradient(0deg,rgba(26, 179, 148, 1) 0%, rgba(0, 255, 204, 1) 100%);*/
+    border: 0;
+    color: #ffffff;
+    font-size: 1.5rem;
+    border-radius: 50%;
+    -webkit-border-radius: 50%;
+    box-shadow: 0 0 5px 0 rgba(0, 0, 0, .3);
+}
+
+.nchat-popup-list {
+    margin: -.5rem;
+    display: -webkit-flex;
+    flex-direction: row-reverse;
+    flex-wrap: wrap-reverse;
+    align-items: flex-end;
+}
+.nchat-popup-item {
+    padding: .5rem;
+    animation-name: popupChatBoxZoomIn;
+    animation-duration: .3s;
+    animation-iteration-count: 1;
+}
+
+.chat-item-focus.nchat-popup-item .nchat-popup-frame {
+    box-shadow: 0 0 15px 15px var(--nchat-primary);
+}
+
+.nchat-popup-init {
+    padding: .5rem;
+}
+
+.nchat-init-frame, .nchat-popup-frame {
+    width: 280px;
+    height: 360px;
+    background-color: #ffffff;
+    box-shadow: 0 0 15px 2px rgba(100, 100, 100, .5);
+    border-radius: .5rem;
+}
+@media screen and (min-width: 1300px) {
+    .nchat-init-frame, .nchat-popup-frame {
+        width: 320px;
+        height: 468px;
+    }
+}
+
+.nchat-init-frame-content {
+    display: -webkit-flex;
+    display: flex;
+    flex-direction: column;
+    -webkit-flex-direction: column;
+    height: 100%;
+}
+
+.nchat-init-frame-content >* {
+    padding: 1rem;
+}
+.nchat-init-frame-content > .nchat-init-frame-header {
+    border-bottom: 1px solid #eeeeee;
+}
+.nchat-init-frame-content > .nchat-init-frame-footer {
+    border-top: 1px solid #eeeeee;
+}
+.nchat-init-frame-body {
+    overflow: auto;
+    -webkit-flex-grow: 1;
+    flex-grow: 1;
+    padding: .5rem;
+}
+
+.nchat-chat-closer {
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    font-size: 16px;
+    display: none;
+}
+
+
+.nchat-popup-item .nchat-chat-closer {
+    display: inline-block;
+}
+
+.nchat-popup-item .nchat-history {
+    border-radius: .5rem;
+}
+.nchat-popup-item .nchat-history >*:first-child {
+    border-top-left-radius: .5rem;
+    border-top-right-radius: .5rem;
+}
+.nchat-popup-item .nchat-history >*:last-child {
+    border-bottom-left-radius: .5rem;
+    border-bottom-right-radius: .5rem;
+}
+
+@keyframes focusing {
+    from {
+        box-shadow: 0 0 0 0 transparent;
+    }
+}
+
+.nchat-popup-item .nchat-history.focus  {
+    box-shadow: 0 0 5px 5px #7531F9;
+    animation-name: focusing;
+    animation-iteration-count: infinite;
+    animation-duration: 1s;
+}
+
+.total-unread-message {
+    position: absolute;
+    top: -12px;
+    right: -12px;
+}
+.total-unread-message >*{
+    display: inline-block;
+    padding: 2px 6px;
+    background: #02fa02;
+    /*border: 3px solid #ffffff;*/
+    border-radius: 50rem;
+    color: #000000;
+    font-weight: 600;
+    font-size: 13px;
+}

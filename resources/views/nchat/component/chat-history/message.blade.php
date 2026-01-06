@@ -9,6 +9,9 @@
                 </a>
             @endif
             <div class="nchat-message-text">
+                @if($message->chat->is_group)
+                    <div class="fw-bold fs-6 text-primary">{{$message->user->full_name}}</div>
+                @endif
                 {!! nl2br($message->message) !!}
             </div>
 

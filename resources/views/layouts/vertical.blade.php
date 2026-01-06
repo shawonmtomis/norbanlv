@@ -32,13 +32,17 @@
 
         @include('layouts.partials/customizer')
 
-        @include('layouts.partials/footer-scripts')
 
     </div>
 
+    @include('nchat.nchat-global')
+
     <script>
         window.authUserId = @json(auth()->id());
+        window.chatJsonListUrl = '{{route('nchat.json.chat.list')}}';
     </script>
+
+    @include('layouts.partials/footer-scripts')
     @vite('public/js/pages/nchat.js')
 </body>
 </html>

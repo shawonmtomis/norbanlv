@@ -177,7 +177,7 @@
                     </ul>
                 </div>
             </li>
-            
+
             <li class="side-nav-item">
                 <a data-bs-toggle="collapse" href="#sidebarImportExport" aria-expanded="false" aria-controls="sidebarImportExport" class="side-nav-link">
                     <span class="menu-icon"><i class="ti ti-file-export"></i></span>
@@ -198,7 +198,7 @@
                         </li>
                     </ul>
                 </div>
-            </li>            
+            </li>
             <li class="side-nav-item">
                 <a data-bs-toggle="collapse" href="#sidebarAssetManagement" aria-expanded="false" aria-controls="sidebarAssetManagement" class="side-nav-link">
                     <span class="menu-icon"><i class="ti ti-device-desktop"></i></span>
@@ -281,7 +281,7 @@
                                 <span class="menu-text">Dashboard</span>
                             </a>
                         </li>
-                        
+
                         <!-- Master Data -->
                         <li class="side-nav-item">
                             <a data-bs-toggle="collapse" href="#vehicleMasterData" aria-expanded="false" aria-controls="vehicleMasterData" class="side-nav-link">
@@ -312,7 +312,7 @@
                                 </ul>
                             </div>
                         </li>
-                        
+
                         <!-- Trip / Rent Management -->
                         <li class="side-nav-item">
                             <a data-bs-toggle="collapse" href="#vehicleTrips" aria-expanded="false" aria-controls="vehicleTrips" class="side-nav-link">
@@ -343,7 +343,7 @@
                                 </ul>
                             </div>
                         </li>
-                        
+
                         <!-- Billing & Invoice -->
                         <li class="side-nav-item">
                             <a data-bs-toggle="collapse" href="#vehicleBilling" aria-expanded="false" aria-controls="vehicleBilling" class="side-nav-link">
@@ -374,7 +374,7 @@
                                 </ul>
                             </div>
                         </li>
-                        
+
                         <!-- Fuel Management -->
                         <li class="side-nav-item">
                             <a data-bs-toggle="collapse" href="#vehicleFuel" aria-expanded="false" aria-controls="vehicleFuel" class="side-nav-link">
@@ -399,7 +399,7 @@
                                 </ul>
                             </div>
                         </li>
-                        
+
                         <!-- Maintenance -->
                         <li class="side-nav-item">
                             <a data-bs-toggle="collapse" href="#vehicleMaintenance" aria-expanded="false" aria-controls="vehicleMaintenance" class="side-nav-link">
@@ -430,7 +430,7 @@
                                 </ul>
                             </div>
                         </li>
-                        
+
                         <!-- Reports -->
                         <li class="side-nav-item">
                             <a data-bs-toggle="collapse" href="#vehicleReports" aria-expanded="false" aria-controls="vehicleReports" class="side-nav-link">
@@ -479,7 +479,7 @@
                                 </ul>
                             </div>
                         </li>
-                        
+
                         <!-- Settings -->
                         <li class="side-nav-item">
                             <a data-bs-toggle="collapse" href="#vehicleSettings" aria-expanded="false" aria-controls="vehicleSettings" class="side-nav-link">
@@ -555,7 +555,7 @@
                     <span class="menu-icon"><i class="ti ti-settings"></i></span>
                     <span class="menu-text">System Management</span>
                     <span class="menu-arrow"></span>
-                    
+
                 </a>
                 <div class="collapse" id="sidebarSystem">
                     <ul class="sub-menu">
@@ -576,7 +576,7 @@
                                 <span class="menu-icon"><i class="ti ti-building-store"></i></span>
                                 <span class="menu-text">Suppliers Report</span>
                             </a>
-                        </li>                        
+                        </li>
                         <li class="side-nav-item">
                             <a href="{{ route('system.locations.index') }}" class="side-nav-link">
                                 <span class="menu-icon"><i class="ti ti-map-pin"></i></span>
@@ -619,12 +619,7 @@
                                 <span class="menu-text">Classes</span>
                             </a>
                         </li>
-                        <li class="side-nav-item">
-                            <a href="{{ route('chat.settings') }}" class="side-nav-link">
-                                <span class="menu-icon"><i class="ti ti-message-circle"></i></span>
-                                <span class="menu-text" data-lang="chat-settings"> Chat Settings </span>
-                            </a>
-                        </li>
+
                         <li class="side-nav-item">
                             <a href="{{ route('system.banks.index') }}" class="side-nav-link">
                                 <span class="menu-icon"><i class="ti ti-building-bank"></i></span>
@@ -1049,7 +1044,7 @@
                         </li>
                     </ul>
                 </div>
-            </li> 
+            </li>
             <li class="side-nav-item">
                 <a data-bs-toggle="collapse" href="#sidebarUsers" aria-expanded="false" aria-controls="sidebarUsers" class="side-nav-link">
                     <span class="menu-icon"><i class="ti ti-users"></i></span>

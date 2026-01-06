@@ -22,13 +22,28 @@ use Illuminate\Support\Facades\Storage;
 
 class NChatController extends Controller
 {
-    public function index()
+    public function index(Request $request, ChatService $chatService)
     {
-        $data['chats'] = Chat::whereHas('users', function ($user) {
-            $user->where('user_id', auth()->user()->id);
-        })->orderBy('created_at', 'desc')->get();
-
+        $data['chats'] = $chatService->chatList();
+        $data['isChatPage'] = true;
         return view('nchat.index', $data);
+    }
+    public function jsonChatList(Request $request, ChatService $chatService)
+    {
+        $chats = $chatService->chatList();
+
+        $countUnread = $chats->map(function ($chat) {
+            return $chat->unreadMessages->count();
+        });
+        $countUnread = $countUnread->sum();
+
+
+        $viewContent = view('nchat.popup.nchat-popup-init-frame', ['chats' => $chats])->render();
+        return response()->json([
+            'status' => 'success',
+            'viewContent' => $viewContent,
+            'totalUnreadChatCount' => $countUnread,
+        ]);
     }
 
     public function users(Request $request)
@@ -66,27 +81,6 @@ class NChatController extends Controller
 
     //    ============ User List Already Chat Connected with this user ====================
     public function chatConnectedUsers(Request $request) {
-//        $users = Chat::whereHas('users', function ($q) {
-//            $q->where('user_id', auth()->id());
-//        })
-//            ->with(['users.user' => function ($q) {
-//                $q->where('id', '!=', auth()->id())
-//                    ->select(['id', 'last_activity_at']);
-//            }])
-//            ->get()
-//            ->pluck('users')
-//            ->flatten()
-//            ->pluck('user')
-//            ->filter(fn ($user) => $user !== null) // ✅ MUST
-//            ->unique('id')
-//            ->values()
-//            ->map(function ($user) {
-//                return [
-//                    'id' => $user->id,
-//                    'last_activity_at' => $user->last_activity_at,
-//                    'is_online' => $user->is_online, // accessor
-//                ];
-//            });
 
         $items = Chat::whereHas('users', function ($q) {
             $q->where('user_id', auth()->id());
@@ -125,18 +119,18 @@ class NChatController extends Controller
 
         $userIds = $request->user_id;
         $chatType = $request->chat_type ?? is_countable($userIds) && count($userIds) > 1 ? 'presence' : 'private';
-        $chatResponse = $chatService->initiateChat($userIds, $request->user(), $chatType);
+        $chatName = $request->chat_name;
+        $chatResponse = $chatService->initiateChat($userIds, $request->user(), $chatType, $chatName);
 
         $renderChat = Chat::findOrFail($chatResponse->id);
 
         $generateChatContact = view('nchat.component.nchat-contact', ['chat' => $renderChat])->render();
         $generateChatHistory = view('nchat.component.chat-history.chat-history', ['openedChat' => $renderChat])->render();
 
-        foreach ($userIds as $userId) {
-            if ($userId != auth()->user()->id) {
-                broadcast(new NewChatActivated($userId, $generateChatContact))->toOthers();
-            }
-        }
+
+        // ============= Broadcast to New Chat Users ============
+        broadcast(new NewChatActivated($renderChat->id, $userIds, auth()->id()));
+
 
         if ($request->expectsJson()) {
             return response()->json([
@@ -207,6 +201,21 @@ class NChatController extends Controller
     }
 
 
+    public function chatContact(Request $request, $chat_id)
+    {
+        $chat = Chat::find($chat_id);
+        if (!$chat) {
+            abort(404, 'Chat not found');
+        }
+
+        $chatContact = view('nchat.component.nchat-contact', ['chat' => $chat])->render();
+        return response()->json([
+            'status' => 'success',
+            'viewContent' => $chatContact,
+        ]);
+    }
+
+
     public function groupInfo(Request $request, $chatId)
     {
         $chat = Chat::with(['users', 'users.user'])->where('id', $chatId)->where('is_group', true)->first();
@@ -256,15 +265,12 @@ class NChatController extends Controller
         $users = User::whereIn('id', $newUserIdsArray)->pluck('full_name')->toArray();
         $userNames = implode(', ', $users);
 
-        foreach ($userIds as $userId) {
-            if ($userId != auth()->user()->id) {
-                $generateChatContact = view('nchat.component.nchat-contact', ['chat' => $chat])->render();
-                broadcast(new NewChatActivated($userId, $generateChatContact))->toOthers();
-            }
-        }
+        // ============ Broadcast To New Added Users ==========
+        broadcast(new NewChatActivated($chat->id, $userIds, auth()->id()));
 
         return response()->json([
             'status' => 'success',
+            'chat_id' => $chat->id,
             'totalUsers' => $totalUsers,
             'usersNameList' => $userNames
         ], 200);
@@ -283,15 +289,11 @@ class NChatController extends Controller
 
         // ================ Chat Notification alert Broadcast ==================
         $chatUsersId = $message->chat->users->pluck('user_id')->toArray();
-        foreach ($chatUsersId as $chatUserId) {
-            if ($chatUserId != auth()->user()->id) {
-                $notification = [
-                    'chat_id' => $message->chat_id,
-                    'user_id' => $chatUserId,
-                ];
-                broadcast(new NChatNotification($notification))->toOthers();
-            }
-        }
+        $notification = [
+            'chat_id' => $message->chat_id,
+            'user_ids' => $chatUsersId
+        ];
+        broadcast(new NChatNotification($notification))->toOthers();
 
         return response()->json([
             'status' => 'success',

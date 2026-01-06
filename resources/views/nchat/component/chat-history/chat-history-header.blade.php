@@ -5,7 +5,7 @@
                 <div class="nchat-avatar-group">
                     <span class="nchat-avatar nchat-avatar-md"><i class="bi bi-people fs-3"></i></span>
                 </div>
-                <div class="px-3">
+                <div class="px-3 min-w-0">
                     <h5 class="nchat-contact-name">
                         {{$openedChat->chat_name ??  'Group Chat'}}
                     </h5>
@@ -28,16 +28,16 @@
                         @endif
                             <span class="nchat-online-status {{$singleChatReceiverUser->is_online ? 'online': 'offline'}}"></span>
                     </div>
-                    <div class="px-3">
+                    <div class="min-w-0 px-3">
                         <h5 class="nchat-contact-name">{{$singleChatReceiverUser->full_name}}</h5>
                     </div>
                 @endif
             @endif
         </div>
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2 align-self-start">
             <div>
                 <div class="dropdown">
-                    <a href="#" data-bs-toggle="dropdown" data-bs-auto-close="false" class="text-primary fs-4 px-2"><i class="bi bi-search fw-bold"></i></a>
+                    <a href="#" data-bs-toggle="dropdown" data-bs-auto-close="false" class="text-primary fs-4"><i class="bi bi-search fw-bold"></i></a>
                     <div class="dropdown-menu dropdown-menu-end min-w-280">
                         <div class="px-2 py-1">
                             <div class="input-group input-group-sm chat-filter-group">
@@ -53,7 +53,7 @@
             @if($openedChat->is_group)
             <div>
                 <div class="dropdown">
-                    <a href="#" data-bs-toggle="dropdown" class="text-primary fs-4 px-2"><i class="bi bi-three-dots-vertical"></i></a>
+                    <a href="#" data-bs-toggle="dropdown" class="text-primary fs-4"><i class="bi bi-three-dots-vertical"></i></a>
                     <div class="dropdown-menu dropdown-menu-end min-w-280 p-2">
 
                             <a href="#" data-url="{{route('nchat.group.info', $openedChat->id)}}" class="dropdown-item py-2 nchat-group-info fs-5"><i class="bi bi-info-square me-2"></i> Group Info</a>
@@ -63,6 +63,10 @@
                 </div>
             </div>
             @endif
+
+            <div>
+                <button type="button" data-chat-id="{{$openedChat->id}}" data-chat-type="{{$openedChat->type}}" class="nchat-chat-closer"><i class="bi bi-x-lg"></i></button>
+            </div>
         </div>
     </div>
 

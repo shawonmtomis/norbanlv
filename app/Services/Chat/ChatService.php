@@ -4,15 +4,37 @@ namespace App\Services\Chat;
 
 use App\Models\Chat\Chat;
 use App\Models\Chat\ChatMessage;
+use App\Models\Chat\ChatMessageRead;
 use App\Models\Chat\ChatUser;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class ChatService {
 
-    public function initiateChat(array $userIds, User $user, string $chatType = 'private'): Chat
+    public function chatList()
+    {
+        $userId = auth()->id();
+        return Cache::remember("cache_chat_per_user_{$userId}", now()->addSeconds(15), function () use ($userId) {
+                return Chat::whereHas('users', fn ($q) => $q->where('user_id', $userId))
+                    ->with(['lastMessage'])
+                    ->select('chats.*')
+                    ->selectSub(
+                        ChatMessage::select('created_at')
+                            ->whereColumn('chat_messages.chat_id', 'chats.id')
+                            ->latest()
+                            ->limit(1),
+                        'last_message_at'
+                    )
+                    ->orderByRaw('COALESCE(last_message_at, chats.created_at) DESC')
+                    ->get();
+            }
+        );
+    }
+
+    public function initiateChat(array $userIds, User $user, string $chatType = 'private', $chatName = null): Chat
     {
         $userIds = array_unique($userIds);
         $authId  = $user->id;
@@ -30,14 +52,14 @@ class ChatService {
         }
 
         // =========== Create New Chat If Not Existing ================
-        return DB::transaction(function () use ($userIds, $user, $chatType) {
+        return DB::transaction(function () use ($userIds, $user, $chatType, $chatName) {
 
             $isGroup = count($userIds) > 1;
 
             $chat = Chat::create([
                 'is_group'   => $isGroup,
                 'type'       => $isGroup ? $chatType : 'private',
-                'chat_name'  => $isGroup ? '' : null,
+                'chat_name'  => $isGroup ? $chatName : null,
                 'created_by' => $user->id,
             ]);
 
@@ -92,7 +114,17 @@ class ChatService {
     // ============ Store Chat, Attachment ================
     public function storeMessage($request, $chatId)
     {
-        $chat = Chat::find($chatId);
+        $chat = Chat::with('unreadMessages')->find($chatId);
+
+        $unreadMessage = $chat->unreadMessages;
+        foreach ($unreadMessage as $message) {
+            $read = new ChatMessageRead();
+            $read->chat_message_id = $message->id;
+            $read->user_id = auth()->user()->id;
+            $read->read_at = Carbon::now();
+            $read->save();
+        }
+        $chat->load(['unreadMessages']);
 
         if (!$chat) {
             abort(404, 'Chat not found.');

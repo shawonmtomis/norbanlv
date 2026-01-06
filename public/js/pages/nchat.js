@@ -1,12 +1,11 @@
 import Swal from 'sweetalert2';
-
-let activeChatId = null;
-let activeChatType = null;
+let selectedChatUserIds = [];
+let selectedChatUsersName = [];
+let totalUnreadMessage = 0;
 
 function initNChat()
 {
-    let selectedChatUserIds = [];
-    let selectedChatUsersName = [];
+
 
     const $newChatUserListModal = $('#newChatUserModal');
     const $confirmBtn = $('.add-user-confirm-btn');
@@ -92,6 +91,10 @@ function initNChat()
         let url = $(this).data('url');
 
         try {
+            let newChatName = null;
+            if (selectedChatUserIds.length > 1) {
+                newChatName = $('#newGroupChatName').val();
+            }
             const response = await fetch(url, {
                 method: 'POST',
                 headers: {
@@ -99,7 +102,7 @@ function initNChat()
                     'Accept': 'application/json',
                     'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
                 },
-                body: JSON.stringify({user_id: selectedChatUserIds})
+                body: JSON.stringify({user_id: selectedChatUserIds, chat_name: newChatName})
             });
 
             if (!response.ok) {
@@ -125,12 +128,17 @@ function initNChat()
             if (!$('.nchat-contact-list').find('[data-chat-id="' + data.data.id + '"]').length) {
                 $('.nchat-contact-list').prepend(data.chatContact);
             }
-            $('.nchat-body').html(data.view);
+            // data.data.id
+            if ($('.nchat-popup').length) {
+                openPopupChat(data.data.id, data.view);
+            } else {
+                $('.nchat-body').html(data.view);
+            }
             bootstrap.Modal.getOrCreateInstance(
                 document.getElementById('newChatUserModal')
             ).hide();
 
-            scrollToBottom();
+            // scrollToBottom();
             // ======== Recall / Establish ===============
             // initNChat();
         } catch (error) {
@@ -145,8 +153,25 @@ function initNChat()
     // ========= Open A Chat ==============
     $(document).on('click', '.nchat-opener', async function (e) {
         e.preventDefault();
+        let self = this;
+        let openedChatId = $(this).attr('data-chat-id');
+        let countUnreadMessage = $(self).closest('.nchat-contact-item').find('.unread-chat-count').attr('data-unread-count');
+        decrementTotalUnreadMessage(countUnreadMessage);
+        $(self).closest('.nchat-contact-item').find('.unread-chat-count').attr('data-unread-count', 0).text('');
+        // ==== Prevent Same Opened Chat On Popup =========
+        if ($(self).closest('.nchat-popup').length) {
+            let alreadyOpened = $(self).closest('.nchat-popup').find('#nchatPopupId'+openedChatId);
+            if (alreadyOpened.length) {
+                alreadyOpened.addClass('chat-item-focus').delay(1000).queue(function () {
+                    $(this).removeClass('chat-item-focus').dequeue();
+                });
+                scrollToBottom();
+                return false;
+            }
+        }
+        // ======= Request For Open Chat =========
         showPreloader();
-        let url = $(this).data('url');
+        let url = $(self).data('url');
         try {
             const response = await fetch(url, {
                 headers: {
@@ -174,16 +199,39 @@ function initNChat()
             }
 
             const data = await response.json(); // ✅ wait here
-            $('.nchat-body').html(data.view);
-            $('.nchat-contact-item').removeClass('active')
-            $(this).closest('.nchat-contact-item').addClass('active');
-            $(this).closest('.nchat-contact-item').find('.unread-chat-count').html(data.countUnread > 0 ? `<span>${data.countUnread}</span>` : '');
-            $(this).closest('.nchat-contact-item').find('.unread-chat-count').attr('data-unread-count', data.countUnread > 0 ? `<span>${data.countUnread}</span>` : '');
 
-            // ======== Recall / Establish ===============
+            if ($(self).closest('.nchat-popup').length) {
+
+                // ============ remove one item if over 3 ===========
+                if ($(self).closest('.nchat-popup').find('.nchat-popup-item').length >= 3) {
+                    let selectToRemove = $(self).closest('.nchat-popup').find('.nchat-popup-list').find('.nchat-popup-item').first();
+                    let closableSocketChatId = selectToRemove.find('.nchat-history').data('chat-id');
+                    let closableSocketChatType = selectToRemove.find('.nchat-history').data('chat-type');
+                    closeChatSocket(closableSocketChatId, closableSocketChatType);
+                    selectToRemove.remove();
+                }
+
+
+                // ====== Add New =======
+                $(self).closest('.nchat-popup').find('.nchat-popup-init').removeClass('open').dequeue();
+                openPopupChat(data.chat_id, data.view);
+            } else {
+                if ($('.nchat-body').find('.nchat-history').length) {
+                    let prevChatId = $('.nchat-body').find('.nchat-history').attr('data-chat-id');
+                    let prevChatType = $('.nchat-body').find('.nchat-history').attr('data-chat-type');
+                    closeChatSocket(prevChatId, prevChatType);
+                }
+                $('.nchat-body').html(data.view);
+                $('.nchat-contact-item').removeClass('active');
+                $(self).closest('.nchat-contact-item').addClass('active');
+                $(self).closest('.nchat-contact-item').find('.unread-chat-count').html(data.countUnread > 0 ? `<span>${data.countUnread}</span>` : '');
+                $(self).closest('.nchat-contact-item').find('.unread-chat-count').attr('data-unread-count', data.countUnread > 0 ? `${data.countUnread}` : '');
+            }
+            hidePreloader();
+            initChatChannel(openedChatId);
             scrollToBottom();
-            initChatChannel();
-            // initNChat();
+            enableHistoryBodyScrollEngine();
+
         } catch (error) {
             Swal.fire({
                 title: 'Error!',
@@ -191,8 +239,19 @@ function initNChat()
                 icon: 'error',
                 confirmButtonText: 'Close'
             });
+            hidePreloader();
         }
     });
+    function openPopupChat(chatId, view) {
+        let html = `
+                    <div class="nchat-popup-item" id="nchatPopupId${chatId}">
+                        <div class="nchat-popup-frame">
+                            ${view}
+                        </div>
+                    </div>
+                `;
+        $('.nchat-popup-list').append(html);
+    }
 
     // ========================= Group Info =========================
     $(document).on('click', '.nchat-group-info', async function (e) {
@@ -336,14 +395,14 @@ function initNChat()
 
             const data = await response.json(); // ✅ wait here
 
-            let targetChatContact = $('.nchat-contact-item');
+            let targetChatContact = $('.nchat-contact-item[data-chat-id="'+chat_id+'"]');
             targetChatContact.find('.nchat-group-user-count').text(data.totalUsers);
 
-            let $targetHistory = $('.nchat-history');
+            let $targetHistory = $('.nchat-history[data-chat-id="'+chat_id+'"]');
             $targetHistory.find('.nchat-group-user-count').text(data.totalUsers);
 
             $targetHistory.find('.nchat-history-body').append(`<div class="py-4 text-center">You added ${data.usersNameList} to the group</div>`);
-            scrollToBottom();
+            // scrollToBottom();
             bootstrap.Modal.getOrCreateInstance(
                 document.getElementById('newChatUserAddToGroupModal')
             ).hide();
@@ -449,6 +508,7 @@ initNChat();
 $(document).on('submit', '.nchat-message-form', function (e) {
     e.preventDefault();
     let form = this;
+    let $area = $(form).closest('.nchat-history');
     let url = $(form).attr('action');
     let formData = new FormData(form);
 
@@ -466,8 +526,8 @@ $(document).on('submit', '.nchat-message-form', function (e) {
     xhr.upload.onprogress = function (e) {
         if (e.lengthComputable) {
             const percent = Math.round((e.loaded / e.total) * 100);
-            $('.nchat-upload-progress').removeClass('d-none');
-            $('.nchat-upload-progress .progress-bar')
+            $area.find('.nchat-upload-progress').removeClass('d-none');
+            $area.find('.nchat-upload-progress .progress-bar')
                 .css('width', percent + '%')
                 .text(percent + '%');
         }
@@ -481,8 +541,8 @@ $(document).on('submit', '.nchat-message-form', function (e) {
             $(form).closest('.nchat-history').find('.nchat-history-body').append(data.view);
             $(form).find('.replayable-alert-content').remove();
             resetProgress();
-            scrollToBottom();
             window.refreshChatListThrottled();
+            // scrollToBottom();
             return;
         }
         let message = 'Something went wrong. Please contact your support.';
@@ -493,12 +553,12 @@ $(document).on('submit', '.nchat-message-form', function (e) {
         if (xhr.status === 419) message = 'Session expired or csrf mismatch. Please Refresh the page.';
         if (xhr.status === 404) message = 'Chat not found';
         if (xhr.status === 413) message = 'Content Too Large';
-        $('.nchat-message-sending-error').html(`<i class="ti-alert text-danger"></i> ${message}`);
+        $area.find('.nchat-message-sending-error').html(`<i class="ti-alert text-danger"></i> ${message}`);
         resetProgress();
     };
 
     xhr.onerror = function () {
-        $('.nchat-message-sending-error').html(`<i class="ti-alert text-danger"></i> Something went wrong. Please contact your support.`);
+        $area.find('.nchat-message-sending-error').html(`<i class="ti-alert text-danger"></i> Something went wrong. Please contact your support.`);
         resetProgress();
     };
     xhr.send(formData);
@@ -511,17 +571,63 @@ function resetProgress() {
     $wrap.addClass('d-none');
 }
 
-function scrollToBottom(delay = 1500) {
+function scrollToBottom() {
     $('.nchat-history-body').each(function () {
-        let $chatBody = $(this);
-        if (!$chatBody.length) return;
-        setTimeout(function () {
+        const $chatBody = $(this);
+        const scroll = () => {
             $chatBody.scrollTop($chatBody[0].scrollHeight);
-        }, delay);
+        };
+        // Initial scroll
+        scroll();
+        // Resize observer for content changes
+        const resizeObserver = new ResizeObserver(scroll);
+        resizeObserver.observe($chatBody[0]);
+        // Mutation observer for DOM changes (new messages)
+        const mutationObserver = new MutationObserver((mutations) => {
+            scroll();
+            // Check for newly added images
+            mutations.forEach((mutation) => {
+                mutation.addedNodes.forEach((node) => {
+                    if (node.nodeType === 1) { // Element node
+                        // Find all images in the added content
+                        const $images = $(node).find('img').addBack('img');
+                        $images.each(function() {
+                            const img = this;
+                            // If image is already loaded
+                            if (img.complete) {
+                                scroll();
+                            } else {
+                                // Wait for image to load
+                                $(img).on('load', scroll);
+                            }
+                        });
+                    }
+                });
+            });
+        });
+        mutationObserver.observe($chatBody[0], {
+            childList: true,
+            subtree: true
+        });
     });
 }
 scrollToBottom();
 
+function enableHistoryBodyScrollEngine() {
+    const chatHistoryBodies = document.querySelectorAll('.nchat-history-body');
+    chatHistoryBodies.forEach(function (scrollableItem) {
+        scrollableItem.addEventListener('scroll', (event) => {
+            const activeToggles = scrollableItem.querySelectorAll('[data-bs-toggle="dropdown"].show');
+            activeToggles.forEach(toggleEl => {
+                const instance = bootstrap.Dropdown.getInstance(toggleEl);
+                if (instance) {
+                    instance.hide();
+                }
+            });
+        });
+    });
+}
+enableHistoryBodyScrollEngine();
 
 // ============== Send Reaction On Message ==================
 $(document).on('click', '.message-reaction-btn', async function (e) {
@@ -529,7 +635,7 @@ $(document).on('click', '.message-reaction-btn', async function (e) {
     const reaction = $(this).data('reaction');
     const messageId = $(this).data('message-id');
     const socketId = Echo.socketId?.();
-    let response = await fetch(`nchat/toggle-message-reaction/${messageId}`, {
+    let response = await fetch(`/nchat/toggle-message-reaction/${messageId}`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -675,47 +781,48 @@ $(document).on('keydown', function (e) {
 
 
 
-// ============== Chat Echo Broadcast =================
-
-// ========= Start New Chat ==================
+// ========= New Chat Activated Notify to Other user activated chat contact ==================
 window.Echo.private('new-chat-activated.' + authUserId)
     .listen('.new.chat.activated', e => {
         // If current chat is open, ignore
-        if (e.chat_id === activeChatId) return;
-
+        // if (e.chat_id === activeChatId) return;
         let target = $('.nchat-contact-list');
-        let html = $(e.viewContent);
-        html.find('.unread-chat-count').html('<span>Hi</span>');
-        $(target).prepend(html);
-        window.refreshChatListThrottled();
-    });
-
-// ============= Opened Chat Init Channel ==============
-function initChatChannel() {
-    let chatId = $('.nchat-history').data('chat-id');
-    let chatType = $('.nchat-history').data('chat-type');
-
-    // 1️⃣ Leave previous channel
-    if (activeChatId && activeChatType) {
-        if (activeChatType === 'private') {
-            window.Echo.leave(`private-chat.${activeChatId}`);
+        if (target.find('.nchat-contact-item[data-chat-id="'+e.chat_id+'"]').length) {
+            window.refreshChatListThrottled();
+            return;
         }
-        if (activeChatType === 'presence') {
-            window.Echo.leave(`presence-chat.${activeChatId}`);
-        }
-    }
-
-    // ============== Private =================
-    if (chatType === 'private') {
-        window.Echo.private('private-chat.' + chatId)
-            .listen('.nchat.sent', (e) => {
-                const $message = $(e.viewContent);
-                $message.removeClass('outgoing');
-                $message.find('.nchat-message-read-status').remove();
-                $('.nchat-history-body').append($message);
-                scrollToBottom();
+        fetch(`/nchat/contact/${e.chat_id}`, {
+            headers: {
+                'Accept': 'application/json'
+            }
+        }).then(res => res.json()) // ✅ parse JSON here
+            .then(data => {
+                let html = $(data.viewContent);
+                html.find('.unread-chat-count').html('<span>1</span>');
+                target.prepend(html);
                 window.refreshChatListThrottled();
             });
+    });
+// ============= Opened Chat Init Channel ==============
+function initChatChannel(chatId = null) {
+    if (chatId) {
+        let targetChat = $('.nchat-history[data-chat-id="' + chatId + '"]');
+        let chatType = targetChat.data('chat-type');
+
+
+        // ============== Private =================
+        if (chatType === 'private') {
+            window.Echo.private('private-chat.' + chatId)
+                .listen('.nchat.sent', (e) => {
+                    const $view = $(e.viewContent);
+                    $view.removeClass('outgoing');
+                    $view.find('.nchat-message-read-status').remove();
+                    targetChat.find('.nchat-history-body').append($view);
+                    // scrollToBottom();
+                    focusOpenedChatHistory(chatId);
+                    window.refreshChatListThrottled();
+                });
+        }
 
         // ============= reacted ================
         window.Echo.private('nchat-reaction.' + chatId)
@@ -723,50 +830,82 @@ function initChatChannel() {
                 setReactionToMessage(e.chat_id, e.message_id, e.reaction, e.reacted_by, e.reacted_user_name);
                 window.refreshChatListThrottled();
             });
-    }
 
+        // ========== Presence ==============
+        if (chatType === 'presence') {
+            window.Echo.join(`presence-chat.${chatId}`)
+                // 🔵 When self successfully join
+                .here(users => {
+                    // console.log('Online users:', users);
+                })
 
-    // ========== Presence ==============
-    if (chatType === 'presence') {
-        window.Echo.join(`presence-chat.${chatId}`)
-            // 🔵 When YOU successfully join
-            .here(users => {
-                console.log('Online users:', users);
-            })
+                // 🟢 When SOMEONE joins
+                // .joining(user => {
+                //     showAlert(`${user.name} joined the chat`);
+                // })
 
-            // 🟢 When SOMEONE joins
-            // .joining(user => {
-            //     showAlert(`${user.name} joined the chat`);
-            // })
+                // 🔴 When SOMEONE leaves
+                // .leaving(user => {
+                //     showAlert(`${user.name} left the chat`);
+                // })
+                .listen('.nchat.sent', e => {
+                    const $message = $(e.viewContent);
+                    $message.removeClass('outgoing');
+                    targetChat.find('.nchat-history-body').append($message);
+                    focusOpenedChatHistory(chatId);
+                    // scrollToBottom();
+                    window.refreshChatListThrottled();
+                });
 
-            // 🔴 When SOMEONE leaves
-            // .leaving(user => {
-            //     showAlert(`${user.name} left the chat`);
-            // })
-            .listen('.nchat.sent', e => {
-                const $message = $(e.viewContent);
-                $message.removeClass('outgoing');
-                $('.nchat-history-body').append($message);
-                scrollToBottom();
-                window.refreshChatListThrottled();
-            });
+            function showAlert(text) {
+                const alert = $(`
+                    <div class="alert alert-success chat-alert">
+                        ${text}
+                    </div>
+                `);
 
-        function showAlert(text) {
-            const alert = $(`
-            <div class="alert alert-success chat-alert">
-                ${text}
-            </div>
-        `);
-
-            $('.nchat-history-footer').append(alert);
-
-            setTimeout(() => {
-                alert.fadeOut(300, () => alert.remove());
-            }, 3000);
+                $('.nchat-history-footer').append(alert);
+                setTimeout(() => {
+                    alert.fadeOut(300, () => alert.remove());
+                }, 3000);
+            }
         }
+    } else {
+        console.log('No chat id found');
     }
 }
 
+// ======= Notification for chat globally activated =========
+window.Echo.private('chat-notification-user.' + authUserId)
+    .listen('.nchat.notification', e => {
+        setChatContactUnreadCount(e.chat_id);
+        if ($('.nchat-history[data-chat-id="'+e.chat_id+'"]').length == 0) {
+            incrementTotalUnreadMessage(1);
+        }
+
+        window.refreshChatListThrottled();
+    });
+// =============== Reset / Stop A Close Chat Socket ====================
+function closeChatSocket(chatId, chatType) {
+    // 1️⃣ Leave channel
+    if (chatId && chatType) {
+        if (chatType === 'private') {
+            window.Echo.leave(`private-chat.${chatId}`);
+        }
+        if (chatType === 'presence') {
+            window.Echo.leave(`presence-chat.${chatId}`);
+        }
+    }
+    if (chatId) {
+        window.Echo.leave('nchat-reaction.' + chatId);
+    }
+    // setTimeout(() => {
+    //     console.log(window.Echo.connector.channels);
+    // }, 0);
+}
+
+
+// ===============
 function setReactionToMessage(chat_id, message_id, reaction, reacted_by, reacted_user_name) {
     let parent = $('.nchat-message[data-message-id="'+message_id+'"]').find('.nchat-message-reactions');
     let targetChild = parent.find('.message-reacted[data-user-id="'+reacted_by+'"]');
@@ -777,18 +916,13 @@ function setReactionToMessage(chat_id, message_id, reaction, reacted_by, reacted
     }
 }
 
-// ======= Notification for chat =========
-window.Echo.private('chat-notification-user.' + authUserId)
-    .listen('.nchat.notification', e => {
-        setChatContactUnreadCount(e.chat_id);
-        window.refreshChatListThrottled();
-    });
-
 function setChatContactUnreadCount(chatId) {
     let $targetUnreadCounter = $('.nchat-contact-item[data-chat-id="'+chatId+'"]').find('.unread-chat-count');
-    if (activeChatId == chatId) {
+    let openedItem = $('.nchat-history[data-chat-id="'+chatId+'"]');
+    if (openedItem.length) {
         $targetUnreadCounter.attr('data-unread-count', 0);
         $targetUnreadCounter.text('');
+        focusOpenedChatHistory(chatId);
     } else {
         let $current = parseInt($targetUnreadCounter.attr('data-unread-count'));
         $current = Number.isFinite($current) ? $current : 0;
@@ -796,7 +930,19 @@ function setChatContactUnreadCount(chatId) {
         $targetUnreadCounter.attr('data-unread-count', $total);
         $targetUnreadCounter.html(`<span>${$total}</span>`);
     }
+
+    let totalCount = 0;
+    $('.total-unread-count').html('<span>'+totalCount+'</span>');
 }
+function focusOpenedChatHistory(chatId) {
+    let openedItem = $('.nchat-history[data-chat-id="'+chatId+'"]');
+    openedItem.addClass('focus');
+}
+
+$(document).on('click', '.nchat-history', function () {
+   $(this).removeClass('focus');
+   fetch('/nchat/');
+});
 
 // ============== NChat =================
 $(document).on('click', '.reply-message', function (e) {
@@ -914,3 +1060,79 @@ function hidePreloader(target = null) {
     let selector = target ? $(target) : $('.preloader');
     selector.removeClass('show');
 }
+
+
+// ============== Popup =======================
+async function initNchatPopup() {
+    let url = window.chatJsonListUrl;
+    try {
+        const response = await fetch(url, {
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+            }
+        });
+        if (!response.ok) {
+            throw new Error(response.message);
+        }
+        const data = await response.json(); // wait here
+        $('.nchat-popup-init').html(data.viewContent);
+
+        incrementTotalUnreadMessage(data.totalUnreadChatCount);
+
+
+    } catch (error) {
+        console.error('ERROR Retrieve Chat: ', error);
+    }
+}
+initNchatPopup();
+
+function incrementTotalUnreadMessage(value = 0) {
+    value = parseInt(value);
+    if (Number.isInteger(value)) {
+        totalUnreadMessage = totalUnreadMessage + value;
+        setUnreadMessageValueToCounter(totalUnreadMessage);
+    }
+}
+
+function decrementTotalUnreadMessage(value = 0) {
+    value = parseInt(value);
+    if (Number.isInteger(value)) {
+        totalUnreadMessage = totalUnreadMessage - value;
+        setUnreadMessageValueToCounter(totalUnreadMessage);
+    }
+}
+
+function setUnreadMessageValueToCounter(value) {
+    $('.total-unread-message').html('<span>'+ value+'</span>');
+    if (value === 0) {
+        $('.total-unread-message').html('');
+    }
+}
+
+
+$(document).on('click', '.nchat-popup-toggler', function (e) {
+    e.preventDefault();
+    $('.nchat-popup-init').stop().toggleClass('open');
+});
+
+$(document).on('click', '.nchat-chat-closer', function (e) {
+    e.preventDefault();
+    let chatId = $(this).data('chat-id');
+    let chatType = $(this).data('chat-type');
+
+    // =========== Close / Leave Socket ===========
+    closeChatSocket(chatId, chatType);
+
+    $(this).closest('.nchat-body').html(`
+        <div class="nchat-history">
+            <div class="h-100 d-flex flex-column justify-content-center align-items-center">
+                <div class="text-center">
+                    <h3>Welcome to Norban Chat</h3>
+                    <p>Select a message or start <a href="javascript:void(0)" data-url="{{route('nchat.users')}}" class="start-new-chat" data-bs-toggle="tooltip" title="New chat">new chat</a></p>
+                </div>
+            </div>
+        </div>
+    `);
+    $(this).closest('.nchat-popup-item').remove();
+});

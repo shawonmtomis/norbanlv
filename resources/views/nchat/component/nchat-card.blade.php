@@ -5,11 +5,7 @@
             @include('nchat.component.nchat-filter-user')
         </div>
         <div class="nchat-aside-body">
-            <ul class="nchat-contact-list">
-                @foreach($chats as $chat)
-                    @include('nchat.component.nchat-contact', ['chat' => $chat])
-                @endforeach
-            </ul>
+            @include('nchat.component.nchat-contact-list')
         </div>
         <div class="nchat-inside-footer"></div>
     </div>

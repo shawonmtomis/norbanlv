@@ -48,7 +48,7 @@ class Chat extends Model
 
     public function lastMessage()
     {
-        return $this->hasOne(ChatMessage::class)->orderBy('created_at', 'desc');
+        return $this->hasOne(ChatMessage::class)->latestOfMany();
     }
 
     public function unreadMessages()

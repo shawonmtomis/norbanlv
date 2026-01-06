@@ -25,7 +25,7 @@
                         </div>
                     </div>
                 </div>
-                <a href="javascript:void(0)" data-url="{{route('nchat.open', [$chat->id])}}" class="nchat-opener nchat-overlay-element"></a>
+                <a href="javascript:void(0)" data-url="{{route('nchat.open', [$chat->id])}}" data-chat-id="{{$chat->id}}" class="nchat-opener nchat-overlay-element"></a>
             @else
                 <div class="nchat-contact">
                     <div class="nchat-avatar-group">
@@ -55,7 +55,7 @@
 
                     </div>
                 </div>
-                <a href="javascript:void(0)" data-url="{{route('nchat.open', [$chat->id])}}" class="nchat-opener nchat-overlay-element"></a>
+                <a href="javascript:void(0)" data-url="{{route('nchat.open', [$chat->id])}}" data-chat-id="{{$chat->id}}" class="nchat-opener nchat-overlay-element"></a>
            @endif
         </div>
     </li>

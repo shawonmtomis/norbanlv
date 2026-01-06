@@ -18,13 +18,15 @@ class NewChatActivated implements ShouldBroadcast
     /**
      * Create a new event instance.
      */
-    public $userId;
-    public $chat;
-    public $viewContent;
-    public function __construct($userId, $chatContactView)
+    public int $chatId;
+    public array $userIds;
+    public int $senderId;
+
+    public function __construct(int $chatId, array $userIds, int $senderId)
     {
-        $this->userId = $userId;
-        $this->viewContent = $chatContactView;
+        $this->chatId   = $chatId;
+        $this->userIds  = $userIds;
+        $this->senderId = $senderId;
     }
 
     /**
@@ -34,9 +36,10 @@ class NewChatActivated implements ShouldBroadcast
      */
     public function broadcastOn(): array
     {
-        return [
-            new PrivateChannel('new-chat-activated.'.$this->userId),
-        ];
+        return collect($this->userIds)
+            ->filter(fn ($id) => $id !== $this->senderId)
+            ->map(fn ($id) => new PrivateChannel("new-chat-activated.".$id))
+            ->toArray();
     }
 
     public function broadcastAs(): string
@@ -47,8 +50,7 @@ class NewChatActivated implements ShouldBroadcast
     public function broadcastWith(): array
     {
         return [
-            'userId' => $this->userId,
-            'viewContent' => $this->viewContent,
+            'chat_id' => $this->chatId,
         ];
     }
 }

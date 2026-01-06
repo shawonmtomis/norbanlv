@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\View as ViewFacade;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Foundation\Validation\ValidatesRequests;
 use Illuminate\Http\RedirectResponse;
@@ -11,7 +12,6 @@ use Illuminate\Routing\Redirector;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
-
 class RoutingController extends BaseController
 {
     use AuthorizesRequests, ValidatesRequests;
@@ -33,6 +33,9 @@ class RoutingController extends BaseController
      */
     public function root(Request $request, $first): View
     {
+        if (!ViewFacade::exists($first)) {
+            abort(404);
+        }
         return view($first);
     }
 
@@ -102,7 +105,7 @@ class RoutingController extends BaseController
             return view($first . '.' . $second, compact(
                 'totalStyles',
                 'totalNoOfStyles',
-                'totalOrderQty', 
+                'totalOrderQty',
                 'totalFobValue',
                 'totalSampleYarn',
                 'totalBulkYarn',

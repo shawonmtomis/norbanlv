@@ -18,12 +18,14 @@ class NChatNotification implements ShouldBroadcast
      * Create a new event instance.
      */
     public $chat_id;
-    public $user_id;
+    public $user_ids;
+    public $sender_id;
     public $notification_type;
     public function __construct(array $chatNotification, $notificationType = 'general')
     {
-        $this->user_id = $chatNotification['user_id'];
         $this->chat_id = $chatNotification['chat_id'];
+        $this->sender_id = isset($chatNotification['sender_id']) ? $chatNotification['sender_id'] : auth()->user()->id;
+        $this->user_ids = isset($chatNotification['user_ids']) ? (array) $chatNotification['user_ids'] : [];
         $this->notification_type = $notificationType;
     }
 
@@ -34,9 +36,10 @@ class NChatNotification implements ShouldBroadcast
      */
     public function broadcastOn(): array
     {
-        return [
-            new PrivateChannel('chat-notification-user.'.$this->user_id),
-        ];
+        return collect($this->user_ids)
+            ->filter(fn ($id) => $id != $this->sender_id)
+            ->map(fn ($id) => new PrivateChannel('chat-notification-user.'.$id))
+            ->toArray();
     }
 
 
@@ -47,9 +50,8 @@ class NChatNotification implements ShouldBroadcast
 
     public function broadcastWith(): array
     {
-        $data['notification_type'] = $this->notification_type;
-        $data['user_id'] = $this->user_id;
-        $data['chat_id'] = $this->chat_id;
-        return $data;
+        return [
+            'chat_id' => $this->chat_id,
+        ];
     }
 }
