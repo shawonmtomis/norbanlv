@@ -2,7 +2,9 @@ body {
     font-family: "Inter", system-ui, -apple-system, sans-serif !important;
 }
 
-
+.w-100px {
+    width: 100px !important;
+}
 .min-w-200 {
     min-width: 200px !important;
 }
@@ -66,4 +68,43 @@ body {
 }
 @keyframes l27 {
     100% {transform: rotate(1turn)}
+}
+
+
+/*============= File Previewer ================*/
+.file-preview-area {
+    cursor: pointer;
+}
+.file-preview-area-image {
+    display: none;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 50%;
+}
+.file-preview-area.uploaded .file-preview-area-image {
+    display: block;
+}
+.file-preview-area-icons {
+    display: flex;
+    display: -webkit-flex;
+    flex-direction: column;
+    -webkit-flex-direction: column;
+    justify-content: center;
+    -webkit-justify-content: center;
+    align-items: center;
+    -webkit-align-items: center;
+}
+
+.file-preview-area-icons i {
+    font-size: 24px;
+}
+
+.file-preview-area.uploaded .file-preview-area-icons {
+    display: none;
+}
+
+.file-preview-area .file-selector-input {
+    display: none;
 }

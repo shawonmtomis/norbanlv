@@ -53,8 +53,12 @@
             </button>
 
             <div class="dropdown-menu shadow p-2">
-                <a href="#" data-message-id="{{$message->id}}" class="dropdown-item px-2 fs-4 reply-message"><i class="bi bi-reply text-primary fs-3 me-1"></i> Reply</a>
-
+                <a href="#" data-message-id="{{$message->id}}" class="dropdown-item px-2 reply-message"><i class="bi bi-reply text-primary fs-4 me-1"></i> Reply</a>
+                @if($message->pinedMessage)
+                    <a href="#" data-url="{{route('nchat.toggle.message.pin', $message->id)}}" data-message-id="{{$message->id}}" class="dropdown-item px-2 toggle-message-pin pined">Unpin message</a>
+                @else
+                    <a href="#" data-url="{{route('nchat.toggle.message.pin', $message->id)}}" data-message-id="{{$message->id}}" class="dropdown-item px-2 toggle-message-pin">Pin message</a>
+                @endif
 
                 <div class="reaction-row px-2 pt-2 pb-1">
                     @foreach(emojiList() as $emoji)

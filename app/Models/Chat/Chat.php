@@ -13,6 +13,10 @@ class Chat extends Model
         'is_group',
         'type',
         'chat_name',
+        'chat_group_image',
+        'chat_group_image_path',
+        'mime_type',
+        'disk',
         'created_by',
     ];
 //    type = 'private', 'presence', 'public'
@@ -58,5 +62,20 @@ class Chat extends Model
             ->whereDoesntHave('readUsers', function ($q) {
                 $q->where('user_id', auth()->user()->id);
             });
+    }
+
+    public function pinedMessages()
+    {
+        return $this->messages()
+            ->join(
+                'chat_message_pineds',
+                'chat_message_pineds.chat_message_id',
+                '=',
+                'chat_messages.id'
+            )
+            ->where('chat_message_pineds.pined_by', auth()->id())
+            ->orderBy('chat_message_pineds.pined_at', 'asc')
+            ->select('chat_messages.*')
+            ->with('pinedMessage');
     }
 }

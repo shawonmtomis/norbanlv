@@ -5,6 +5,7 @@ namespace App\Models\Chat;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class ChatMessage extends Model
 {
@@ -51,6 +52,10 @@ class ChatMessage extends Model
         }
         // Sender
         return $reads->where('user_id', '!=', $authId)->isNotEmpty();
+    }
+
+    public function pinedMessage() {
+        return $this->hasOne(ChatMessagePined::class, 'chat_message_id', 'id')->where('pined_by', auth()->id());
     }
 
 }

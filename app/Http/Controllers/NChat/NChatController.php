@@ -11,12 +11,14 @@ use App\Http\Controllers\Controller;
 use App\Models\Chat\Chat;
 use App\Models\Chat\ChatMessage;
 use App\Models\Chat\ChatMessageAttachment;
+use App\Models\Chat\ChatMessagePined;
 use App\Models\Chat\ChatMessageReaction;
 use App\Models\Chat\ChatMessageRead;
 use App\Models\Chat\ChatUser;
 use App\Models\User;
 use App\Services\Chat\ChatService;
 use Carbon\Carbon;
+use http\Message;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -160,6 +162,20 @@ class NChatController extends Controller
         return response()->json([
             'status' => 'success',
             'data' => $chat,
+        ]);
+    }
+    public function updateChatInfoImage(Request $request, ChatService $chatService, $chat_id)
+    {
+        $chat = Chat::find($chat_id);
+        if (!$chat) {
+            abort(404, 'Chat not found');
+        }
+        $file = $chatService->storeChatGroupImage($request, $chat);
+        $chat->save();
+        return response()->json([
+            'status' => 'success',
+            'chat_id' => $chat->id,
+            'image' => asset("storage/".$file),
         ]);
     }
 
@@ -358,6 +374,49 @@ class NChatController extends Controller
             'user_id' => $userId,
             'reaction' => $reacted,
         ]);
+
+    }
+
+    public function toggleMessagePin($messageId)
+    {
+        $userId = auth()->id();
+        $message = ChatMessage::find($messageId);
+
+        if (!$message) {
+            abort(404, 'Message could not be found');
+        }
+        $pined = ChatMessagePined::where('chat_message_id', $messageId)->where('pined_by', $userId)->first();
+        if ($pined) {
+            $pined->delete();
+            return response()->json([
+                'status' => 'success',
+                'pined_message_id' => $messageId,
+                'pined' => false,
+            ], 200);
+        } else {
+            $pined = new ChatMessagePined();
+            $pined->chat_message_id = $messageId;
+            $pined->pined_by = $userId;
+            $pined->pined_at = Carbon::now();
+            $pined->save();
+            $view = view('nchat.component.chat-history.pined-message', ['pinedMessage' => $message])->render();
+
+            $chat = Chat::with('messages')->whereHas('messages', function ($query) {
+                $query->whereHas('pinedMessage');
+            })->find($message->chat_id);
+
+            $pinedMessagesIds =  $chat?->pinedMessages->pluck('id')->toArray() ?? [];
+
+            if (count($pinedMessagesIds) > 5) {
+                ChatMessagePined::whereIn('chat_message_id', $pinedMessagesIds)->limit(count($pinedMessagesIds) - 5)->delete();
+            }
+            return response()->json([
+                'status' => 'success',
+                'viewContent' => $view,
+                'pined_message_id' => $messageId,
+                'pined' => true,
+            ], 200);
+        }
 
     }
 

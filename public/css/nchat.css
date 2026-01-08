@@ -77,6 +77,7 @@
     -webkit-flex-direction: column;
     justify-content: center;
     align-items: center;
+    border: 1px solid #dddddd;
     border-radius: 50%;
     -webkit-border-radius: 50%;
     background-color: #DDF6E8;
@@ -102,9 +103,11 @@
     flex-direction: column;
     -webkit-flex-direction: column;
     height: 100%;
+    background-image: url("chat-bg.png");
 }
 .nchat-history >* {
     padding: var(--nchat-inside-padding);
+    background-color: #ffffff;
 }
 .nchat-history-header {
     border-bottom: 1px solid #eeeeee;
@@ -112,12 +115,27 @@
 .nchat-history-body {
     position: relative;
     -webkit-flex-grow: 1;
-    background-color: #f3f3f3;
-    background-blend-mode: screen;
     flex-grow: 1;
     min-height: 0;
     overflow-y: auto;
+    z-index: 1;
+    background-color: rgba(200, 200, 200, .9);
 }
+
+/*.nchat-history-body::before {*/
+/*    content: "";*/
+/*    position: absolute;*/
+/*    top: 0;*/
+/*    left: 0;*/
+/*    width: 100%;*/
+/*    height: 100%;*/
+/*    object-fit: cover;*/
+/*    inset: 0;*/
+/*    background-image: url("chat-bg.png");*/
+/*    background-repeat: repeat;*/
+/*    opacity: .05;*/
+/*    z-index: -1;*/
+/*}*/
 
 .nchat-history-footer {
     border-top: 1px solid #eeeeee;
@@ -216,6 +234,9 @@
     color: #000000;
 }
 
+.reaction-row span {
+    font-size: 16px;
+}
 
 /*====== add-nchat-group-user =========*/
 /*.add-nchat-group-user {*/
@@ -660,4 +681,71 @@ img.nchat-message-image {
     color: #000000;
     font-weight: 600;
     font-size: 13px;
+}
+
+.pined-messages-group {
+    position: relative;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: auto;
+    z-index: 100;
+    background-color: #f0f0f0;
+    box-shadow: 0 2px 2px rgba(0, 0, 0, .2);
+    padding: 0 1rem;
+    display: flex;
+    display: -webkit-flex;
+}
+.pined-messages-group.collapsed {
+    display: none;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+}
+
+.pined-message {
+    display: flex;
+    display: -webkit-flex;
+    padding: .25rem .5rem;
+    margin-top: .25rem;
+    margin-bottom: .25rem;
+    cursor: pointer;
+    animation-name: fadeIn;
+    animation-iteration-count: 1;
+    animation-duration: .5s;
+}
+.pined-message:not(.active) {
+    display: none;
+}
+
+
+.toggle-message-pin {
+    position: relative;
+    display: inline-flex;
+    display: -webkit-flex;
+}
+.toggle-message-pin::before {
+    content: "\F4ED";
+    font-family: "bootstrap-icons";
+    position: relative;
+    display: inline-block;
+    margin-right: 12px;
+    font-size: 16px;
+}
+
+.toggle-message-pin.pined::before {
+    content: "\F4EC";
+    color: #ffc107;
+}
+
+
+.pined-message-expander {
+    border: none;
+    background-color: transparent;
+    font-size: 18px;
+    display: inline-block;
+    padding: 4px;
 }

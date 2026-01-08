@@ -118,6 +118,7 @@ export default defineConfig({
                 'resources/js/pages/datatables-show-hide-columns.js',
                 'public/plugins/select2/select2.min.js',
                 'public/js/select2-config.js',
+                'public/js/global.js',
                 'public/js/pages/nchat.js',
 
                 //css

@@ -8,6 +8,7 @@
 
 <!-- App js (Vite bundle) -->
 @vite('resources/js/app.js')
+@vite('public/js/global.js')
 
 @stack('js')
 <!-- Page-level scripts -->

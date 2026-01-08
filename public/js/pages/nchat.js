@@ -126,7 +126,10 @@ function initNChat()
             const data = await response.json(); // ✅ wait here
 
             if (!$('.nchat-contact-list').find('[data-chat-id="' + data.data.id + '"]').length) {
-                $('.nchat-contact-list').prepend(data.chatContact);
+                let contactHtml = $(data.chatContact);
+                $('.nchat-contact-item').removeClass('active');
+                contactHtml.addClass('active')
+                $('.nchat-contact-list').prepend(contactHtml);
             }
             // data.data.id
             if ($('.nchat-popup').length) {
@@ -294,45 +297,64 @@ function initNChat()
     });
 
 
-
-    $(document).on('submit', '.nchat-update-name-form', function (e) {
+    $(document).on('submit', '.nchat-update-chat-info', async function (e) {
         e.preventDefault();
         $('.nchat-name-form-error').text('');
         let form = this;
         let url = $(form).attr('action');
         let formData = new FormData(form);
-        const xhr = new XMLHttpRequest();
-        xhr.open('POST', url, true);
-        xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
-        xhr.setRequestHeader('Accept', 'application/json');
+        try {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                },
+                body: formData
+            });
 
-        xhr.onload = function () {
-            if (xhr.status === 200) {
-                const {data} = JSON.parse(xhr.responseText);
-                let $targetItem = $('.nchat-contact-item[data-chat-id="'+data.id+'"]');
-                $targetItem.find('.nchat-contact-name').text(data.chat_name);
-                let $targetOpenedItem = $('.nchat-history[data-chat-id="'+data.id+'"]');
-                $targetOpenedItem.find('.nchat-contact-name').text(data.chat_name);
-                $('.nchat-name-form-error').html(`<i class="ti-alert success"></i> Save successfully`);
-                $(form).closest('.nchat-group-details').find('.nchat-group-name').text(data.chat_name);
-                return;
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.message);
             }
-            let message = 'Something went wrong. Try after sometimes.';
-            if (xhr.status === 400 || xhr.status === 422) {
-                message = JSON.parse(xhr.responseText).message;
-            }
-            if (xhr.status === 401) message = 'You are not authorized. Please login.';
-            if (xhr.status === 419) message = 'Session expired or csrf mismatch. Please Refresh the page.';
-            if (xhr.status === 404) message = 'Chat not found';
-            if (xhr.status === 413) message = 'Content Too Large';
-            $('.nchat-name-form-error').html(`<i class="ti-alert text-danger"></i> ${message}`);
-            resetProgress();
-        };
-        xhr.onerror = function () {
+            let responseJson = await response.json();
+            const {data} = responseJson;
+            let $targetItem = $('.nchat-contact-item[data-chat-id="'+data.id+'"]');
+            $targetItem.find('.nchat-contact-name').text(data.chat_name);
+            let $targetOpenedItem = $('.nchat-history[data-chat-id="'+data.id+'"]');
+            $targetOpenedItem.find('.nchat-contact-name').text(data.chat_name);
+            $('.nchat-name-form-error').html(`<i class="ti-alert success"></i> Save successfully`);
+            $(form).closest('.nchat-group-details').find('.nchat-group-name').text(data.chat_name);
+        } catch (error) {
             $('.nchat-name-form-error').html(`<i class="ti-alert text-danger"></i> Something went wrong. Try after sometimes.`);
-            resetProgress();
-        };
-        xhr.send(formData);
+        }
+    });
+
+
+    $(document).on('change', '.upload-chat-image', async function (e) {
+        e.preventDefault();
+        let form = $(this).closest('form');
+        let url = $(form).attr('action');
+        let formData = new FormData(form[0]);
+        try {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                },
+                body: formData
+            });
+            let responseJson = await response.json();
+            $('.nchat-contact-item[data-chat-id="'+responseJson.chat_id+'"]').find('.nchat-avatar-group').html(`
+                <img src="${responseJson.image}" alt="Avatar" class="nchat-avatar nchat-avatar-md">
+            `);
+            $('.nchat-history[data-chat-id="'+responseJson.chat_id+'"]').find('.nchat-avatar-group').html(`
+                <img src="${responseJson.image}" alt="Avatar" class="nchat-avatar nchat-avatar-md">
+            `);
+        } catch (error) {
+            console.log(error);
+        }
     });
 
 
@@ -615,15 +637,49 @@ scrollToBottom();
 
 function enableHistoryBodyScrollEngine() {
     const chatHistoryBodies = document.querySelectorAll('.nchat-history-body');
-    chatHistoryBodies.forEach(function (scrollableItem) {
-        scrollableItem.addEventListener('scroll', (event) => {
-            const activeToggles = scrollableItem.querySelectorAll('[data-bs-toggle="dropdown"].show');
+    chatHistoryBodies.forEach(scrollableItem => {
+        let startScrollTop = null;
+        let isWheelActive = false;
+        scrollableItem.addEventListener('wheel', () => {
+            // capture position when wheel starts
+            if (!isWheelActive) {
+                startScrollTop = scrollableItem.scrollTop;
+                isWheelActive = true;
+            }
+            const diff = Math.abs(scrollableItem.scrollTop - startScrollTop);
+            if (diff < 50) return;
+            // reset after trigger
+            isWheelActive = false;
+            startScrollTop = null;
+
+            const activeToggles = scrollableItem.querySelectorAll(
+                '[data-bs-toggle="dropdown"].show'
+            );
+
             activeToggles.forEach(toggleEl => {
                 const instance = bootstrap.Dropdown.getInstance(toggleEl);
-                if (instance) {
-                    instance.hide();
-                }
+                if (instance) instance.hide();
             });
+        });
+
+        // reset when wheel ends (important!)
+        scrollableItem.addEventListener('mouseleave', () => {
+            isWheelActive = false;
+            startScrollTop = null;
+        });
+
+        // ⌨️ Keyboard arrow scroll
+        scrollableItem.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                const activeToggles = scrollableItem.querySelectorAll(
+                    '[data-bs-toggle="dropdown"].show'
+                );
+
+                activeToggles.forEach(toggleEl => {
+                    const instance = bootstrap.Dropdown.getInstance(toggleEl);
+                    if (instance) instance.hide();
+                });
+            }
         });
     });
 }
@@ -663,6 +719,86 @@ $(document).on('click', '.message-reaction-btn', async function (e) {
     }
 });
 
+$(document).on('click', '.toggle-message-pin', async function (e) {
+    e.preventDefault();
+    let self = this;
+    let messageId = $(this).data('message-id');
+    let url = $(this).data('url');
+    const response = await fetch(url, {headers: {'Accept': 'application/json'}});
+    if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message);
+    }
+    const data = await response.json();
+    let targetTo = $(self).closest('.nchat-history').find('.pined-messages-group');
+    let targetToList = targetTo.find('.pined-message-list');
+    let targetItems = targetToList.find('.pined-message');
+    let counter = targetTo.find('.pined-message-counter');
+    let count = targetItems.length;
+    count = parseInt(count);
+    if (data.pined) {
+        count = count +  1;
+        counter.attr('data-count', count).text(count);
+        targetItems.removeClass('active');
+        let appendablePinedMessage = $(data.viewContent);
+        appendablePinedMessage = appendablePinedMessage.addClass('active');
+        targetToList.append(appendablePinedMessage);
+        targetTo.removeClass('collapsed');
+        $('.toggle-message-pin[data-message-id="'+data.pined_message_id+'"]').addClass('pined').text('Unpin message');
+    } else {
+        count = count -  1;
+        counter.attr('data-count', count).text(count);
+        let removablePinedMessage = targetTo.find('.pined-message[data-message-id="'+data.pined_message_id+'"]');
+        let hasActive = removablePinedMessage.hasClass('active');
+        removablePinedMessage.remove();
+        if (hasActive) {
+            targetToList.find('.pined-message').last().addClass('active');
+        }
+        if (count <= 0) {
+            targetTo.addClass('collapsed');
+        }
+        $('.toggle-message-pin[data-message-id="'+data.pined_message_id+'"]').removeClass('pined').text('Pin message');
+    }
+    let updatedItems = targetToList.find('.pined-message');
+    if (updatedItems.length > 5) {
+        let items = targetItems.slice(0, updatedItems.length - 5);
+        $(items).each(function () {
+            let removableId = $(this).data('message-id');
+            $(self).closest('.nchat-history').find('.nchat-message[data-message-id="'+removableId+'"]').find('.toggle-message-pin').removeClass('pined').text('Pin message');
+        });
+        targetItems.slice(0, updatedItems.length - 5).remove();
+    }
+    counter.attr('data-count', targetToList.find('.pined-message').length).text(targetToList.find('.pined-message').length);
+});
+$(document).on('click', '.pined-message', function (e) {
+    e.preventDefault();
+    let messageId = $(this).data('message-id');
+    let targetTo = $(this).closest('.pined-message-list');
+    let targetItems = targetTo.find('.pined-message');
+    let index = $(this).index();
+    targetItems.removeClass('active');
+    let activeTo;
+    if (index < targetItems.length - 1)
+    {
+        activeTo = $(targetItems[index + 1]);
+    } else {
+        activeTo = $(targetItems[0]);
+    }
+    $(activeTo).addClass('active');
+    let targetParent = $(this).closest('.nchat-history').find('.nchat-history-body');
+    let scrollTo = targetParent.find('.nchat-message[data-message-id="'+messageId+'"]');
+    // Calculate relative position
+    let containerTop = targetParent.offset().top;
+    let elementTop = scrollTo.offset().top;
+    let currentScroll = targetParent.scrollTop();
+    let targetScroll = currentScroll + (elementTop - containerTop);
+    targetParent.animate({
+        scrollTop: targetScroll - 50
+    }, 200);
+    scrollTo.addClass('focus-message').delay(1000).queue(function () {
+        $(this).removeClass('focus-message').dequeue();
+    });
+});
 
 
 
@@ -941,7 +1077,6 @@ function focusOpenedChatHistory(chatId) {
 
 $(document).on('click', '.nchat-history', function () {
    $(this).removeClass('focus');
-   fetch('/nchat/');
 });
 
 // ============== NChat =================
@@ -964,12 +1099,18 @@ $(document).on('click', '.reply-message', function (e) {
 $(document).on('click', '.reply-to-message-content-text', function (e) {
     e.preventDefault();
     let targetId = $(this).data('reply-to-message-id');
-    let target = $('.nchat-message[data-message-id="'+targetId+'"]');
+    let scrollTo = $('.nchat-message[data-message-id="'+targetId+'"]');
     let targetParent = $(this).closest('.nchat-history-body');
+    // Calculate relative position
+    let containerTop = targetParent.offset().top;
+    let elementTop = scrollTo.offset().top;
+    let currentScroll = targetParent.scrollTop();
+    let targetScroll = currentScroll + (elementTop - containerTop);
     targetParent.animate({
-        scrollTop: target.offset().top
-    }, 300);
-    target.addClass('focus-message').delay(3000).queue(function () {
+        scrollTop: targetScroll - 50
+    }, 200);
+
+    scrollTo.addClass('focus-message').delay(1000).queue(function () {
        $(this).removeClass('focus-message').dequeue();
     });
 });

@@ -2,6 +2,7 @@
 
 namespace App\Services\Chat;
 
+use App\Helpers\GdImageHelper;
 use App\Models\Chat\Chat;
 use App\Models\Chat\ChatMessage;
 use App\Models\Chat\ChatMessageRead;
@@ -11,6 +12,8 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class ChatService {
 
@@ -182,4 +185,84 @@ class ChatService {
         return true;
     }
 
+//    public function storeChatGroupImage($request, $chat)
+//    {
+//        if (!$chat) {
+//            abort(404, 'Chat not found');
+//        }
+//        $file = $request->file('chat_group_image');
+//        if (!$file) {
+//            return false;
+//        }
+//        DB::beginTransaction();
+//        try {
+//            // Delete old image if exists
+//            if ($chat->chat_group_image_path) {
+//                Storage::disk('private')->delete($chat->chat_group_image_path);
+//            }
+//            $year = Carbon::parse($chat->created_at)->year;
+//            $path = $file->store('chat/' . $year, 'private');
+//            $chat->update([
+//                'chat_group_image' => $file->getClientOriginalName(),
+//                'chat_group_image_path' => $path,
+//                'mime_type' => $file->getMimeType(),
+//                'disk' => 'private',
+//            ]);
+//            DB::commit();
+//            return $path;
+//        } catch (\Throwable $e) {
+//            DB::rollBack();
+//            if (isset($path)) {
+//                Storage::disk('private')->delete($path);
+//            }
+//            throw $e;
+//        }
+//    }
+
+    public function storeChatGroupImage($request, $chat)
+    {
+        if (!$chat) {
+            abort(404, 'Chat not found');
+        }
+        $file = $request->file('chat_group_image');
+        if (!$file) {
+            return false;
+        }
+        DB::beginTransaction();
+        try {
+            // Capture metadata BEFORE store
+            $originalName = $file->getClientOriginalName();
+            $mimeType = $file->getMimeType();
+            // Delete old image if exists
+            if ($chat->chat_group_image_path) {
+                Storage::disk('public')->delete($chat->chat_group_image_path);
+            }
+            $year = Carbon::parse($chat->created_at)->year;
+            // Store in: storage/app/public/chat/{year}
+//            $path = $file->store('chat/' . $year, 'public');
+            $path = 'chat/'.$year.'/'.strtolower(Str::random(32)).time().'.'.$file->getClientOriginalExtension();
+            GdImageHelper::resize(
+                $file->getRealPath(),
+                storage_path('app/public/'.$path),
+                160,
+                512
+            );
+
+
+            $chat->update([
+                'chat_group_image' => $originalName,
+                'chat_group_image_path' => $path,
+                'mime_type' => $mimeType,
+                'disk' => 'public',
+            ]);
+            DB::commit();
+            return $path;
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            if (isset($path)) {
+                Storage::disk('public')->delete($path);
+            }
+            throw $e;
+        }
+    }
 }

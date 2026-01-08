@@ -3,7 +3,13 @@
         <div class="d-flex align-items-center">
             @if($openedChat->is_group)
                 <div class="nchat-avatar-group">
-                    <span class="nchat-avatar nchat-avatar-md"><i class="bi bi-people fs-3"></i></span>
+                    @if($openedChat->chat_group_image_path)
+                        <img src="{{asset('storage/'.$openedChat->chat_group_image_path)}}" alt="Avatar" class="nchat-avatar nchat-avatar-md">
+                    @else
+                        <span class="nchat-avatar nchat-avatar-md">
+                            <i class="bi bi-people fs-3"></i>
+                        </span>
+                    @endif
                 </div>
                 <div class="px-3 min-w-0">
                     <h5 class="nchat-contact-name">
@@ -53,11 +59,9 @@
             @if($openedChat->is_group)
             <div>
                 <div class="dropdown">
-                    <a href="#" data-bs-toggle="dropdown" class="text-primary fs-4"><i class="bi bi-three-dots-vertical"></i></a>
+                    <a href="#" data-bs-toggle="dropdown" class="text-primary px-1 fs-4"><i class="bi bi-three-dots-vertical"></i></a>
                     <div class="dropdown-menu dropdown-menu-end min-w-280 p-2">
-
-                            <a href="#" data-url="{{route('nchat.group.info', $openedChat->id)}}" class="dropdown-item py-2 nchat-group-info fs-5"><i class="bi bi-info-square me-2"></i> Group Info</a>
-
+                        <a href="#" data-url="{{route('nchat.group.info', $openedChat->id)}}" class="dropdown-item py-2 nchat-group-info fs-5"><i class="bi bi-info-square me-2"></i> Group Info</a>
                         <a href="#" data-chat-id="{{$openedChat->id}}" data-url="{{route('nchat.users')}}" class="dropdown-item py-2 add-nchat-group-user fs-5"><i class="bi bi-person-fill-add me-2"></i> Add Group User</a>
                     </div>
                 </div>
@@ -69,5 +73,4 @@
             </div>
         </div>
     </div>
-
 @endif

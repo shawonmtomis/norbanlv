@@ -4,7 +4,13 @@
             @if($chat->is_group)
                 <div class="nchat-contact">
                     <div class="nchat-avatar-group">
-                        <span class="nchat-avatar nchat-avatar-md"><i class="bi bi-people fs-3"></i></span>
+                        @if($chat->chat_group_image_path)
+                            <img src="{{asset('storage/'.$chat->chat_group_image_path)}}" alt="Avatar" class="nchat-avatar nchat-avatar-md">
+                        @else
+                            <span class="nchat-avatar nchat-avatar-md">
+                                <i class="bi bi-people fs-3"></i>
+                            </span>
+                        @endif
                         <span class="nchat-online-status"></span>
                     </div>
                     <div class="chat-contact-info flex-grow-1 min-w-0 ps-3">

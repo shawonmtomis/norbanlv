@@ -1,8 +1,21 @@
 @if(isset($openedChat) && $openedChat)
     <div class="nchat-history" data-chat-id="{{$openedChat->id}}" data-chat-type="{{$openedChat->type}}">
-        <div class="nchat-history-header">
+        <div class="nchat-history-header position-relative">
             @include('nchat.component.chat-history.chat-history-header')
         </div>
+        <div class="pined-messages-group {{count($openedChat->pinedMessages) == 0 ? 'collapsed': ''}}">
+            <div class="pined-message-list flex-grow-1 min-w-0">
+                @if(is_countable($openedChat->pinedMessages) && count($openedChat->pinedMessages) > 0)
+                    @foreach($openedChat->pinedMessages as $key => $pinedMessage)
+                        @include('nchat.component.chat-history.pined-message', ['pinedMessage' => $pinedMessage, 'active' => $key == (count($openedChat->pinedMessages) - 1)])
+                    @endforeach
+                @endif
+            </div>
+            <div class="pined-message-action-group align-self-center">
+                <span class="pined-message-counter" data-count="{{count($openedChat->pinedMessages)}}">{{count($openedChat->pinedMessages)}}</span>
+            </div>
+        </div>
+
         <div class="nchat-history-body">
             @include('nchat.component.chat-history.chat-history-body')
         </div>

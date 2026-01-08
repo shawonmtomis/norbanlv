@@ -24,9 +24,11 @@ Route::middleware(['auth'])->prefix('nchat')->name('nchat.')->group(function () 
         Route::get('group-info/{chat_id}', [NChatController::class, 'groupInfo'])->name('group.info');
         Route::post('add-user-to-group', [NChatController::class, 'addUserToGroup'])->name('add.user.to.group');
         Route::post('update-chat-name', [NChatController::class, 'updateChatName'])->name('update.chat.name');
+        Route::post('update-chat-info-image/{chat_id}', [NChatController::class, 'updateChatInfoImage'])->name('update.chat.info.image');
         Route::post('send-message/{chat_id}', [NChatController::class, 'sendMessage'])->name('send.message');
         Route::get('message/attachment/{attachment_id}', [NChatController::class, 'showAttachment'])->name('attachment.show');
         Route::post('toggle-message-reaction/{message_id}', [NChatController::class, 'toggleMessageReaction'])->name('toggle.message.reaction');
+        Route::get('toggle-pin/{message_id}', [NChatController::class, 'toggleMessagePin'])->name('toggle.message.pin');
     });
     Route::get('chat-connected-users', [NChatController::class, 'chatConnectedUsers'])->name('connected.users');
 });
