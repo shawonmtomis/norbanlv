@@ -801,6 +801,9 @@
 <button type="submit" class="btn btn-success btn-sm" form="bulkForm">
 <i class="ti ti-device-floppy me-1"></i> Save
 </button>
+<button type="button" id="create-budget" class="btn btn-primary btn-sm">
+<i class="ti ti-calculator me-1"></i> Create Budget
+</button>
 <button type="button" id="delete-selected" class="btn btn-danger btn-sm">
 <i class="ti ti-trash me-1"></i> Delete
 </button>
@@ -1311,6 +1314,66 @@
                             copyForm.submit();
                         }
                     });
+                });
+            }
+
+            // Create Budget: gather selected requisitions and redirect to pivot page
+            const createBudgetBtn = document.getElementById('create-budget');
+            if (createBudgetBtn) {
+                createBudgetBtn.addEventListener('click', function() {
+                    const selectedCheckboxes = document.querySelectorAll('.row-select:checked');
+                    if (selectedCheckboxes.length === 0) {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'No Selection',
+                            text: 'Please select at least one requisition to create budget.',
+                            timer: 2500,
+                            toast: true,
+                            position: 'top-end',
+                            showConfirmButton: false,
+                            width: '380px'
+                        });
+                        return;
+                    }
+
+                    // Collect selected IDs and entry types
+                    const selectedIds = [];
+                    const selectedTypes = [];
+                    selectedCheckboxes.forEach(function(cb) {
+                        selectedIds.push(cb.value);
+                        selectedTypes.push(cb.dataset.entryType);
+                    });
+
+                    // Get current filter parameters
+                    const urlParams = new URLSearchParams(window.location.search);
+                    
+                    // Build pivot URL with selected requisitions
+                    let pivotUrl = "{{ route('requisitions.knit-woven.pivot') }}";
+                    pivotUrl += '?selected_ids=' + encodeURIComponent(selectedIds.join(','));
+                    pivotUrl += '&selected_types=' + encodeURIComponent(selectedTypes.join(','));
+                    
+                    // Preserve existing filter parameters
+                    const filterParams = ['buyer_id', 'brand_id', 'style', 'factory_id', 'entry_date_from', 'entry_date_to', 'delivery_date_from', 'delivery_date_to'];
+                    filterParams.forEach(param => {
+                        const value = urlParams.get(param);
+                        if (value) {
+                            pivotUrl += '&' + param + '=' + encodeURIComponent(value);
+                        }
+                    });
+
+                    // Show loading message and redirect
+                    Swal.fire({
+                        title: 'Creating Budget...',
+                        text: 'Redirecting to budget analysis page with selected requisitions.',
+                        icon: 'info',
+                        showConfirmButton: false,
+                        allowOutsideClick: false,
+                        timer: 1500
+                    });
+
+                    setTimeout(() => {
+                        window.location.href = pivotUrl;
+                    }, 1500);
                 });
             }
         });

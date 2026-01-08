@@ -71,6 +71,7 @@ return new class extends Migration {
             // 07. Fabric Details
             $table->integer('gsm')->nullable();
             $table->string('composition')->nullable();
+            $table->text('fabric_details')->nullable(); // Calculated field: fabric_type, gsm GSM, composition, fabric_finish_type
             $table->text('fabric_description')->nullable();
             $table->string('dye_type_solid_or_yd')->nullable();
             $table->string('fabric_finish_type')->nullable();

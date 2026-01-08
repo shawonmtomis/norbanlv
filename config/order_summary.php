@@ -72,6 +72,7 @@ return [
         ['group' => '06. Styling Detail', 'label' => 'Fabric Type', 'field' => 'fabric_type', 'width' => 140, 'type' => 'dropdown', 'source' => 'fabric_types'],
         ['group' => '07. Fabric Details', 'label' => 'GSM', 'field' => 'gsm', 'width' => 140, 'type' => 'dropdown', 'source' => 'gsms'],
         ['group' => '07. Fabric Details', 'label' => 'Composition', 'field' => 'composition', 'width' => 140, 'type' => 'dropdown', 'source' => 'compositions'],
+        ['group' => '07. Fabric Details', 'label' => 'Fabric Details', 'field' => 'fabric_details', 'width' => 250, 'editable' => false],
         ['group' => '07. Fabric Details', 'label' => 'Fabric Description', 'field' => 'fabric_description', 'width' => 220],
         ['group' => '07. Fabric Details', 'label' => 'Dye Type Solid Or YD', 'field' => 'dye_type_solid_or_yd', 'width' => 140, 'type' => 'dropdown', 'source' => 'dye_types'],
         ['group' => '07. Fabric Details', 'label' => 'Fabric Finish Type', 'field' => 'fabric_finish_type', 'width' => 140, 'type' => 'dropdown', 'source' => 'fabric_finish_types'],

@@ -125,18 +125,55 @@
     </style>
 @section('content')
     @include('layouts.partials.page-title', ['subtitle' => 'Pivot Summary', 'title' => 'Knit & Woven Pivot'])
+    
+    {{-- Selected Requisitions Alert --}}
+    @if(isset($selectedRequisitionsInfo))
+    <div class="alert alert-info alert-dismissible fade show mb-3" role="alert">
+        <div class="d-flex align-items-center">
+            <i class="ti ti-info-circle me-2"></i>
+            <div>
+                <strong>Budget Analysis for Selected Requisitions:</strong>
+                <span class="ms-2">
+                    Total: <span class="badge bg-primary">{{ $selectedRequisitionsInfo['total_selected'] }}</span>
+                    Knit: <span class="badge bg-success">{{ $selectedRequisitionsInfo['knit_count'] }}</span>
+                    Woven: <span class="badge bg-warning">{{ $selectedRequisitionsInfo['woven_count'] }}</span>
+                </span>
+            </div>
+            <div class="ms-auto">
+                <a href="{{ route('requisitions.knit-woven.pivot') }}" class="btn btn-sm btn-outline-secondary">
+                    <i class="ti ti-arrow-left me-1"></i> View All
+                </a>
+            </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        {{-- Hidden inputs to preserve selection --}}
+        <input type="hidden" id="selected_ids" value="{{ $selectedRequisitionsInfo['ids'] }}">
+        <input type="hidden" id="selected_types" value="{{ $selectedRequisitionsInfo['types'] }}">
+    </div>
+    @endif
+    
     <div class="row justify-content-center">
         <div class="col-xxl-12">
             <!-- Filter card -->
             <div class="card p-3 mb-3">
                 <form id="filterForm" method="GET" action="{{ route('requisitions.knit-woven.pivot') }}">
+                    {{-- Hidden fields for selected requisitions --}}
+                    @if(isset($selectedRequisitionsInfo))
+                        <input type="hidden" name="selected_ids" value="{{ $selectedRequisitionsInfo['ids'] }}">
+                        <input type="hidden" name="selected_types" value="{{ $selectedRequisitionsInfo['types'] }}">
+                    @endif
+                    
                     {{-- First Line: Buyer, Brand, Style, Item, Job No, Contract No --}}
                     <div class="row g-2 mb-2">
                         <div class="col-md-2">
                             <label class="form-label">Buyer</label>
                             <select name="buyer_id[]" id="buyer_filter" class="form-select corporate-field" multiple>
                                 @foreach($buyers as $b)
-                                    <option value="{{ $b->id }}" {{ in_array($b->id, (array)request('buyer_id', [])) ? 'selected' : '' }}>{{ $b->name }}</option>
+                                    @php
+                                        $isSelected = in_array($b->id, (array)request('buyer_id', []));
+                                        $isAutoSelected = isset($autoPopulatedFilters['buyer_ids']) && in_array($b->id, $autoPopulatedFilters['buyer_ids']) && !request()->hasAny(['buyer_id', 'brand_id', 'style']);
+                                    @endphp
+                                    <option value="{{ $b->id }}" {{ $isSelected || $isAutoSelected ? 'selected' : '' }}>{{ $b->name }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -145,7 +182,11 @@
                             <label class="form-label">Brand</label>
                             <select name="brand_id[]" id="brand_filter" class="form-select corporate-field" multiple>
                                 @foreach($brands as $b)
-                                    <option value="{{ $b->id }}" {{ in_array($b->id, (array)request('brand_id', [])) ? 'selected' : '' }}>{{ $b->name }}</option>
+                                    @php
+                                        $isSelected = in_array($b->id, (array)request('brand_id', []));
+                                        $isAutoSelected = isset($autoPopulatedFilters['brand_ids']) && in_array($b->id, $autoPopulatedFilters['brand_ids']) && !request()->hasAny(['buyer_id', 'brand_id', 'style']);
+                                    @endphp
+                                    <option value="{{ $b->id }}" {{ $isSelected || $isAutoSelected ? 'selected' : '' }}>{{ $b->name }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -154,18 +195,37 @@
                             <label for="style" class="form-label">Style</label>
                             <select name="style[]" id="style_filter" class="form-select corporate-field" multiple>
                                 @foreach($stylesList as $st)
-                                    <option value="{{ $st }}" {{ in_array($st, (array)request('style', [])) ? 'selected' : '' }}>{{ $st }}</option>
+                                    @php
+                                        $isSelected = in_array($st, (array)request('style', []));
+                                        $isAutoSelected = isset($autoPopulatedFilters['styles']) && in_array($st, $autoPopulatedFilters['styles']) && !request()->hasAny(['buyer_id', 'brand_id', 'style']);
+                                    @endphp
+                                    <option value="{{ $st }}" {{ $isSelected || $isAutoSelected ? 'selected' : '' }}>{{ $st }}</option>
                                 @endforeach
                             </select>
                         </div>
 
-
+                        <div class="col-md-2">
+                            <label class="form-label">Item</label>
+                            <select name="item_id[]" id="item_filter" class="form-select corporate-field" multiple>
+                                @foreach($itemNames as $itemId => $item)
+                                    @php
+                                        $isSelected = in_array($itemId, (array)request('item_id', []));
+                                        $isAutoSelected = isset($autoPopulatedFilters['item_ids']) && in_array($itemId, $autoPopulatedFilters['item_ids']) && !request()->hasAny(['buyer_id', 'brand_id', 'style']);
+                                    @endphp
+                                    <option value="{{ $itemId }}" {{ $isSelected || $isAutoSelected ? 'selected' : '' }}>{{ $item->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
 
                         <div class="col-md-2">
                             <label class="form-label">Job No</label>
                             <select name="job_no[]" id="job_no_filter" class="form-select corporate-field" multiple>
                                 @foreach($jobNumbersList as $jn)
-                                    <option value="{{ $jn }}" {{ in_array($jn, (array)request('job_no', [])) ? 'selected' : '' }}>{{ $jn }}</option>
+                                    @php
+                                        $isSelected = in_array($jn, (array)request('job_no', []));
+                                        $isAutoSelected = isset($autoPopulatedFilters['job_numbers']) && in_array($jn, $autoPopulatedFilters['job_numbers']) && !request()->hasAny(['buyer_id', 'brand_id', 'style']);
+                                    @endphp
+                                    <option value="{{ $jn }}" {{ $isSelected || $isAutoSelected ? 'selected' : '' }}>{{ $jn }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -174,7 +234,11 @@
                             <label class="form-label">Contract No.</label>
                             <select name="contract_number[]" id="contract_filter" class="form-select corporate-field" multiple>
                                 @foreach($contracts as $cn)
-                                    <option value="{{ $cn }}" {{ in_array($cn, (array)request('contract_number', [])) ? 'selected' : '' }}>{{ $cn }}</option>
+                                    @php
+                                        $isSelected = in_array($cn, (array)request('contract_number', []));
+                                        $isAutoSelected = isset($autoPopulatedFilters['contract_numbers']) && in_array($cn, $autoPopulatedFilters['contract_numbers']) && !request()->hasAny(['buyer_id', 'brand_id', 'style']);
+                                    @endphp
+                                    <option value="{{ $cn }}" {{ $isSelected || $isAutoSelected ? 'selected' : '' }}>{{ $cn }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -262,16 +326,22 @@
                             <button type="submit" class="btn btn-primary btn-sm flex-fill" id="filterButton">
                                 <i class="ti ti-filter me-1"></i> <span id="filterButtonText">Filter</span>
                             </button>
-                            <a href="{{ route('requisitions.knit-woven.pivot') }}" class="btn btn-secondary btn-sm flex-fill">
-                                <i class="ti ti-x me-1"></i> Clear
-                            </a>
+                            @if(isset($selectedRequisitionsInfo))
+                                <a href="{{ route('requisitions.knit-woven.pivot', ['selected_ids' => $selectedRequisitionsInfo['ids'], 'selected_types' => $selectedRequisitionsInfo['types']]) }}" class="btn btn-secondary btn-sm flex-fill">
+                                    <i class="ti ti-x me-1"></i> Clear
+                                </a>
+                            @else
+                                <a href="{{ route('requisitions.knit-woven.pivot') }}" class="btn btn-secondary btn-sm flex-fill">
+                                    <i class="ti ti-x me-1"></i> Clear
+                                </a>
+                            @endif
                         </div>
                     </div>
                 </form>
             </div>
             <div class="d-flex justify-content-end gap-2 mb-3">
                 <a href="{{ route('final-budgets') }}" class="btn btn-sm btn-outline-primary">Final Budgets</a>
-                @if($filterApplied)
+                @if($filterApplied && (!isset($showResults) || $showResults))
                     <button type="button" id="add-supplier-btn" class="btn btn-sm btn-outline-success">Add Supplier</button>
                     <button type="button" id="remove-supplier-btn" class="btn btn-sm btn-outline-danger">Remove Supplier</button>
                 @endif
@@ -288,11 +358,11 @@
                 <div class="flex-grow-1">
                     <h4 class="fs-xl mb-1">
                         {{ 'Pre-Budget Approval' }}
-                        @if($filterApplied && !empty($factoryName))
+                        @if($filterApplied && (!isset($showResults) || $showResults) && !empty($factoryName))
                             : {{ $factoryName }}
                         @endif
                     </h4>
-                    @if($filterApplied && ($headerBuyerName || $contractNoHeader || $deliveryDateHeader))
+                    @if($filterApplied && (!isset($showResults) || $showResults) && ($headerBuyerName || $contractNoHeader || $deliveryDateHeader))
                         @php
                             $detailParts = [];
                             if(!empty($headerBuyerName)) {
@@ -312,7 +382,7 @@
                         </p>
                     @endif
                 </div>
-                @if($filterApplied && isset($itemSummary) && count($itemSummary))
+                @if(($filterApplied && (!isset($showResults) || $showResults)) && isset($itemSummary) && count($itemSummary))
                 <div class="card shadow col-xxl-4 col-lg-10 mb-3 ms-auto">
                     <div class="card-body p-2">
                         <h5 class="mb-2 fw-bold border rounded px-2 py-1" style="font-size: 16px; color:#0d6efd;">Item Wise Summary</h5>
@@ -351,9 +421,14 @@
                 @endif
             </div>
 
-                @if($filterApplied)
+                @if($filterApplied && (!isset($showResults) || $showResults))
                 <form id="pivot-update-form" method="POST" action="{{ route('requisitions.knit-woven.pivot.update') }}">
                     @csrf
+                    {{-- Include selected requisitions data --}}
+                    @if(isset($selectedRequisitionsInfo))
+                        <input type="hidden" name="selected_ids" value="{{ $selectedRequisitionsInfo['ids'] }}">
+                        <input type="hidden" name="selected_types" value="{{ $selectedRequisitionsInfo['types'] }}">
+                    @endif
                     @if(isset($filters) && is_array($filters))
                         @foreach($filters as $key => $value)
                             @if(is_array($value))
@@ -947,7 +1022,15 @@
                     </div>
                 </form>
                 @else
-                    <div class="alert alert-info">Please apply filters to view pivot results.</div>
+                    @if(isset($showResults) && !$showResults)
+                        <div class="alert alert-warning">
+                            <i class="ti ti-filter me-2"></i>
+                            <strong>Filters have been auto-populated based on your selected requisitions.</strong> 
+                            <br>Click <strong>"Update Pivot"</strong> button below to view the pivot results.
+                        </div>
+                    @else
+                        <div class="alert alert-info">Please apply filters to view pivot results.</div>
+                    @endif
                 @endif
                 <div class="mt-3 d-flex gap-2 align-items-center">
                     <!-- Update pivot button submits the main form -->
@@ -984,6 +1067,72 @@ document.addEventListener('DOMContentLoaded', function () {
     console.info('[pivot] Knit & Woven pivot script loaded. Toggle detailed logs: window.debugPivot = true');
     // Optional debugging flag: set window.debugPivot = true in browser console to enable debug logs
     window.debugPivot = window.debugPivot || false;
+    
+    // Function to ensure selected requisitions are maintained in form submissions
+    function ensureSelectedRequisitionsInForm() {
+        const selectedIds = document.getElementById('selected_ids');
+        const selectedTypes = document.getElementById('selected_types');
+        
+        if (selectedIds && selectedTypes) {
+            // Add hidden inputs to filter form if they don't exist
+            const filterForm = document.getElementById('filterForm');
+            if (filterForm) {
+                let existingIdsInput = filterForm.querySelector('input[name="selected_ids"]');
+                let existingTypesInput = filterForm.querySelector('input[name="selected_types"]');
+                
+                if (!existingIdsInput) {
+                    existingIdsInput = document.createElement('input');
+                    existingIdsInput.type = 'hidden';
+                    existingIdsInput.name = 'selected_ids';
+                    filterForm.appendChild(existingIdsInput);
+                }
+                if (!existingTypesInput) {
+                    existingTypesInput = document.createElement('input');
+                    existingTypesInput.type = 'hidden';
+                    existingTypesInput.name = 'selected_types';
+                    filterForm.appendChild(existingTypesInput);
+                }
+                
+                existingIdsInput.value = selectedIds.value;
+                existingTypesInput.value = selectedTypes.value;
+            }
+            
+            // Add to any other forms that might exist (pivot operations)
+            document.querySelectorAll('form[action*="pivot"]').forEach(function(form) {
+                if (form.id === 'filterForm') return; // Skip filter form, already handled
+                
+                let idsInput = form.querySelector('input[name="selected_ids"]');
+                let typesInput = form.querySelector('input[name="selected_types"]');
+                
+                if (!idsInput) {
+                    idsInput = document.createElement('input');
+                    idsInput.type = 'hidden';
+                    idsInput.name = 'selected_ids';
+                    form.appendChild(idsInput);
+                }
+                if (!typesInput) {
+                    typesInput = document.createElement('input');
+                    typesInput.type = 'hidden';
+                    typesInput.name = 'selected_types';
+                    form.appendChild(typesInput);
+                }
+                
+                idsInput.value = selectedIds.value;
+                typesInput.value = selectedTypes.value;
+            });
+        }
+    }
+    
+    // Call function on page load and before any form submission
+    ensureSelectedRequisitionsInForm();
+    
+    // Hook into form submissions to ensure selected requisitions are maintained
+    document.addEventListener('submit', function(e) {
+        if (e.target.tagName === 'FORM') {
+            ensureSelectedRequisitionsInForm();
+        }
+    });
+    
     function parseNumber(value) {
         if (typeof value === 'string') {
             value = value.replace(/[^0-9.\-]/g, '');

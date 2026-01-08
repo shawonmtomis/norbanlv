@@ -1,4 +1,4 @@
-const DEFAULT_SELECTED_COLUMNS = ["serial_no", "buyer", "department", "order_type", "tp_rcvd_date", "artwork", "item", "style_number_name", "job_no", "updated_at", "colors", "quantity_pcs", "po_wise_rfi_sd", "days_left_in_hand", "shipout_date", "shipout_condition", "shipment_status", "fabric_type", "gsm", "sustainability", "actual_leadtime_vs_confirm", "actual_po_issue_date", "act_leadtime_vs_po", "fob", "fob_value", "price_status", "short_order_status", "yarn_booking_date", "yarn_status", "fabric_status", "trims_status", "ffp_status", "prod_file_status", "garment_production_status", "rfi_plan_date", "reason_of_discount_penalty", "remarks"];
+const DEFAULT_SELECTED_COLUMNS = ["serial_no", "buyer", "department", "order_type", "tp_rcvd_date", "artwork", "item", "style_number_name", "job_no", "updated_at", "colors", "quantity_pcs", "po_wise_rfi_sd", "days_left_in_hand", "shipout_date", "shipout_condition", "shipment_status", "fabric_type", "gsm", "fabric_details", "sustainability", "actual_leadtime_vs_confirm", "actual_po_issue_date", "act_leadtime_vs_po", "fob", "fob_value", "price_status", "short_order_status", "yarn_booking_date", "yarn_status", "fabric_status", "trims_status", "ffp_status", "prod_file_status", "garment_production_status", "rfi_plan_date", "reason_of_discount_penalty", "remarks"];
 
 // SweetAlert2 Helper Functions with Fallback
 function showAlert(message, icon = 'info') {
@@ -274,6 +274,7 @@ function getColumnWidth(column) {
   if (field === 'import_items') return 110;
   if (field === 'fabric_type') return 110;
   if (field === 'gsm') return 80;
+  if (field === 'fabric_details') return 250;
   if (field === 'composition') return 180;
   if (field === 'aop') return 110;
   if (field === 'sustainability') return 120;
@@ -606,6 +607,8 @@ function buildColumns(config, permMap){
     'cutting_req_quantity_pcs',    // = qty_pcs + qty_pcs*cutting%
     'total_yarn_requirement_kg',   // = ((gross + loss)*cutting_req)/12
     'yarn_purchase_balance_kg',    // = purchased - required
+    // Fabric Details
+    'fabric_details',              // = fabric_type, gsm GSM, composition, fabric_finish_type
     // Fabric Status
     'fabric_delay_from_pcd_days',  // = pcd - fabric_closing_plan_date
     // Production File Status

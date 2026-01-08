@@ -144,25 +144,25 @@
 
     {{-- Filter Panel with Collapse --}}
     <div class="card mb-3">
-<div class="card-header py-2 px-3 bg-light border-bottom">
-    <div class="d-flex align-items-center justify-content-between">
-        
-        <h6 class="card-title mb-0 d-flex align-items-center gap-2 text-dark fw-semibold">
-            <i class="mdi mdi-filter-variant text-secondary"></i>
-            <span>Filter Panel</span>
-        </h6>
+        <div class="card-header py-2 px-3 bg-light border-bottom">
+            <div class="d-flex align-items-center justify-content-between">
+                
+                <h6 class="card-title mb-0 d-flex align-items-center gap-2 text-dark fw-semibold">
+                    <i class="mdi mdi-filter-variant text-secondary"></i>
+                    <span>Filter Panel</span>
+                </h6>
 
-        <button class="btn btn-sm btn-outline-secondary px-2 py-1"
-                type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#filterPanelCollapse"
-                aria-expanded="true"
-                aria-controls="filterPanelCollapse">
-            <i class="mdi mdi-chevron-up" id="filterPanelIcon"></i>
-        </button>
+                <button class="btn btn-sm btn-outline-secondary px-2 py-1"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#filterPanelCollapse"
+                        aria-expanded="true"
+                        aria-controls="filterPanelCollapse">
+                    <i class="mdi mdi-chevron-up" id="filterPanelIcon"></i>
+                </button>
 
-    </div>
-</div>
+            </div>
+        </div>
 
         <div class="collapse show" id="filterPanelCollapse">
             <div class="card-body">
@@ -211,10 +211,10 @@
                 </div>
 
                 <div class="col-md-4 text-end">
-                    <button type="button" class="btn btn-success" id="btnFilter">
+                    <button type="button" class="btn btn-sm btn-success" id="btnFilter">
                         <i class="mdi mdi-filter-variant"></i> Filter
                     </button>
-                    <button type="button" class="btn btn-outline-primary" id="btnClear">
+                    <button type="button" class="btn btn-sm btn-outline-primary" id="btnClear">
                         <i class="mdi mdi-close"></i> Clear
                     </button>
                 </div>

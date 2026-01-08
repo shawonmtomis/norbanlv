@@ -389,6 +389,31 @@ class KnitWovenRequisitionController extends Controller
      */
     public function pivot(Request $request)
     {
+        // Check if selected requisitions are provided (from Create Budget functionality)
+        $selectedIds = $request->input('selected_ids');
+        $selectedTypes = $request->input('selected_types');
+        
+        // Initialize arrays for selected IDs by type
+        $knitIds = [];
+        $wovenIds = [];
+        
+        // If selected IDs provided, parse and categorize them
+        if ($selectedIds && $selectedTypes) {
+            $selectedIdArray = explode(',', $selectedIds);
+            $selectedTypeArray = explode(',', $selectedTypes);
+            
+            // Categorize selected IDs by type
+            foreach ($selectedIdArray as $index => $id) {
+                if (isset($selectedTypeArray[$index])) {
+                    if ($selectedTypeArray[$index] === 'knit') {
+                        $knitIds[] = $id;
+                    } elseif ($selectedTypeArray[$index] === 'woven') {
+                        $wovenIds[] = $id;
+                    }
+                }
+            }
+        }
+
         // Basic filter parameters (reuse index filtering shape)
         $buyerIds = $request->input('buyer_id', []);
         $brandIds = $request->input('brand_id', []);
@@ -434,25 +459,150 @@ class KnitWovenRequisitionController extends Controller
                 DB::raw('(SUM(w.total_req_yarn) - SUM(w.stock_yarn)) as need_to_purchase'),
             ])->groupBy('w.style', 'w.composition', 'w.fabrication');
 
-        // Apply raw filters
-        $this->applyRawFilters($knitGroupQuery, $buyerIds, $brandIds, $styles, [], [], [], $entryDateFrom, $entryDateTo, $deliveryDateFrom, $deliveryDateTo, null, null, null, null, null, null);
-        $this->applyRawFilters($wovenGroupQuery, $buyerIds, $brandIds, $styles, [], [], [], $entryDateFrom, $entryDateTo, $deliveryDateFrom, $deliveryDateTo, null, null, null, null, null, null);
+        // Extract auto-populate filter values from selected requisitions
+        $autoPopulatedFilters = [];
+        $showResults = true; // Default: show results
+        
+        if ($selectedIds && $selectedTypes) {
+            // If coming from Create Budget, don't show results until user clicks Filter
+            $showResults = $request->has('buyer_id') || $request->has('brand_id') || $request->has('style') || 
+                          $request->has('entry_date_from') || $request->has('delivery_date_from');
+            
+            if (!$showResults) {
+                // Extract unique values from selected requisitions for auto-population
+                $selectedIdArray = explode(',', $selectedIds);
+                $selectedTypeArray = explode(',', $selectedTypes);
+                
+                $autoKnitIds = [];
+                $autoWovenIds = [];
+                foreach ($selectedIdArray as $index => $id) {
+                    if (isset($selectedTypeArray[$index])) {
+                        if ($selectedTypeArray[$index] === 'knit') {
+                            $autoKnitIds[] = $id;
+                        } elseif ($selectedTypeArray[$index] === 'woven') {
+                            $autoWovenIds[] = $id;
+                        }
+                    }
+                }
+                
+                // Get filter values from selected knit requisitions
+                if (!empty($autoKnitIds)) {
+                    $knitFilterData = DB::table('knit_yarn_requisitions as k')
+                        ->leftJoin('buyers as b', 'k.buyer_id', '=', 'b.id')
+                        ->leftJoin('brands as br', 'k.brand_id', '=', 'br.id')
+                        ->leftJoin('items as i', 'k.item_id', '=', 'i.id')
+                        ->select('k.buyer_id', 'b.name as buyer_name', 'k.brand_id', 'br.name as brand_name', 
+                               'k.style', 'k.item_id', 'i.name as item_name', 'k.job_no', 'k.contract_number')
+                        ->whereIn('k.id', $autoKnitIds)
+                        ->get();
+                    
+                    foreach ($knitFilterData as $row) {
+                        if ($row->buyer_id && !in_array($row->buyer_id, $autoPopulatedFilters['buyer_ids'] ?? [])) {
+                            $autoPopulatedFilters['buyer_ids'][] = $row->buyer_id;
+                            $autoPopulatedFilters['buyer_names'][] = $row->buyer_name;
+                        }
+                        if ($row->brand_id && !in_array($row->brand_id, $autoPopulatedFilters['brand_ids'] ?? [])) {
+                            $autoPopulatedFilters['brand_ids'][] = $row->brand_id;
+                            $autoPopulatedFilters['brand_names'][] = $row->brand_name;
+                        }
+                        if ($row->style && !in_array($row->style, $autoPopulatedFilters['styles'] ?? [])) {
+                            $autoPopulatedFilters['styles'][] = $row->style;
+                        }
+                        if ($row->item_id && !in_array($row->item_id, $autoPopulatedFilters['item_ids'] ?? [])) {
+                            $autoPopulatedFilters['item_ids'][] = $row->item_id;
+                            $autoPopulatedFilters['item_names'][] = $row->item_name;
+                        }
+                        if ($row->job_no && !in_array($row->job_no, $autoPopulatedFilters['job_numbers'] ?? [])) {
+                            $autoPopulatedFilters['job_numbers'][] = $row->job_no;
+                        }
+                        if ($row->contract_number && !in_array($row->contract_number, $autoPopulatedFilters['contract_numbers'] ?? [])) {
+                            $autoPopulatedFilters['contract_numbers'][] = $row->contract_number;
+                        }
+                    }
+                }
+                
+                // Get filter values from selected woven requisitions
+                if (!empty($autoWovenIds)) {
+                    $wovenFilterData = DB::table('woven_fabric_requisitions as w')
+                        ->leftJoin('buyers as b', 'w.buyer_id', '=', 'b.id')
+                        ->leftJoin('brands as br', 'w.brand_id', '=', 'br.id')
+                        ->leftJoin('items as i', 'w.item_id', '=', 'i.id')
+                        ->select('w.buyer_id', 'b.name as buyer_name', 'w.brand_id', 'br.name as brand_name',
+                               'w.style', 'w.item_id', 'i.name as item_name', 'w.job_no', 'w.contract_number')
+                        ->whereIn('w.id', $autoWovenIds)
+                        ->get();
+                    
+                    foreach ($wovenFilterData as $row) {
+                        if ($row->buyer_id && !in_array($row->buyer_id, $autoPopulatedFilters['buyer_ids'] ?? [])) {
+                            $autoPopulatedFilters['buyer_ids'][] = $row->buyer_id;
+                            $autoPopulatedFilters['buyer_names'][] = $row->buyer_name;
+                        }
+                        if ($row->brand_id && !in_array($row->brand_id, $autoPopulatedFilters['brand_ids'] ?? [])) {
+                            $autoPopulatedFilters['brand_ids'][] = $row->brand_id;
+                            $autoPopulatedFilters['brand_names'][] = $row->brand_name;
+                        }
+                        if ($row->style && !in_array($row->style, $autoPopulatedFilters['styles'] ?? [])) {
+                            $autoPopulatedFilters['styles'][] = $row->style;
+                        }
+                        if ($row->item_id && !in_array($row->item_id, $autoPopulatedFilters['item_ids'] ?? [])) {
+                            $autoPopulatedFilters['item_ids'][] = $row->item_id;
+                            $autoPopulatedFilters['item_names'][] = $row->item_name;
+                        }
+                        if ($row->job_no && !in_array($row->job_no, $autoPopulatedFilters['job_numbers'] ?? [])) {
+                            $autoPopulatedFilters['job_numbers'][] = $row->job_no;
+                        }
+                        if ($row->contract_number && !in_array($row->contract_number, $autoPopulatedFilters['contract_numbers'] ?? [])) {
+                            $autoPopulatedFilters['contract_numbers'][] = $row->contract_number;
+                        }
+                    }
+                }
+            }
+        }
 
-        $yarnGroups = $knitGroupQuery->orderByDesc('sum_total_req_yarn')->get();
-        $wovenGroups = $wovenGroupQuery->orderByDesc('sum_total_req_fabric')->get();
+        // Apply filters based on whether specific requisitions are selected
+        if ($selectedIds && $selectedTypes) {
+            // Filter by specific selected requisitions
+            if (!empty($knitIds)) {
+                $knitGroupQuery->whereIn('k.id', $knitIds);
+            } else {
+                // No knit requisitions selected, return empty results
+                $knitGroupQuery->whereRaw('1 = 0');
+            }
+            
+            if (!empty($wovenIds)) {
+                $wovenGroupQuery->whereIn('w.id', $wovenIds);
+            } else {
+                // No woven requisitions selected, return empty results
+                $wovenGroupQuery->whereRaw('1 = 0');
+            }
+        } else {
+            // Apply regular raw filters when no specific requisitions are selected
+            $this->applyRawFilters($knitGroupQuery, $buyerIds, $brandIds, $styles, [], [], [], $entryDateFrom, $entryDateTo, $deliveryDateFrom, $deliveryDateTo, null, null, null, null, null, null);
+            $this->applyRawFilters($wovenGroupQuery, $buyerIds, $brandIds, $styles, [], [], [], $entryDateFrom, $entryDateTo, $deliveryDateFrom, $deliveryDateTo, null, null, null, null, null, null);
+        }
 
-        // Build style summary for accessories within pivotUpdate to compute accessories totals
+        // Only get results if showResults is true
+        if ($showResults) {
+            $yarnGroups = $knitGroupQuery->orderByDesc('sum_total_req_yarn')->get();
+            $wovenGroups = $wovenGroupQuery->orderByDesc('sum_total_req_fabric')->get();
+        } else {
+            $yarnGroups = collect([]);
+            $wovenGroups = collect([]);
+        }
+
+        // Build style summary for accessories totals - apply same filtering logic
         $styleSummaryQuery = DB::table('knit_yarn_requisitions as k')
             ->select('k.style', DB::raw('SUM(k.order_qty) as order_qty'))
             ->groupBy('k.style');
-        $this->applyRawFilters($styleSummaryQuery, $filters['buyer_id'] ?? [], $filters['brand_id'] ?? [], $filters['style'] ?? [], [], [], [], $filters['entry_date_from'] ?? null, $filters['entry_date_to'] ?? null, $filters['delivery_date_from'] ?? null, $filters['delivery_date_to'] ?? null, null, null, null, null, null, null);
-        $styleSummary = $styleSummaryQuery->get();
-
-        // Build style summary for accessories within pivotUpdate to compute accessories totals
-        $styleSummaryQuery = DB::table('knit_yarn_requisitions as k')
-            ->select('k.style', DB::raw('SUM(k.order_qty) as order_qty'))
-            ->groupBy('k.style');
-        $this->applyRawFilters($styleSummaryQuery, $filters['buyer_id'] ?? [], $filters['brand_id'] ?? [], $filters['style'] ?? [], [], [], [], $filters['entry_date_from'] ?? null, $filters['entry_date_to'] ?? null, $filters['delivery_date_from'] ?? null, $filters['delivery_date_to'] ?? null, null, null, null, null, null, null);
+            
+        if ($selectedIds && $selectedTypes && !empty($knitIds)) {
+            $styleSummaryQuery->whereIn('k.id', $knitIds);
+        } elseif (!$selectedIds) {
+            $this->applyRawFilters($styleSummaryQuery, $buyerIds, $brandIds, $styles, [], [], [], $entryDateFrom, $entryDateTo, $deliveryDateFrom, $deliveryDateTo, null, null, null, null, null, null);
+        } else {
+            // No knit IDs selected, empty results
+            $styleSummaryQuery->whereRaw('1 = 0');
+        }
         $styleSummary = $styleSummaryQuery->get();
 
         // Build delivery date summaries for Yarn and Woven using dedicated queries
@@ -473,12 +623,31 @@ class KnitWovenRequisitionController extends Controller
                 DB::raw('SUM(w.total_req_yarn) as total_fabric'),
             ])->groupBy(DB::raw($wovenDeliveryExpr));
 
-        // Apply same filters for delivery queries
-        $this->applyRawFilters($knitDeliveryQuery, $buyerIds, $brandIds, $styles, [], [], [], $entryDateFrom, $entryDateTo, $deliveryDateFrom, $deliveryDateTo, null, null, null, null, null, null);
-        $this->applyRawFilters($wovenDeliveryQuery, $buyerIds, $brandIds, $styles, [], [], [], $entryDateFrom, $entryDateTo, $deliveryDateFrom, $deliveryDateTo, null, null, null, null, null, null);
+        // Apply same filtering logic to delivery queries
+        if ($selectedIds && $selectedTypes) {
+            if (!empty($knitIds)) {
+                $knitDeliveryQuery->whereIn('k.id', $knitIds);
+            } else {
+                $knitDeliveryQuery->whereRaw('1 = 0');
+            }
+            if (!empty($wovenIds)) {
+                $wovenDeliveryQuery->whereIn('w.id', $wovenIds);
+            } else {
+                $wovenDeliveryQuery->whereRaw('1 = 0');
+            }
+        } else {
+            $this->applyRawFilters($knitDeliveryQuery, $buyerIds, $brandIds, $styles, [], [], [], $entryDateFrom, $entryDateTo, $deliveryDateFrom, $deliveryDateTo, null, null, null, null, null, null);
+            $this->applyRawFilters($wovenDeliveryQuery, $buyerIds, $brandIds, $styles, [], [], [], $entryDateFrom, $entryDateTo, $deliveryDateFrom, $deliveryDateTo, null, null, null, null, null, null);
+        }
 
-        $deliveryYarnRaw = $knitDeliveryQuery->orderBy('delivery_date')->get();
-        $deliveryWovenRaw = $wovenDeliveryQuery->orderBy('delivery_date')->get();
+        // Only get delivery data if showResults is true
+        if ($showResults) {
+            $deliveryYarnRaw = $knitDeliveryQuery->orderBy('delivery_date')->get();
+            $deliveryWovenRaw = $wovenDeliveryQuery->orderBy('delivery_date')->get();
+        } else {
+            $deliveryYarnRaw = collect([]);
+            $deliveryWovenRaw = collect([]);
+        }
 
         // Build associative arrays keyed by a normalized date string for the view
         $deliveryYarn = [];
@@ -765,12 +934,27 @@ class KnitWovenRequisitionController extends Controller
         $others = ($overallTotals['total_fob'] ?? 0) ? max(0, ($overallTotals['total_fob'] - $totalFabricCost - $subTotal)) : 0;
         $percent['others'] = ($overallTotals['total_fob'] ?? 0) ? (($others / $overallTotals['total_fob']) * 100) : 0;
 
+        // Calculate selected requisitions information for view
+        $selectedRequisitionsInfo = null;
+        if ($selectedIds && $selectedTypes) {
+            $selectedIdArray = explode(',', $selectedIds);
+            $selectedTypeArray = explode(',', $selectedTypes);
+            $selectedRequisitionsInfo = [
+                'total_selected' => count($selectedIdArray),
+                'knit_count' => count(array_filter($selectedTypeArray, fn($type) => $type === 'knit')),
+                'woven_count' => count(array_filter($selectedTypeArray, fn($type) => $type === 'woven')),
+                'ids' => $selectedIds,
+                'types' => $selectedTypes
+            ];
+        }
+
         // Provide structures to the blade
         return view('apps.requisitions.knit-woven.pivot', compact(
             'buyers', 'brands', 'suppliers', 'mills', 'yarnGroups', 'wovenGroups', 'totals', 'percent', 'yarnSupplierHeaders', 'wovenSupplierHeaders', 'recentPivots',
             'stylesList', 'contracts', 'jobNumbersList', 'itemNames', 'filterApplied', 'styleFilter', 'headerBuyerName', 'factoryName', 'contractNoHeader', 'deliveryDateHeader', 'itemSummary', 'itemTotals', 'maxVendorCount',
             'filters', 'overallTotals', 'others', 'overrideKnit', 'overrideDye', 'overrideAcc', 'overrideEmb', 'totalFabricCost', 'subTotal', 'dollarRate',
-            'fabricSummaryYarn', 'deliverySummaryYarn', 'fabricSummaryWoven', 'deliverySummaryWoven', 'styleSummary', 'knitCostRows', 'dyeCostRows', 'trimCostRows', 'embCostRows', 'deliveryYarn', 'deliveryWoven'
+            'fabricSummaryYarn', 'deliverySummaryYarn', 'fabricSummaryWoven', 'deliverySummaryWoven', 'styleSummary', 'knitCostRows', 'dyeCostRows', 'trimCostRows', 'embCostRows', 'deliveryYarn', 'deliveryWoven',
+            'selectedRequisitionsInfo', 'autoPopulatedFilters', 'showResults'
         ));
     }
 
@@ -779,6 +963,31 @@ class KnitWovenRequisitionController extends Controller
      */
     public function pivotUpdate(Request $request)
     {
+        // Check if selected requisitions are provided (from Create Budget functionality)
+        $selectedIds = $request->input('selected_ids');
+        $selectedTypes = $request->input('selected_types');
+        
+        // Initialize arrays for selected IDs by type
+        $knitIds = [];
+        $wovenIds = [];
+        
+        // If selected IDs provided, parse and categorize them
+        if ($selectedIds && $selectedTypes) {
+            $selectedIdArray = explode(',', $selectedIds);
+            $selectedTypeArray = explode(',', $selectedTypes);
+            
+            // Categorize selected IDs by type
+            foreach ($selectedIdArray as $index => $id) {
+                if (isset($selectedTypeArray[$index])) {
+                    if ($selectedTypeArray[$index] === 'knit') {
+                        $knitIds[] = $id;
+                    } elseif ($selectedTypeArray[$index] === 'woven') {
+                        $wovenIds[] = $id;
+                    }
+                }
+            }
+        }
+
         // Basic validation – accept the posted stock/need/price arrays
         $request->validate([
             'yarn_stock' => 'array',
@@ -816,9 +1025,7 @@ class KnitWovenRequisitionController extends Controller
                 DB::raw('SUM(k.stock_yarn) as use_from_stock'),
                 DB::raw('(SUM(k.total_req_yarn) - SUM(k.stock_yarn)) as need_to_purchase'),
             ])->groupBy('k.yarn_count', 'k.composition', 'k.fabric_type');
-        $this->applyRawFilters($knitGroupQuery, $filters['buyer_id'], $filters['brand_id'], $filters['style'], [], [], [], $filters['entry_date_from'], $filters['entry_date_to'], $filters['delivery_date_from'], $filters['delivery_date_to'], null, null, null, null, null, null);
-        $yarnGroups = $knitGroupQuery->orderByDesc('sum_total_req_yarn')->get();
-
+            
         // Build woven groups
         $wovenGroupQuery = DB::table('woven_fabric_requisitions as w')
             ->select([
@@ -827,7 +1034,28 @@ class KnitWovenRequisitionController extends Controller
                 DB::raw('SUM(w.stock_yarn) as use_from_stock'),
                 DB::raw('(SUM(w.total_req_yarn) - SUM(w.stock_yarn)) as need_to_purchase'),
             ])->groupBy('w.style', 'w.composition', 'w.fabrication');
-        $this->applyRawFilters($wovenGroupQuery, $filters['buyer_id'], $filters['brand_id'], $filters['style'], [], [], [], $filters['entry_date_from'], $filters['entry_date_to'], $filters['delivery_date_from'], $filters['delivery_date_to'], null, null, null, null, null, null);
+            
+        // Apply filters based on whether specific requisitions are selected
+        if ($selectedIds && $selectedTypes) {
+            // Filter by specific selected requisitions
+            if (!empty($knitIds)) {
+                $knitGroupQuery->whereIn('k.id', $knitIds);
+            } else {
+                $knitGroupQuery->whereRaw('1 = 0');
+            }
+            
+            if (!empty($wovenIds)) {
+                $wovenGroupQuery->whereIn('w.id', $wovenIds);
+            } else {
+                $wovenGroupQuery->whereRaw('1 = 0');
+            }
+        } else {
+            // Apply regular raw filters when no specific requisitions are selected
+            $this->applyRawFilters($knitGroupQuery, $filters['buyer_id'], $filters['brand_id'], $filters['style'], [], [], [], $filters['entry_date_from'], $filters['entry_date_to'], $filters['delivery_date_from'], $filters['delivery_date_to'], null, null, null, null, null, null);
+            $this->applyRawFilters($wovenGroupQuery, $filters['buyer_id'], $filters['brand_id'], $filters['style'], [], [], [], $filters['entry_date_from'], $filters['entry_date_to'], $filters['delivery_date_from'], $filters['delivery_date_to'], null, null, null, null, null, null);
+        }
+        
+        $yarnGroups = $knitGroupQuery->orderByDesc('sum_total_req_yarn')->get();
         $wovenGroups = $wovenGroupQuery->orderByDesc('sum_total_req_fabric')->get();
 
         // Recompute rows and totals using posted values
@@ -940,7 +1168,14 @@ class KnitWovenRequisitionController extends Controller
         $styleSummaryQuery = DB::table('knit_yarn_requisitions as k')
             ->select('k.style', DB::raw('SUM(k.order_qty) as order_qty'))
             ->groupBy('k.style');
-        $this->applyRawFilters($styleSummaryQuery, $filters['buyer_id'] ?? [], $filters['brand_id'] ?? [], $filters['style'] ?? [], [], [], [], $filters['entry_date_from'] ?? null, $filters['entry_date_to'] ?? null, $filters['delivery_date_from'] ?? null, $filters['delivery_date_to'] ?? null, null, null, null, null, null, null);
+            
+        if ($selectedIds && $selectedTypes && !empty($knitIds)) {
+            $styleSummaryQuery->whereIn('k.id', $knitIds);
+        } elseif (!$selectedIds) {
+            $this->applyRawFilters($styleSummaryQuery, $filters['buyer_id'] ?? [], $filters['brand_id'] ?? [], $filters['style'] ?? [], [], [], [], $filters['entry_date_from'] ?? null, $filters['entry_date_to'] ?? null, $filters['delivery_date_from'] ?? null, $filters['delivery_date_to'] ?? null, null, null, null, null, null, null);
+        } else {
+            $styleSummaryQuery->whereRaw('1 = 0');
+        }
         $styleSummary = $styleSummaryQuery->get();
 
         // Compute extra totals (knit/dye/acc/emb) based on posted rows

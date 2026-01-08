@@ -312,15 +312,21 @@ function buildRow(columns, meta, rowIndex, config){
         input.type = "text";
         input.placeholder = "D-Mon-YYYY";
         input.dataset.isDate = "true";
-        // Add date input mask/validation on blur
-        input.addEventListener("blur", function() {
-          const val = this.value.trim();
-          if (!val) return;
-          // If user enters YYYY-MM-DD, convert to D-Mon-YYYY
-          if (/^\d{4}-\d{2}-\d{2}$/.test(val)) {
-            this.value = formatDateDMY(val);
+        input.classList.add('flatpickr-input');
+        
+        // Initialize flatpickr after the element is added to DOM
+        setTimeout(() => {
+          if (typeof flatpickr !== 'undefined') {
+            flatpickr(input, {
+              dateFormat: "d-M-Y",
+              allowInput: true,
+              altInput: true,
+              altFormat: "d-M-Y",
+              static: true, // Prevents calendar from repositioning
+              appendTo: document.body // Ensures proper positioning
+            });
           }
-        });
+        }, 100);
       } else {
         input.type = "text";
       }

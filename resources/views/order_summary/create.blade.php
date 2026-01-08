@@ -45,7 +45,7 @@
 @endsection
 
 @push('css')
-    @vite(['public/plugins/select2/select2.min.css', 'public/plugins/select2/select2-bootstrap-5-theme.min.css'])
+    @vite(['public/plugins/select2/select2.min.css', 'public/plugins/select2/select2-bootstrap-5-theme.min.css', 'node_modules/flatpickr/dist/flatpickr.min.css'])
     <style>
         .os-grid-table .input-group-text{font-size:12px; padding:2px 6px;}
         .os-grid-table .form-control{font-size:12px;}
@@ -55,12 +55,11 @@
             width: 140px;
             min-width: 140px;
             border: 1px solid #e5e7eb;
-            border-radius: 2px;
+            border-radius: 1px;
             padding: 2px 6px;
-            font-size: 12px;
-            height: 28px;
+            font-size: 12px; /* Smaller font size */
+            height: 22px; /* Smaller height */
             line-height: 1.2;
-            transition: all 0.2s ease;
         }
 
         .os-entry-table input:focus, .os-entry-table select:focus {
@@ -137,6 +136,55 @@
             width: 60px !important;
             min-width: 60px !important;
             max-width: 60px !important;
+        }
+
+        /* Flatpickr Smaller Calendar Styles */
+        .flatpickr-calendar {
+            font-size: 11px !important;
+            width: 250px !important;
+        }
+        .flatpickr-calendar .flatpickr-months {
+            height: 35px !important;
+        }
+        .flatpickr-calendar .flatpickr-month {
+            height: 35px !important;
+        }
+        .flatpickr-calendar .flatpickr-current-month {
+            font-size: 12px !important;
+            height: 35px !important;
+            line-height: 35px !important;
+        }
+        .flatpickr-calendar .flatpickr-current-month select {
+            font-size: 11px !important;
+        }
+        .flatpickr-calendar .flatpickr-weekdays {
+            height: 25px !important;
+        }
+        .flatpickr-calendar .flatpickr-weekday {
+            font-size: 10px !important;
+            height: 25px !important;
+            line-height: 25px !important;
+        }
+        .flatpickr-calendar .flatpickr-days {
+            width: 250px !important;
+        }
+        .flatpickr-calendar .flatpickr-day {
+            height: 28px !important;
+            line-height: 28px !important;
+            max-width: 32px !important;
+            width: 32px !important;
+            font-size: 11px !important;
+        }
+        .flatpickr-calendar .flatpickr-prev-month,
+        .flatpickr-calendar .flatpickr-next-month {
+            width: 20px !important;
+            height: 20px !important;
+            top: 7px !important;
+        }
+        .flatpickr-calendar .flatpickr-prev-month svg,
+        .flatpickr-calendar .flatpickr-next-month svg {
+            width: 12px !important;
+            height: 12px !important;
         }
     </style>
 
