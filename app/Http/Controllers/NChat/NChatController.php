@@ -20,6 +20,7 @@ use App\Services\Chat\ChatService;
 use Carbon\Carbon;
 use http\Message;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class NChatController extends Controller
@@ -102,17 +103,10 @@ class NChatController extends Controller
         $userIds = $request->user_id;
         $chatType = $request->chat_type ?? is_countable($userIds) && count($userIds) > 1 ? 'presence' : 'private';
         $chatName = $request->chat_name;
-        $chatResponse = $chatService->initiateChat($userIds, $request->user(), $chatType, $chatName);
-
-        $renderChat = Chat::findOrFail($chatResponse->id);
+        $renderChat = $chatService->initiateChat($userIds, $request->user(), $chatType, $chatName);
 
         $generateChatContact = view('nchat.component.nchat-contact', ['chat' => $renderChat])->render();
         $generateChatHistory = view('nchat.component.chat-history.chat-history', ['openedChat' => $renderChat])->render();
-
-
-        // ============= Broadcast to New Chat Users ============
-        broadcast(new NewChatActivated($renderChat->id, $userIds, auth()->id()));
-
 
         if ($request->expectsJson()) {
             return response()->json([
@@ -359,7 +353,21 @@ class NChatController extends Controller
                 $newMessage->chat_id = $chatForMessage->id;
                 $newMessage->user_id = $request->user()->id;
                 $newMessage->type = $message->type ?? 'text';
+                $newMessage->forwarded_from_message_id = $message->id;
+                $newMessage->forwarded_from_user_id = auth()->user()->id;
                 $newMessage->save();
+
+                if (is_countable($message->attachments) && count($message->attachments) > 0) {
+                    foreach ($message->attachments as $attachment) {
+                        $newAttachment = new ChatMessageAttachment();
+                        $newAttachment->chat_message_id = $newMessage->id;
+                        $newAttachment->file_path = $attachment->file_path;
+                        $newAttachment->file_name = $attachment->file_name;
+                        $newAttachment->mime_type = $attachment->mime_type;
+                        $newAttachment->disk = $attachment->disk;
+                        $newAttachment->save();
+                    }
+                }
 
                 // ====== Chat Message Broadcast ==========
                 $viewMessage = view('nchat.component.chat-history.message', ['message' => $message])->render();
@@ -375,15 +383,21 @@ class NChatController extends Controller
             }
 
 
-            $lastChat = $finalChats->last();
-            $generateChatContact = view('nchat.component.nchat-contact', ['chat' => $lastChat])->render();
-            $generateChatHistory = view('nchat.component.chat-history.chat-history', ['openedChat' => $lastChat])->render();
+            $chatRenderedData = $finalChats->map(function ($chat) {
+                return [
+                    'chat_id' => $chat->id,
+                    'chatContact' => view('nchat.component.nchat-contact', [
+                        'chat' => $chat
+                    ])->render(),
+                    'chatHistory' => view('nchat.component.chat-history.chat-history', [
+                        'openedChat' => $chat
+                    ])->render(),
+                ];
+            })->values();
 
             return response()->json([
                 'status' => 'success',
-                'data' => $lastChat,
-                'view' => $generateChatHistory,
-                'chatContact' => $generateChatContact,
+                'renderableChats' => $chatRenderedData,
             ], 200);
         } else {
             abort(500, 'Failed to forward message');

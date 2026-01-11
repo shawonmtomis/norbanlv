@@ -21,7 +21,7 @@ console.log(window.Echo.connector.pusher.connection.state);
 // ======== This is Use For Automatic Check User online - offline ==============
 window.refreshChatListThrottled = function () {
     const KEY = 'chat_list_last_refresh';
-    const DELAY = 3 * 60 * 1000; // 3 minuit
+    const DELAY = 2 * 60 * 1000; // 2 minuit
 
     const now = Date.now();
     const last = Number(localStorage.getItem(KEY) || 0);

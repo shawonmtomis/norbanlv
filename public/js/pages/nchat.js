@@ -1465,26 +1465,31 @@ $(document).on('click', '#confirmForwardChatMessageUser', async function (e) {
 
         const data = await response.json(); // ✅ wait here
 
-        if (!$('.nchat-contact-list').find('[data-chat-id="' + data.data.id + '"]').length) {
-            let contactHtml = $(data.chatContact);
-            $('.nchat-contact-item').removeClass('active');
-            contactHtml.addClass('active')
-            $('.nchat-contact-list').prepend(contactHtml);
-        }
-        // data.data.id
-        if ($('.nchat-popup').length) {
-            openPopupChat(data.data.id, data.view);
-        } else {
-            $('.nchat-body').html(data.view);
-        }
+        let responseView = data.renderableChats;
+
+
+        responseView.forEach(function ($chat, $index) {
+            if (!$('.nchat-contact-list').find('.nchat-contact-item[data-chat-id="' + $chat.chat_id + '"]').length) {
+                let contactHtml = $($chat.chatContact);
+                $('.nchat-contact-item').removeClass('active');
+                contactHtml.addClass('active')
+                $('.nchat-contact-list').prepend(contactHtml);
+            }
+            // data.data.id
+            // if ($index == (parseInt(responseView.length) - 1)) {
+            //     if ($('.nchat-popup').length) {
+            //         openPopupChat($chat.id, $chat.chatHistory);
+            //     } else {
+            //         $('.nchat-body').html($chat.chatHistory);
+            //     }
+            // }
+        });
 
         bootstrap.Modal.getOrCreateInstance(
             document.getElementById('forwardChatMessageUserModal')
         ).hide();
 
-        localStorage.removeItem('chat_list_last_refresh');
         window.refreshChatListThrottled();
-
         scrollToBottom();
     } catch (error) {
         $('#forwardChatMessageUserError').html(

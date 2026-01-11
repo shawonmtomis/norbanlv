@@ -837,3 +837,10 @@ img.nchat-message-image {
     display: inline-block;
     padding: 4px;
 }
+
+
+.message-forwarded {
+    position: relative;
+    color: #999999;
+    margin: .5rem 0;
+}

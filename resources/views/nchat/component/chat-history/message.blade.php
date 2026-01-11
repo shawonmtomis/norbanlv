@@ -55,25 +55,6 @@
                             </div>
                         </div>
                     @endif
-{{--                    <div class="dropdown">--}}
-{{--                        <button class="btn btn-sm" data-bs-toggle="dropdown" data-bs-boundary="scrollParent" type="button" data-message-id="{{ $message->id }}">--}}
-{{--                            <i class="ti ti-dots"></i>--}}
-{{--                        </button>--}}
-{{--                        <div class="dropdown-menu shadow p-2">--}}
-{{--                            <a href="#" data-message-id="{{$message->id}}" class="dropdown-item px-2 reply-message"><i class="bi bi-reply text-primary fs-4 me-1"></i> Reply</a>--}}
-{{--                            @if($message->pinedMessage)--}}
-{{--                                <a href="#" data-url="{{route('nchat.toggle.message.pin', $message->id)}}" data-message-id="{{$message->id}}" class="dropdown-item px-2 toggle-message-pin pined">Unpin message</a>--}}
-{{--                            @else--}}
-{{--                                <a href="#" data-url="{{route('nchat.toggle.message.pin', $message->id)}}" data-message-id="{{$message->id}}" class="dropdown-item px-2 toggle-message-pin">Pin message</a>--}}
-{{--                            @endif--}}
-
-{{--                            <div class="reaction-row px-2 pt-2 pb-1">--}}
-{{--                                @foreach(emojiList() as $emoji)--}}
-{{--                                    <span class="message-reaction-btn" data-message-id="{{$message->id}}" data-reaction="{{$emoji}}">{{$emoji}}</span>--}}
-{{--                                @endforeach--}}
-{{--                            </div>--}}
-{{--                        </div>--}}
-{{--                    </div>--}}
                 @endforeach
             </div>
             <div class="d-flex flex-wrap gap-2 align-items-center">
@@ -87,6 +68,12 @@
                     @endforeach
                 </div>
             </div>
+
+            @if($message->forwardedFrom)
+                <div class="message-forwarded">
+                    <small class="fst-italic"><i class="bi bi-arrow-90deg-right"></i> Forwarded</small>
+                </div>
+            @endif
         </div>
     </div>
 

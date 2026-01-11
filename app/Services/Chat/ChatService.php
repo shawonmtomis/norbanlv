@@ -2,6 +2,7 @@
 
 namespace App\Services\Chat;
 
+use App\Events\NewChatActivated;
 use App\Helpers\GdImageHelper;
 use App\Models\Chat\Chat;
 use App\Models\Chat\ChatMessage;
@@ -52,7 +53,7 @@ class ChatService {
     public function chatList()
     {
         $userId = auth()->id();
-        return Cache::remember("cache_chat_per_user_{$userId}", now()->addSeconds(15), function () use ($userId) {
+        return Cache::remember("cache_chat_per_user_{$userId}", now()->addSeconds(5), function () use ($userId) {
                 return Chat::whereHas('users', fn ($q) => $q->where('user_id', $userId))
                     ->with(['lastMessage'])
                     ->select('chats.*')
@@ -116,7 +117,11 @@ class ChatService {
 
             ChatUser::insert($chatUsers);
 
-            return $chat;
+            $renderChat = Chat::findOrFail($chat->id);
+            // ============= Broadcast to New Chat Users ============
+            broadcast(new NewChatActivated($renderChat->id, $userIds, auth()->id()));
+
+            return $renderChat;
         });
     }
 
