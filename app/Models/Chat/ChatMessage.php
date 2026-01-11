@@ -37,6 +37,11 @@ class ChatMessage extends Model
         return $this->hasOne(ChatMessage::class, 'id', 'reply_to_message_id');
     }
 
+    public function replyToAttachments()
+    {
+        return $this->hasMany(ReplyToAttachment::class, 'chat_message_id', 'id')->where('user_id', auth()->user()->id);
+    }
+
     public function readUsers()
     {
         return $this->hasMany(ChatMessageRead::class, 'chat_message_id', 'id');

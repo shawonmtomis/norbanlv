@@ -48,29 +48,9 @@ class NChatController extends Controller
         ]);
     }
 
-    public function users(Request $request)
+    public function users(Request $request, ChatService $chatService)
     {
-        $query = User::query();
-
-        // exclude current user and if chat then chat existed users also
-        $userIds = [$request->user()->id];
-        if ( $request->query('filter_by_chat_id') && !empty( $request->query('filter_by_chat_id'))) {
-            $chat = Chat::with('users')->find($request->query('filter_by_chat_id'));
-            $userIds = array_unique(array_merge($userIds, $chat->users()->pluck('user_id')->toArray()));
-        }
-
-        $query->whereNotIn('id', $userIds);
-        if ($request->filled('search')) {
-            $search = $request->input('search');
-            $query->where(function ($q) use ($search) {
-                $q->where('full_name', 'like', "%{$search}%")
-                    ->orWhere('username', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%")
-                    ->orWhere('phone', 'like', "%{$search}%");
-            });
-        }
-
-        $users = $query->select('id', 'full_name', 'username', 'photo', 'phone')->paginate(100);
+        $users = $chatService->userListForChat($request);
 
         $view = view('nchat.component.nchat-new-user-list', compact('users'))->render();
         return response()->json([
@@ -316,6 +296,98 @@ class NChatController extends Controller
             'view' => $view,
             'data' => $message,
         ], 200);
+    }
+
+    public function userForForwardMessage(Request $request, ChatService $chatService)
+    {
+        $users = $chatService->userListForChat($request);
+        $userList = view('nchat.component.nchat-new-user-list', compact('users'))->render();
+
+        $existingChatList = $chatService->chatList();
+        $chatList = view('nchat.component.nchat-contact-list', ['chats' => $existingChatList, 'allowCheckBoxSelector' => true])->render();
+
+        return response()->json([
+            'status' => 'success',
+            'chatListView' => $chatList,
+            'userListView' => $userList,
+        ]);
+    }
+
+    public function forwardMessage(Request $request, ChatService $chatService)
+    {
+        $request->validate([
+            'message_id' => 'required',
+        ]);
+
+        $userIds = (array) $request->input('user_id', []);
+        $userIds = array_diff($userIds, [auth()->user()->id]);
+
+        $chatIds = (array) $request->input('chat_id', []);
+
+        $message = ChatMessage::find($request->message_id);
+
+        if (!$message) {
+            abort(404, 'Message could not be found');
+        }
+
+        if (count($userIds) === 0 && count($chatIds) === 0) {
+            abort(404, 'Could not found message forwarding destination');
+        }
+
+        // ============ Create New Chat By Single User =============
+        $createdNewChats = [];
+        foreach ($userIds as $userId) {
+            $createdNewChats[] = $chatService->initiateChat([$userId], $request->user());
+        }
+
+        // =============== Get Old Existing Chats ==================
+        $oldExistingChat = Chat::whereIn('id', $chatIds)->get();
+
+        // =============== Merge & Make Unique ==================
+        $finalChats = collect($createdNewChats)
+            ->merge($oldExistingChat)
+            ->unique('id')        // remove duplicate chats by ID
+            ->sortByDesc('created_at') // newest first (optional)
+            ->values();          // reset indexes
+
+        if (is_countable($finalChats) && count($finalChats) > 0) {
+
+
+            foreach ($finalChats as $chatForMessage) {
+                $newMessage = new ChatMessage();
+                $newMessage->message = $message->message;
+                $newMessage->chat_id = $chatForMessage->id;
+                $newMessage->user_id = $request->user()->id;
+                $newMessage->type = $message->type ?? 'text';
+                $newMessage->save();
+
+                // ====== Chat Message Broadcast ==========
+                $viewMessage = view('nchat.component.chat-history.message', ['message' => $message])->render();
+                broadcast(new NChatBroadcaster(["message" => $newMessage, "viewContent" => $viewMessage]))->toOthers();
+
+                // =========== Notification ================
+                $chatUsersId = $chatForMessage->users->pluck('user_id')->toArray();
+                $notification = [
+                    'chat_id' => $chatForMessage->id,
+                    'user_ids' => $chatUsersId
+                ];
+                broadcast(new NChatNotification($notification))->toOthers();
+            }
+
+
+            $lastChat = $finalChats->last();
+            $generateChatContact = view('nchat.component.nchat-contact', ['chat' => $lastChat])->render();
+            $generateChatHistory = view('nchat.component.chat-history.chat-history', ['openedChat' => $lastChat])->render();
+
+            return response()->json([
+                'status' => 'success',
+                'data' => $lastChat,
+                'view' => $generateChatHistory,
+                'chatContact' => $generateChatContact,
+            ], 200);
+        } else {
+            abort(500, 'Failed to forward message');
+        }
     }
 
     public function toggleMessageReaction(Request $request, $message_id)

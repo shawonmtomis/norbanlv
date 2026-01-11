@@ -7,6 +7,7 @@ use App\Models\Chat\Chat;
 use App\Models\Chat\ChatMessage;
 use App\Models\Chat\ChatMessageRead;
 use App\Models\Chat\ChatUser;
+use App\Models\Chat\ReplyToAttachment;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -16,6 +17,37 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class ChatService {
+
+    public function userListForChat($request, $paginate = null)
+    {
+        $query = User::query();
+
+        // exclude current user and if chat then chat existed users also
+        $userIds = [auth()->user()->id];
+        if ( $request->query('filter_by_chat_id') && !empty( $request->query('filter_by_chat_id'))) {
+            $chat = Chat::with('users')->find($request->query('filter_by_chat_id'));
+            $userIds = array_unique(array_merge($userIds, $chat->users()->pluck('user_id')->toArray()));
+        }
+
+        $query->whereNotIn('id', $userIds);
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('full_name', 'like', "%{$search}%")
+                    ->orWhere('username', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
+            });
+        }
+
+        if ($paginate) {
+            $users = $query->select('id', 'full_name', 'username', 'photo', 'phone')->paginate($paginate);
+        } else {
+            $users = $query->select('id', 'full_name', 'username', 'photo', 'phone')->get();
+        }
+
+        return $users;
+    }
 
     public function chatList()
     {
@@ -151,6 +183,16 @@ class ChatService {
 
         if ($request->has('chat_message_files')) {
             $this->storeAttachment($request, $message);
+        }
+
+        if ($request->reply_to_attachment_id) {
+            foreach ($request->reply_to_attachment_id as $attachmentId) {
+                $replyToAttachment = new ReplyToAttachment();
+                $replyToAttachment->chat_message_id = $message->id;
+                $replyToAttachment->chat_attachment_id = $attachmentId;
+                $replyToAttachment->user_id = auth()->user()->id;
+                $replyToAttachment->save();
+            }
         }
 
         return $message;

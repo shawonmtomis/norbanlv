@@ -1,17 +1,20 @@
 import Swal from 'sweetalert2';
 let selectedChatUserIds = [];
+let selectedChatContactIds = [];
 let selectedChatUsersName = [];
 let totalUnreadMessage = 0;
+
+const $newChatUserListModal = $('#newChatUserModal');
+const $addUserConfirmBtn = $('.add-user-confirm-btn');
+const $selectedUsersBox = $('.nchat-new-selected-users');
+const $groupChatName = $('#newGroupChatName');
+const $confirmChatBtnError = $('#confirmNewChatBtnError');
+const $forwardChatMessageUserModal = $('#forwardChatMessageUserModal');
+
 
 function initNChat()
 {
 
-
-    const $newChatUserListModal = $('#newChatUserModal');
-    const $confirmBtn = $('.add-user-confirm-btn');
-    const $selectedUsersBox = $('.nchat-new-selected-users');
-    const $groupChatName = $('#newGroupChatName');
-    const $confirmChatBtnError = $('#confirmNewChatBtnError');
     $confirmChatBtnError.text(''); // reset show error
     $('.nchat-message-sending-error').text('');
 
@@ -19,11 +22,12 @@ function initNChat()
     $(document).on('hide.bs.modal', function () {
         selectedChatUserIds = [];
         selectedChatUsersName = [];
+        selectedChatContactIds = [];
         $('#newChatList').empty();
         $('#newChatUserListForAddToGroup').empty();
         $('.nchat-name-form-error').text('');
         $selectedUsersBox.text('');
-        $confirmBtn.prop('disabled', true);
+        $addUserConfirmBtn.prop('disabled', true);
         $groupChatName.hide();
     });
 
@@ -31,7 +35,7 @@ function initNChat()
     // ======== Get User List For Start Chatting ===============
     $(document).on('click', '.start-new-chat', function () {
         const url = $(this).data('url');
-        $confirmBtn.prop('disabled', true);
+        $addUserConfirmBtn.prop('disabled', true);
         fetch(url, {headers: {'Accept': 'application/json'}})
             .then(res => res.json())
             .then(users => {
@@ -49,7 +53,7 @@ function initNChat()
         const id = Number($(this).val());
         const name = $(this).data('user-name');
 
-        $confirmBtn.prop('disabled', true);
+        $addUserConfirmBtn.prop('disabled', true);
         $confirmChatBtnError.text(''); // reset show error
 
         if (this.checked) {
@@ -71,7 +75,7 @@ function initNChat()
                 names.join(', ')
             );
 
-            $confirmBtn.prop('disabled', false);
+            // $addUserConfirmBtn.prop('disabled', false);
 
             if (selectedChatUsersName.length > 1) {
                 $groupChatName.show();
@@ -82,7 +86,27 @@ function initNChat()
             $selectedUsersBox.text('');
             $groupChatName.hide();
         }
+
+        // selectedChatUserIds
+        // selectedChatContactIds
+
+        if ($(this).closest($forwardChatMessageUserModal).length) {
+            let concatCount = parseInt(selectedChatUserIds.length) + parseInt(selectedChatContactIds.length);
+
+            if (concatCount > 0) {
+                $addUserConfirmBtn.prop('disabled', false);
+            }
+        } else {
+            if (parseInt(selectedChatUserIds.length) > 0) {
+                $addUserConfirmBtn.prop('disabled', false);
+            } else {
+                $addUserConfirmBtn.prop('disabled', true);
+            }
+
+        }
     });
+
+
 
     // =========== Confirm Selected User and Start Chat ==============
     $(document).on('click', '#confirmNewChatBtn', async function () {
@@ -365,7 +389,7 @@ function initNChat()
         // ======== Initially Close All Opened Modal =============
         closeAllOpenedModal();
 
-        $confirmBtn.prop('disabled', true);
+        $addUserConfirmBtn.prop('disabled', true);
         const chatId = $(this).data('chat-id');
         const url = `${$(this).data('url')}?filter_by_chat_id=${chatId}`;
         fetch(url, {headers: {'Accept': 'application/json'}})
@@ -936,6 +960,7 @@ window.Echo.private('new-chat-activated.' + authUserId)
                 let html = $(data.viewContent);
                 html.find('.unread-chat-count').html('<span>1</span>');
                 target.prepend(html);
+                localStorage.removeItem('chat_list_last_refresh');
                 window.refreshChatListThrottled();
             });
     });
@@ -1115,6 +1140,26 @@ $(document).on('click', '.reply-to-message-content-text', function (e) {
     });
 });
 
+$(document).on('click', '.replied-attachment-item', function (e) {
+    e.preventDefault();
+    let targetId = $(this).data('reply-to-attachment-id');
+    console.log($(this));
+    let scrollTo = $('.nchat-attachment-item[data-attachment-id="'+targetId+'"]');
+    console.log(scrollTo);
+    let targetParent = $(this).closest('.nchat-history-body');
+    // Calculate relative position
+    let containerTop = targetParent.offset().top;
+    let elementTop = scrollTo.offset().top;
+    let currentScroll = targetParent.scrollTop();
+    let targetScroll = currentScroll + (elementTop - containerTop);
+    targetParent.animate({
+        scrollTop: targetScroll - 50
+    }, 200);
+    scrollTo.closest('.nchat-message').addClass('focus-message').delay(1000).queue(function () {
+        $(this).removeClass('focus-message').dequeue();
+    });
+});
+
 // ============== Filter Chat, User, Group =================
 $(document).on('input', '.nchat-user-filter', function () {
     const targetItems = $(this).data('target');
@@ -1276,4 +1321,174 @@ $(document).on('click', '.nchat-chat-closer', function (e) {
         </div>
     `);
     $(this).closest('.nchat-popup-item').remove();
+});
+
+
+// ============= Right Click Context Menu ==================
+
+
+$(document).on('contextmenu', '.nchat-attachment-file', function (e) {
+    e.preventDefault();
+    let self  = this;
+    let attachmentId = $(self).data('attachment-id');
+    let target = $(this).closest('.nchat-history');
+    $('.nchat-popup-dropdown-menu').remove();
+    let html = `
+        <div class="nchat-popup-dropdown-menu show">
+            <div class="nchat-popup-menu-content">
+                 <a href="#" data-attachment-id="${attachmentId}" class="nchat-popup-menu-item select-attachment">Select</a>
+            </div>
+        </div>
+    `
+    $(target).append(html);
+});
+$(document).on('click', '.select-attachment', function (e) {
+    e.preventDefault();
+    let self  = this;
+    let targetChatHistory = $(self).closest('.nchat-history');
+    let target = $('.attachment-selector-input[data-attachment-id="'+$(self).data('attachment-id')+'"]');
+    target.prop('checked', true);
+    targetChatHistory.find('.attachment-selector-input').addClass('show');
+    countSelectedAttachment(targetChatHistory);
+});
+
+$(document).on('click', function (e) {
+   $('.nchat-popup-dropdown-menu').removeClass('show');
+});
+
+function countSelectedAttachment(targetParents) {
+    const $parent = $(targetParents);
+    const $checked = $parent.find('.attachment-selector-input:checked');
+    // remove old area
+    $parent.find('.area-of-selected-attachment-for-reply').remove();
+    const count = $checked.length;
+    if (count === 0) {
+        $parent.find('.attachment-selector-input').prop('checked', false).removeClass('show');
+    }
+    if (!count) return;
+    // build hidden inputs
+    const inputsHtml = $checked.map(function () {
+        return `<input type="hidden" name="reply_to_attachment_id[]" value="${this.value}">`;
+    }).get().join('');
+    const html = `
+        <div class="area-of-selected-attachment-for-reply my-2">
+            <button type="button" class="remove-selected-attachment-from-reply"><i class="bi bi-x-lg"></i></button>
+            <div class="selected-attachment-counter">${count} Reply to Attachment selected ${inputsHtml}</div>
+        </div>
+    `;
+    $parent.find('form').prepend(html);
+}
+
+$(document).on('change', '.attachment-selector-input', function () {
+    countSelectedAttachment($(this).closest('.nchat-history'));
+});
+$(document).on('click', '.remove-selected-attachment-from-reply', function (e) {
+   e.preventDefault();
+    $(this).closest('.nchat-history').find('.attachment-selector-input').prop('checked', false).removeClass('show');
+    $(this).closest('.area-of-selected-attachment-for-reply').remove();
+});
+
+
+// ======== Get User List For Forward Message ===============
+$(document).on('click', '.forward-message', function () {
+    const url = $(this).data('url');
+    let messageId = $(this).data('message-id');
+    $('#confirmForwardChatMessageUser').attr('data-message-id', messageId).prop('disabled', true);
+    fetch(url, {headers: {'Accept': 'application/json'}})
+        .then(res => res.json())
+        .then(response => {
+            $('#forwardMessageChatList').html(response.chatListView);
+            $('#forwardMessageUserList').html(response.userListView);
+            $('#forwardChatMessageUserError').text('');
+            bootstrap.Modal.getOrCreateInstance(
+                document.getElementById('forwardChatMessageUserModal')
+            ).show();
+        });
+});
+
+$(document).on('change', '.nchat-new-contact-selector', function (e) {
+   let id = $(this).val();
+    $addUserConfirmBtn.prop('disabled', true);
+    if (this.checked) {
+        if (!selectedChatContactIds.includes(id)) {
+            selectedChatContactIds.push(id);
+        }
+    } else {
+        selectedChatContactIds = selectedChatContactIds.filter(i => i !== id);
+    }
+
+    if ($(this).closest($forwardChatMessageUserModal).length) {
+        let concatCount = parseInt(selectedChatUserIds.length) + parseInt(selectedChatContactIds.length);
+        if (concatCount > 0) {
+            $addUserConfirmBtn.prop('disabled', false);
+        }
+    } else {
+        if (parseInt(selectedChatContactIds.length) > 0) {
+            $addUserConfirmBtn.prop('disabled', false);
+        } else {
+            $addUserConfirmBtn.prop('disabled', true);
+        }
+
+    }
+});
+
+$(document).on('click', '#confirmForwardChatMessageUser', async function (e) {
+    e.preventDefault();
+    $('#forwardChatMessageUserError').text('');
+    let url = $(this).data('url');
+    let messageId = $(this).data('message-id');
+    try {
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+            },
+            body: JSON.stringify({user_id: selectedChatUserIds, chat_id: selectedChatContactIds,  message_id: messageId})
+        });
+
+        if (!response.ok) {
+            if (response.status === 422 || response.status === 400) {
+                const errorData = await response.json();
+                throw new Error(errorData.message);
+            }
+            if (response.status === 401) {
+                throw new Error('You are not authorized. Please login.');
+            }
+            if (response.status === 419) {
+                throw new Error('Session expired or csrf mismatch. Please Refresh the page.');
+            }
+            // ❌ Hide server/developer errors
+            throw new Error('Something went wrong. Please contact your support.');
+        }
+
+        const data = await response.json(); // ✅ wait here
+
+        if (!$('.nchat-contact-list').find('[data-chat-id="' + data.data.id + '"]').length) {
+            let contactHtml = $(data.chatContact);
+            $('.nchat-contact-item').removeClass('active');
+            contactHtml.addClass('active')
+            $('.nchat-contact-list').prepend(contactHtml);
+        }
+        // data.data.id
+        if ($('.nchat-popup').length) {
+            openPopupChat(data.data.id, data.view);
+        } else {
+            $('.nchat-body').html(data.view);
+        }
+
+        bootstrap.Modal.getOrCreateInstance(
+            document.getElementById('forwardChatMessageUserModal')
+        ).hide();
+
+        localStorage.removeItem('chat_list_last_refresh');
+        window.refreshChatListThrottled();
+
+        scrollToBottom();
+    } catch (error) {
+        $('#forwardChatMessageUserError').html(
+            `<i class="ti-alert text-danger"></i> ${error.message}`
+        );
+    }
 });

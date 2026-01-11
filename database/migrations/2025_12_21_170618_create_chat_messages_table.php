@@ -18,6 +18,8 @@ return new class extends Migration
             $table->enum('type', ['text', 'emoji', 'image', 'file'])->default('text');
             $table->text('message')->nullable();
             $table->foreignId('reply_to_message_id')->nullable()->constrained('chat_messages')->nullOnDelete();
+            $table->foreignId('forwarded_from_message_id')->nullable();
+            $table->foreignId('forwarded_from_user_id')->nullable();
             $table->timestamps();
         });
     }

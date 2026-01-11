@@ -4,6 +4,7 @@
 @endif
 
 @include('nchat.component.nchat-new-user-list-modal')
+@include('nchat.component.nchat-forward-user-list-modal')
 @include('nchat.component.nchat-add-user-to-group-modal')
 @include('nchat.component.chat-history.message-action-dropdown')
 
