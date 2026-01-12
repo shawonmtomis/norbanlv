@@ -167,15 +167,28 @@ class NChatController extends Controller
             ], 404);
         }
 
+
         $unreadMessage = $chat->unreadMessages;
-        foreach ($unreadMessage as $message) {
-            $read = new ChatMessageRead();
-            $read->chat_message_id = $message->id;
-            $read->user_id = auth()->user()->id;
-            $read->read_at = Carbon::now();
-            $read->save();
+        if (is_countable($unreadMessage) && count($unreadMessage) > 0) {
+            $userIds = $unreadMessage->pluck('user_id')->toArray();
+            foreach ($unreadMessage as $message) {
+                $read = new ChatMessageRead();
+                $read->chat_message_id = $message->id;
+                $read->user_id = auth()->user()->id;
+                $read->read_at = Carbon::now();
+                $read->save();
+            }
+
+            $notification = [
+                'chat_id' => $chatId,
+                'sender_id' => auth()->user()->id,
+                'user_ids' => $userIds,
+            ];
+            broadcast(new NChatNotification($notification, 'readMessage'))->toOthers();
+
+            $chat->load(['unreadMessages']); // load again unread message
         }
-        $chat->load(['unreadMessages']); // load again unread message
+
 
         $generateChatHistory = view('nchat.component.chat-history.chat-history', ['openedChat' => $chat])->render();
         if ($request->expectsJson()) {
@@ -290,6 +303,80 @@ class NChatController extends Controller
             'view' => $view,
             'data' => $message,
         ], 200);
+    }
+
+    public function editMessage(Request $request, $message_id)
+    {
+        $message = ChatMessage::with(['chat', 'chat.users', 'attachments'])->where('id', $message_id)->where('user_id', $request->user()->id)->where('created_at', '>', Carbon::now()->subMinute(10))->first();
+        if (!$message) {
+            abort(404, 'Message not found');
+        }
+        $messageView = view('nchat.component.chat-history.chat-message-edit', ['message' => $message])->render();
+        return response()->json([
+            'status' => 'success',
+            'messageId' => $message_id,
+            'viewContent' => $messageView,
+        ]);
+    }
+
+    public function updateMessage(Request $request, $message_id)
+    {
+        $request->validate([
+            'message' => 'required',
+        ]);
+
+        $message = ChatMessage::where('id', $message_id)->where('user_id', $request->user()->id)->where('created_at', '>', Carbon::now()->subMinute(10))->first();
+        if (!$message) {
+            abort(404, 'Message not found or something went wrong');
+        }
+
+        $message->message = $request->message;
+        $message->save();
+
+        $userIds = $message->chat->users->pluck('user_id')->toArray();
+        $userIds = array_diff($userIds, [$request->user()->id]);
+        $notification = [
+            'chat_id' => $message->chat->id,
+            'message_id' => $message->id,
+            'message' => $message->message,
+            'sender_id' => $request->user()->id,
+            'user_ids' => $userIds,
+        ];
+        broadcast(new NChatNotification($notification, 'updateMessage'))->toOthers();
+
+        return response()->json([
+            'status' => 'success',
+            'message_id' => $message_id,
+            'message' => $message->message,
+        ]);
+    }
+
+    public function deleteMessage(Request $request, $message_id)
+    {
+        $message = ChatMessage::where('id', $message_id)->where('user_id', $request->user()->id)->where('created_at', '>', Carbon::now()->subMinute(10))->first();
+        if (!$message) {
+            abort(404, 'Message not found or something went wrong');
+        }
+
+        foreach ($message->attachments as $attachment) {
+            $attachment->delete();
+        }
+
+
+        $notification = [
+            'chat_id' => $message->chat->id,
+            'message_id' => $message_id,
+            'user_ids' => $message->chat->users->pluck('user_id')->toArray(),
+        ];
+
+        $message->delete();
+
+        broadcast(new NChatNotification($notification, 'deleteMessage'))->toOthers();
+
+        return response()->json([
+            'status' => 'success',
+            'message_id' => $message_id,
+        ]);
     }
 
     public function userForForwardMessage(Request $request, ChatService $chatService)
@@ -505,6 +592,37 @@ class NChatController extends Controller
         }
 
     }
+
+
+    public function readChat(Request $request, $chatId)
+    {
+        $chat = Chat::with('unreadMessages')->find($chatId);
+        if (!$chat) {
+            abort(404, 'Chat could not be found');
+        }
+
+        if (is_countable($chat->unreadMessages) && count($chat->unreadMessages) > 0) {
+            foreach ($chat->unreadMessages as $unreadMessage) {
+                $markRead = new ChatMessageRead();
+                $markRead->chat_message_id = $unreadMessage->id;
+                $markRead->user_id = auth()->id();
+                $markRead->save();
+            }
+        }
+
+        $userIds = $chat->unreadMessages->pluck('user_id')->toArray();
+        $notification = [
+            'chat_id' => $chatId,
+            'sender_id' => auth()->user()->id,
+            'user_ids' => $userIds,
+        ];
+        broadcast(new NChatNotification($notification, 'readMessage'))->toOthers();
+
+        return response()->json([
+            'status' => 'success',
+        ]);
+    }
+
 
 
     public function showAttachment(Request $request, $attachment_id)

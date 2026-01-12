@@ -25,8 +25,11 @@ class ChatMessageAttachment extends Model
     protected static function booted(): void
     {
         static::deleting(function ($attachment) {
-            Storage::disk($attachment->disk)
-                ->delete($attachment->path);
+            if (!empty($attachment->disk) && !empty($attachment->file_path)) {
+                if (Storage::disk($attachment->disk)->exists($attachment->file_path)) {
+                    Storage::disk($attachment->disk)->delete($attachment->file_path);
+                }
+            }
         });
     }
 

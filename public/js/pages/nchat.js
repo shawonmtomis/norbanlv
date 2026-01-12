@@ -29,6 +29,7 @@ function initNChat()
         $selectedUsersBox.text('');
         $addUserConfirmBtn.prop('disabled', true);
         $groupChatName.hide();
+        $('#nchatMessageEditModal').find('form').attr('action', '');
     });
 
 
@@ -165,7 +166,7 @@ function initNChat()
                 document.getElementById('newChatUserModal')
             ).hide();
 
-            // scrollToBottom();
+            scrollToBottom();
             // ======== Recall / Establish ===============
             // initNChat();
         } catch (error) {
@@ -256,6 +257,7 @@ function initNChat()
             }
             hidePreloader();
             initChatChannel(openedChatId);
+            callChatRead(openedChatId)
             scrollToBottom();
             enableHistoryBodyScrollEngine();
 
@@ -279,6 +281,22 @@ function initNChat()
                 `;
         $('.nchat-popup-list').append(html);
     }
+
+    $(document).on('click', '.nchat-history', function () {
+        if ($(this).hasClass('chat-history-unread')) {
+            callChatRead($(this).data('chat-id'));
+        }
+        $(this).removeClass('chat-history-unread');
+    });
+
+    function callChatRead(chatId) {
+        fetch('/nchat/read/'+chatId, {headers: {'Accept': 'application/json'}})
+            .then(res => res.json())
+            .then(status => {
+                //
+            });
+    }
+
 
     // ========================= Group Info =========================
     $(document).on('click', '.nchat-group-info', async function (e) {
@@ -377,7 +395,12 @@ function initNChat()
                 <img src="${responseJson.image}" alt="Avatar" class="nchat-avatar nchat-avatar-md">
             `);
         } catch (error) {
-            console.log(error);
+            Swal.fire({
+                title: 'Error!',
+                text: 'Something went wrong',
+                icon: 'error',
+                confirmButtonText: 'Close'
+            });
         }
     });
 
@@ -609,6 +632,72 @@ $(document).on('submit', '.nchat-message-form', function (e) {
     };
     xhr.send(formData);
 });
+
+$(document).on('click', '.edit-message', async function (e) {
+    e.preventDefault();
+    let self = this;
+    let url = $(self).data('url');
+
+    try {
+        let response = await fetch(url, {headers: {'Accept': 'application/json'}});
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.message);
+        }
+        let data = await response.json();
+        $('body').find('#nchatMessageEditModal').remove();
+        $('body').append(data.viewContent);
+        bootstrap.Modal.getOrCreateInstance(
+            document.getElementById('nchatMessageEditModal')
+        ).show();
+    } catch(error) {
+        Swal.fire({
+            title: 'Error!',
+            text: error.message,
+            icon: 'error',
+            confirmButtonText: 'Close'
+        });
+    }
+});
+
+$(document).on('submit', '.edit-message-form', async function (e) {
+    e.preventDefault();
+    let form = this;
+    let action = $(form).attr('action');
+    let formData = new FormData(form);
+    $('.edit-message-error').text('');
+    try {
+        const response = await fetch(action, {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+            },
+            body: formData
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.message);
+        }
+
+
+        let responseData = await response.json();
+        let textWithBreaks = responseData.message.replace(/\n/g, '<br>');
+
+        $('.nchat-message[data-message-id="'+responseData.message_id+'"]')
+            .find('.nchat-message-text')
+            .html(textWithBreaks);
+        $('.edit-message-error').text('');
+        bootstrap.Modal.getOrCreateInstance(
+            document.getElementById('nchatMessageEditModal')
+        ).hide();
+
+    } catch(error) {
+        $('.edit-message-error').text(error);
+    }
+});
+
 
 function resetProgress() {
     const $wrap = $('.nchat-upload-progress');
@@ -977,6 +1066,8 @@ function initChatChannel(chatId = null) {
                 .listen('.nchat.sent', (e) => {
                     const $view = $(e.viewContent);
                     $view.removeClass('outgoing');
+                    $view.find('.edit-message').remove();
+                    $view.find('.delete-message').remove();
                     $view.find('.nchat-message-read-status').remove();
                     targetChat.find('.nchat-history-body').append($view);
                     // scrollToBottom();
@@ -1012,6 +1103,9 @@ function initChatChannel(chatId = null) {
                 .listen('.nchat.sent', e => {
                     const $message = $(e.viewContent);
                     $message.removeClass('outgoing');
+                    $message.find('.edit-message').remove();
+                    $message.find('.delete-message').remove();
+                    $message.find('.nchat-message-read-status').remove();
                     targetChat.find('.nchat-history-body').append($message);
                     focusOpenedChatHistory(chatId);
                     // scrollToBottom();
@@ -1039,12 +1133,21 @@ function initChatChannel(chatId = null) {
 // ======= Notification for chat globally activated =========
 window.Echo.private('chat-notification-user.' + authUserId)
     .listen('.nchat.notification', e => {
-        setChatContactUnreadCount(e.chat_id);
-        if ($('.nchat-history[data-chat-id="'+e.chat_id+'"]').length == 0) {
-            incrementTotalUnreadMessage(1);
+        let notificationType = e.notification_type;
+        if (notificationType == 'updateMessage') {
+            $('.nchat-message[data-message-id="'+e.message_id+'"]').find('.nchat-message-text').text(e.message);
+        } else if (notificationType == 'deleteMessage') {
+            $('.nchat-message[data-message-id="'+e.message_id+'"]').remove();
+        } else if(notificationType == 'readMessage') {
+            let chatHistory = document.querySelectorAll('.nchat-history[data-chat-id="'+e.chat_id+'"]');
+            $(chatHistory).find('.nchat-history-body').find('.nchat-message').addClass('message-read');
+        } else {
+            setChatContactUnreadCount(e.chat_id);
+            if ($('.nchat-history[data-chat-id="'+e.chat_id+'"]').length == 0) {
+                incrementTotalUnreadMessage(1);
+            }
+            window.refreshChatListThrottled();
         }
-
-        window.refreshChatListThrottled();
     });
 // =============== Reset / Stop A Close Chat Socket ====================
 function closeChatSocket(chatId, chatType) {
@@ -1097,18 +1200,27 @@ function setChatContactUnreadCount(chatId) {
 }
 function focusOpenedChatHistory(chatId) {
     let openedItem = $('.nchat-history[data-chat-id="'+chatId+'"]');
-    openedItem.addClass('focus');
+    openedItem.addClass('chat-history-unread');
 }
 
-$(document).on('click', '.nchat-history', function () {
-   $(this).removeClass('focus');
-});
 
 // ============== NChat =================
 $(document).on('click', '.reply-message', function (e) {
    e.preventDefault();
-   let replayableText = $(this).closest('.nchat-message').find('.nchat-message-text').text();
-   let messageId = $(this).data('message-id');
+    let messageId = $(this).data('message-id');
+    let replayableText = $(this).closest('.nchat-message').find('.nchat-message-text').text();
+    replayableText = replayableText.trim();
+    if (typeof replayableText == 'undefined' || replayableText == '' || replayableText == null) {
+        let attachmentFile = $(this).closest('.nchat-message').find('[data-attachment-name]');
+        let namesConcat = '';
+        attachmentFile.each(function () {
+            namesConcat += $(this).data('attachment-name') + ', ';
+        });
+
+        replayableText = namesConcat;
+
+    }
+
    let html =`
     <div class="alert alert-secondary alert-dismissible fade show replayable-alert-content" role="alert">
     <input type="hidden" name="reply_to_message_id" value="${messageId}">
@@ -1143,9 +1255,7 @@ $(document).on('click', '.reply-to-message-content-text', function (e) {
 $(document).on('click', '.replied-attachment-item', function (e) {
     e.preventDefault();
     let targetId = $(this).data('reply-to-attachment-id');
-    console.log($(this));
     let scrollTo = $('.nchat-attachment-item[data-attachment-id="'+targetId+'"]');
-    console.log(scrollTo);
     let targetParent = $(this).closest('.nchat-history-body');
     // Calculate relative position
     let containerTop = targetParent.offset().top;
@@ -1497,3 +1607,119 @@ $(document).on('click', '#confirmForwardChatMessageUser', async function (e) {
         );
     }
 });
+
+// =========== Delete Chat Message ================
+$(document).on('click', '.delete-message', function (e) {
+    e.preventDefault();
+
+    let self = this;
+    let url = $(self).data('url');
+
+    Swal.fire({
+        title: 'Are you sure?',
+        text: "This data will be permanently deleted!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Yes, delete it',
+        cancelButtonText: 'Cancel'
+    }).then(async (result) => {
+
+        if (!result.isConfirmed) return;   // user clicked cancel
+
+        try {
+            const response = await fetch(url, {   // 🔥 THIS WAS MISSING
+                headers: { 'Accept': 'application/json' }
+            });
+            if (!response.ok) {
+                let errorData;
+                try {
+                    errorData = await response.json();
+                } catch {
+                    errorData = { message: await response.text() };
+                }
+                throw new Error(errorData.message || 'Server error');
+            }
+            const data = await response.json();
+
+            if (data.status === 'success') {
+                $(self).closest('.nchat-message').remove();
+            } else {
+                throw new Error('Something went wrong');
+            }
+        } catch (error) {
+            Swal.fire({
+                title: 'Error!',
+                text: error.message,
+                icon: 'error',
+                confirmButtonText: 'Close'
+            });
+        }
+
+    });
+});
+
+
+// ============== Chat Message Observer For remove edit, delete button after some times ===================
+(function () {
+    function initAutoExpire(el) {
+        if (el.__expireInit) return; // prevent double init
+        el.__expireInit = true;
+
+        const expireAt = new Date(el.dataset.expireAt).getTime();
+        const now = Date.now();
+        let delay = expireAt - now;
+
+        if (delay <= 0) {
+            el.remove();
+            return;
+        }
+
+        // Remove exactly at expire time
+        setTimeout(() => {
+            el.remove();
+        }, delay);
+
+        // Optional live countdown (if element has data-countdown)
+        // if (el.dataset.countdown !== undefined) {
+        //     const originalText = el.innerText;
+        //
+        //     const timer = setInterval(() => {
+        //         const remaining = expireAt - Date.now();
+        //
+        //         if (remaining <= 0) {
+        //             clearInterval(timer);
+        //             return;
+        //         }
+        //
+        //         const sec = Math.ceil(remaining / 1000);
+        //         el.innerText = originalText + " (" + sec + "s)";
+        //     }, 1000);
+        // }
+    }
+
+    // Init existing
+    document.querySelectorAll('.auto-expire').forEach(initAutoExpire);
+
+    // Observe future added elements (AJAX / Echo / jQuery)
+    const observer = new MutationObserver(mutations => {
+        mutations.forEach(m => {
+            m.addedNodes.forEach(node => {
+                if (node.nodeType !== 1) return;
+
+                if (node.matches('.auto-expire')) {
+                    initAutoExpire(node);
+                }
+
+                node.querySelectorAll?.('.auto-expire').forEach(initAutoExpire);
+            });
+        });
+    });
+
+    observer.observe(document.body, {
+        childList: true,
+        subtree: true
+    });
+
+})();

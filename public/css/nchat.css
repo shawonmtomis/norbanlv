@@ -748,7 +748,7 @@ img.nchat-message-image {
     }
 }
 
-.nchat-popup-item .nchat-history.focus  {
+.nchat-popup-item .nchat-history.chat-history-unread  {
     box-shadow: 0 0 5px 5px #7531F9;
     animation-name: focusing;
     animation-iteration-count: infinite;

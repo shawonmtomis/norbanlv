@@ -25,14 +25,22 @@
             @if($message->replyToMessage)
                 <a href="#" data-reply-to-message-id="{{$message->reply_to_message_id}}" class="reply-to-message-content-text">
                     <div class="fw-bold fs-6 text-primary">{{$message->replyToMessage->user->full_name}}</div>
-                    {!! nl2br($message->replyToMessage->message) !!}
+                    @if(!empty($message->replyToMessage->message))
+                        {!! nl2br($message->replyToMessage->message) !!}
+                    @else
+
+                    @endif
+                    {!! implode(', ', $message->replyToMessage->attachments->pluck('file_name')->toArray()) !!}
                 </a>
             @endif
-            <div class="nchat-message-text">
+
+            <div>
                 @if($message->chat->is_group)
                     <div class="fw-bold fs-6 text-primary">{{$message->user->full_name}}</div>
                 @endif
-                {!! nl2br($message->message) !!}
+                <div class="nchat-message-text">
+                    {!! nl2br($message->message) !!}
+                </div>
             </div>
 
 
@@ -42,14 +50,14 @@
                         <div class="nchat-attachment-item mt-2" data-attachment-id="{{$attachment->id}}">
                             <input type="checkbox" value="{{$attachment->id}}" data-attachment-id="{{$attachment->id}}" class="attachment-selector-input me-2">
                             <div>
-                                <img src="{{ route('nchat.attachment.show', $attachment->id) }}" data-attachment-id="{{$attachment->id}}" loading="lazy" class="nchat-message-image nchat-attachment-file">
+                                <img src="{{ route('nchat.attachment.show', $attachment->id) }}?v={{ $attachment->updated_at->timestamp }}" data-attachment-id="{{$attachment->id}}" loading="lazy" data-attachment-name="{{$attachment->file_name}}" class="nchat-message-image nchat-attachment-file">
                             </div>
                         </div>
                     @else
                         <div class="nchat-attachment-item mt-2" data-attachment-id="{{$attachment->id}}">
                             <input type="checkbox" value="{{$attachment->id}}" data-attachment-id="{{$attachment->id}}" class="attachment-selector-input me-2">
                             <div>
-                                <a href="{{ route('nchat.attachment.show', $attachment->id) }}" data-attachment-id="{{$attachment->id}}" class="nchat-message-file nchat-attachment-file">
+                                <a href="{{ route('nchat.attachment.show', $attachment->id) }}?v={{ $attachment->updated_at->timestamp }}" data-attachment-id="{{$attachment->id}}" data-attachment-name="{{$attachment->file_name}}" class="nchat-message-file nchat-attachment-file">
                                     Download {{ $attachment->file_name }}
                                 </a>
                             </div>
@@ -84,6 +92,10 @@
                 <i class="ti ti-dots"></i>
             </button>
             <div class="dropdown-menu shadow p-2">
+                @if($message->user_id == auth()->user()->id && $message->created_at > \Carbon\Carbon::now()->subMinute(10))
+                    <a href="#" data-url="{{route('nchat.edit.message', $message->id)}}" data-expire-at="{{\Carbon\Carbon::parse($message->created_at)->addMinute(10)->toIso8601String()}}" data-countdown class="dropdown-item px-2 edit-message auto-expire"><i class="bi bi-pencil-square text-primary fs-4 me-1"></i> Edit</a>
+                    <a href="#" data-url="{{route('nchat.delete.message', $message->id)}}" data-expire-at="{{\Carbon\Carbon::parse($message->created_at)->addMinute(10)->toIso8601String()}}" data-countdown class="dropdown-item px-2 delete-message auto-expire"><i class="bi bi-trash text-primary fs-4 me-1"></i> Delete</a>
+                @endif
                 <a href="#" data-message-id="{{$message->id}}" class="dropdown-item px-2 reply-message"><i class="bi bi-reply text-primary fs-4 me-1"></i> Reply</a>
                 <a href="javascript:void(0)" data-message-id="{{$message->id}}"  data-url="{{route('nchat.users.for.forward.message')}}"  class="dropdown-item px-2 forward-message"><i class="bi bi-arrow-90deg-right text-primary fs-4 me-1"></i> Forward to</a>
                 @if($message->pinedMessage)

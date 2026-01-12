@@ -26,11 +26,15 @@ Route::middleware(['auth'])->prefix('nchat')->name('nchat.')->group(function () 
         Route::post('update-chat-name', [NChatController::class, 'updateChatName'])->name('update.chat.name');
         Route::post('update-chat-info-image/{chat_id}', [NChatController::class, 'updateChatInfoImage'])->name('update.chat.info.image');
         Route::post('send-message/{chat_id}', [NChatController::class, 'sendMessage'])->name('send.message');
+        Route::get('edit-message/{message_id}', [NChatController::class, 'editMessage'])->name('edit.message');
+        Route::post('update-message/{message_id}', [NChatController::class, 'updateMessage'])->name('update.message');
+        Route::get('delete-message/{message_id}', [NChatController::class, 'deleteMessage'])->name('delete.message');
         Route::get('message/attachment/{attachment_id}', [NChatController::class, 'showAttachment'])->name('attachment.show');
         Route::post('toggle-message-reaction/{message_id}', [NChatController::class, 'toggleMessageReaction'])->name('toggle.message.reaction');
         Route::get('toggle-pin/{message_id}', [NChatController::class, 'toggleMessagePin'])->name('toggle.message.pin');
         Route::get('/user-for-forward-message', [NChatController::class, 'userForForwardMessage'])->name('users.for.forward.message');
         Route::post('forward-message', [NChatController::class, 'forwardMessage'])->name('forward.message');
+        Route::get('read/{chat_id}', [NChatController::class, 'readChat'])->name('read');
     });
     Route::get('chat-connected-users', [NChatController::class, 'chatConnectedUsers'])->name('connected.users');
 });
