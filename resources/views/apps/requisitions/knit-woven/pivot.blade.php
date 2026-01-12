@@ -97,6 +97,29 @@
             background-color: #6f42c1 !important;
         }
         
+        /* Budget action buttons styling */
+        #budget-action-buttons {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Edit mode styling */
+        .editable-field {
+            background-color: #fff3cd !important;
+            border: 2px solid #ffc107 !important;
+            box-shadow: 0 0 0 0.2rem rgba(255, 193, 7, 0.25) !important;
+        }
+        
+        .edit-mode-highlight {
+            background-color: #d4edda !important;
+            border-left: 4px solid #28a745 !important;
+            padding: 0.5rem !important;
+        }
+        
         .avatar-sm {
             height: 3rem;
             width: 3rem;
@@ -1022,7 +1045,13 @@
                     </div>
                 </form>
                 @else
-                    @if(isset($showResults) && !$showResults)
+                    @if(request('load_snapshot'))
+                        <div class="alert alert-success">
+                            <i class="ti ti-check-circle me-2"></i>
+                            <strong>Finalized Budget Loaded Successfully!</strong> 
+                            <br>Budget data has been loaded from snapshot. You can now edit or print the budget using the buttons below.
+                        </div>
+                    @elseif(isset($showResults) && !$showResults)
                         <div class="alert alert-warning">
                             <i class="ti ti-filter me-2"></i>
                             <strong>Filters have been auto-populated based on your selected requisitions.</strong> 
@@ -1049,7 +1078,19 @@
                             @endforeach
                         </select>
                         <button type="button" class="btn btn-outline-secondary btn-sm" id="load-snapshot-btn">Load</button>
-                        <a href="#" id="print-snapshot-btn" class="btn btn-outline-primary btn-sm" target="_blank" style="display:none">Print Snapshot</a>
+                        <!-- Budget action buttons - shown after loading snapshot -->
+                        <div id="budget-action-buttons" class="d-flex gap-2" style="display:{{ request('load_snapshot') ? 'flex' : 'none' }}!important;">
+                            @can('finalize', \App\Models\RequisitionPivot::class)
+                                <button type="button" class="btn btn-warning btn-sm" id="budget-edit-btn">
+                                    <i class="ti ti-edit me-1"></i>Budget Edit
+                                </button>
+                            @endcan
+                            <button type="button" class="btn btn-outline-primary btn-sm" id="budget-print-btn">
+                                <i class="ti ti-printer me-1"></i>Budget Print
+                            </button>
+                        </div>
+                        <!-- Hidden field to store loaded pivot ID -->
+                        <input type="hidden" id="loaded-pivot-id" value="{{ request('load_snapshot', '') }}">
                     </div>
                 </div>
             
@@ -2053,24 +2094,174 @@ document.addEventListener('DOMContentLoaded', function () {
     // Load finalized pivot snapshot
     const loadSnapshotBtn = document.getElementById('load-snapshot-btn');
     const loadSnapshotSelect = document.getElementById('load-snapshot-select');
-    const printSnapshotBtn = document.getElementById('print-snapshot-btn');
+    const budgetActionButtons = document.getElementById('budget-action-buttons');
+    const loadedPivotIdField = document.getElementById('loaded-pivot-id');
+    
     if (loadSnapshotBtn && loadSnapshotSelect) {
         loadSnapshotBtn.addEventListener('click', function() {
-            const pivotId = loadSnapshotSelect.value;
-            if (!pivotId) { alert('Please select a finalized pivot first'); return; }
+            let pivotId = loadSnapshotSelect.value;
+            
+            // If no pivot selected, try to load the most recent one
+            if (!pivotId) {
+                const options = loadSnapshotSelect.querySelectorAll('option[value]:not([value=""])');
+                if (options.length > 0) {
+                    pivotId = options[0].value; // Get the first (most recent) option
+                    loadSnapshotSelect.value = pivotId;
+                } else {
+                    alert('No finalized pivots available to load');
+                    return;
+                }
+            }
+            
             // Fetch JSON snapshot
             fetch('{{ url('/apps/requisitions/knit-woven/pivot/finalized') }}/' + pivotId + '/json')
                 .then(r => r.json())
                 .then(function(snapshot) {
                     applySnapshot(snapshot);
-                    // Store source pivot id so future updates reference it (if desired)
+                    // Store source pivot id
                     const sp = document.getElementById('source-pivot-id'); if (sp) sp.value = snapshot.id || '';
-                    // Show print link
-                    printSnapshotBtn.style.display = 'inline-block';
-                    printSnapshotBtn.href = '{{ url('/apps/requisitions/knit-woven/pivot/finalized') }}/' + pivotId + '/print';
-                }).catch(function(err){ console.error(err); alert('Failed to load snapshot'); });
+                    if (loadedPivotIdField) loadedPivotIdField.value = pivotId;
+                    
+                    // Instead of just showing buttons, reload page with load_snapshot parameter
+                    // This ensures the data is properly loaded from server side
+                    const currentUrl = new URL(window.location);
+                    currentUrl.searchParams.set('load_snapshot', pivotId);
+                    
+                    // Show loading message before redirect
+                    const alertDiv = document.createElement('div');
+                    alertDiv.className = 'alert alert-info alert-dismissible fade show';
+                    alertDiv.innerHTML = `
+                        <strong><i class="ti ti-loading ti-spin me-2"></i>Loading Budget Data...</strong> 
+                        Redirecting to load the finalized budget data properly.
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    `;
+                    const insertTarget = document.querySelector('.card-body') || document.querySelector('.container') || document.querySelector('.row') || document.body;
+                    if (insertTarget) {
+                        insertTarget.insertBefore(alertDiv, insertTarget.firstChild);
+                    }
+                    
+                    // Redirect to load the data properly
+                    setTimeout(() => {
+                        window.location.href = currentUrl.toString();
+                    }, 1000);
+                    
+                }).catch(function(err){ 
+                    console.error(err); 
+                    alert('Failed to load snapshot');
+                });
         });
     }
+    // Budget Edit button handler
+    const budgetEditBtn = document.getElementById('budget-edit-btn');
+    if (budgetEditBtn) {
+        budgetEditBtn.addEventListener('click', function() {
+            // Enable editing mode for all input fields
+            const inputs = document.querySelectorAll('#pivot-update-form input[type="number"], #pivot-update-form input[type="text"], #pivot-update-form select');
+            inputs.forEach(input => {
+                input.disabled = false;
+                input.classList.add('editable-field');
+                
+                // Add focus event to highlight active field
+                input.addEventListener('focus', function() {
+                    this.style.backgroundColor = '#e7f3ff';
+                });
+                
+                input.addEventListener('blur', function() {
+                    this.style.backgroundColor = '#fff3cd';
+                });
+            });
+            
+            // Highlight the main pivot update form
+            const pivotForm = document.getElementById('pivot-update-form');
+            if (pivotForm) {
+                pivotForm.classList.add('edit-mode-highlight');
+            }
+            
+            // Change button text and color
+            budgetEditBtn.textContent = 'Editing Mode Active';
+            budgetEditBtn.className = 'btn btn-success btn-sm';
+            budgetEditBtn.disabled = true;
+            
+            // Show success message
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'alert alert-warning alert-dismissible fade show';
+            alertDiv.innerHTML = `
+                <strong><i class="ti ti-edit me-2"></i>Edit Mode Activated!</strong> 
+                You can now modify the budget data. Yellow highlighted fields are editable. 
+                Click <strong>"Finalize Budget"</strong> to save your changes.
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            // Find a safe place to insert the alert
+            const insertTarget = document.querySelector('.card-body') || document.querySelector('.container') || document.querySelector('.row') || document.body;
+            if (insertTarget) {
+                insertTarget.insertBefore(alertDiv, insertTarget.firstChild);
+            }
+            
+            // Auto-hide alert after 8 seconds
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }, 8000);
+            
+            // Scroll to top of form
+            const scrollTarget = document.querySelector('.card-body') || document.querySelector('.container') || document.body;
+            if (scrollTarget) {
+                scrollTarget.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+    }
+    
+    // Budget Print button handler
+    const budgetPrintBtn = document.getElementById('budget-print-btn');
+    if (budgetPrintBtn) {
+        budgetPrintBtn.addEventListener('click', function() {
+            const pivotId = loadedPivotIdField ? loadedPivotIdField.value : '';
+            if (!pivotId) {
+                alert('No pivot ID found. Please load a finalized pivot first.');
+                return;
+            }
+            
+            // Show loading state
+            const originalText = budgetPrintBtn.textContent;
+            budgetPrintBtn.textContent = 'Opening Print...';
+            budgetPrintBtn.disabled = true;
+            
+            // Open print page in new tab
+            const printUrl = '{{ url('/apps/requisitions/knit-woven/pivot/finalized') }}/' + pivotId + '/print';
+            window.open(printUrl, '_blank');
+            
+            // Reset button state
+            setTimeout(() => {
+                budgetPrintBtn.textContent = originalText;
+                budgetPrintBtn.disabled = false;
+            }, 1500);
+            
+            // Show feedback message
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'alert alert-info alert-dismissible fade show';
+            alertDiv.innerHTML = `
+                <strong><i class="ti ti-printer me-2"></i>Print Page Opened!</strong> 
+                The budget print view has been opened in a new tab.
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            // Find a safe place to insert the alert
+            const insertTarget = document.querySelector('.card-body') || document.querySelector('.container') || document.querySelector('.row') || document.body;
+            if (insertTarget) {
+                insertTarget.insertBefore(alertDiv, insertTarget.firstChild);
+            }
+            
+            // Auto-hide alert after 3 seconds
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }, 3000);
+        });
+    }
+
         // Auto-load a snapshot if requested by the 'load_snapshot' query parameter
         const initialLoadId = '{{ request("load_snapshot") }}';
         if (initialLoadId) {
@@ -2078,10 +2269,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 .then(r => r.json())
                 .then(function(snapshot) {
                     applySnapshot(snapshot);
-                    printSnapshotBtn.style.display = 'inline-block';
-                    printSnapshotBtn.href = '{{ url('/apps/requisitions/knit-woven/pivot/finalized') }}/' + initialLoadId + '/print';
+                    if (loadedPivotIdField) loadedPivotIdField.value = initialLoadId;
+                    if (budgetActionButtons) {
+                        budgetActionButtons.style.display = 'flex';
+                    }
                 }).catch(function(err){ console.error(err); alert('Failed to load snapshot'); });
         }
-});
+}); // End of DOMContentLoaded
 </script>
 @endsection

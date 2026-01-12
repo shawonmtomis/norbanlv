@@ -463,10 +463,52 @@ class KnitWovenRequisitionController extends Controller
         $autoPopulatedFilters = [];
         $showResults = true; // Default: show results
         
+        // Special handling for load_snapshot parameter
+        if ($request->has('load_snapshot')) {
+            $showResults = true;
+            $snapshotId = $request->get('load_snapshot');
+            
+            // Load the finalized pivot to get its filters and apply them
+            $snapshot = RequisitionPivot::find($snapshotId);
+            if ($snapshot && $snapshot->filters) {
+                $snapshotFilters = $snapshot->filters;
+                
+                // Apply the saved filters to current request
+                if (isset($snapshotFilters['buyer_id']) && !$request->has('buyer_id')) {
+                    $buyerIds = is_array($snapshotFilters['buyer_id']) ? $snapshotFilters['buyer_id'] : [$snapshotFilters['buyer_id']];
+                }
+                if (isset($snapshotFilters['brand_id']) && !$request->has('brand_id')) {
+                    $brandIds = is_array($snapshotFilters['brand_id']) ? $snapshotFilters['brand_id'] : [$snapshotFilters['brand_id']];
+                }
+                if (isset($snapshotFilters['style']) && !$request->has('style')) {
+                    $styles = is_array($snapshotFilters['style']) ? $snapshotFilters['style'] : [$snapshotFilters['style']];
+                }
+                if (isset($snapshotFilters['entry_date_from']) && !$request->has('entry_date_from')) {
+                    $entryDateFrom = $snapshotFilters['entry_date_from'];
+                }
+                if (isset($snapshotFilters['entry_date_to']) && !$request->has('entry_date_to')) {
+                    $entryDateTo = $snapshotFilters['entry_date_to'];
+                }
+                if (isset($snapshotFilters['delivery_date_from']) && !$request->has('delivery_date_from')) {
+                    $deliveryDateFrom = $snapshotFilters['delivery_date_from'];
+                }
+                if (isset($snapshotFilters['delivery_date_to']) && !$request->has('delivery_date_to')) {
+                    $deliveryDateTo = $snapshotFilters['delivery_date_to'];
+                }
+                
+                // Apply selected requisitions from snapshot if available
+                if (isset($snapshotFilters['selected_ids']) && isset($snapshotFilters['selected_types'])) {
+                    $selectedIds = $snapshotFilters['selected_ids'];
+                    $selectedTypes = $snapshotFilters['selected_types'];
+                }
+            }
+        } else
         if ($selectedIds && $selectedTypes) {
             // If coming from Create Budget, don't show results until user clicks Filter
+            // EXCEPT when force_show_results is set (when loading finalized data)
             $showResults = $request->has('buyer_id') || $request->has('brand_id') || $request->has('style') || 
-                          $request->has('entry_date_from') || $request->has('delivery_date_from');
+                          $request->has('entry_date_from') || $request->has('delivery_date_from') ||
+                          $request->has('force_show_results');
             
             if (!$showResults) {
                 // Extract unique values from selected requisitions for auto-population
@@ -808,7 +850,7 @@ class KnitWovenRequisitionController extends Controller
 
         // Filters & header labels
         $styleFilter = $styles; // selected styles from request
-        $filterApplied = (!empty($buyerIds) || !empty($brandIds) || !empty($styles) || $entryDateFrom || $entryDateTo || $deliveryDateFrom || $deliveryDateTo);
+        $filterApplied = (!empty($buyerIds) || !empty($brandIds) || !empty($styles) || $entryDateFrom || $entryDateTo || $deliveryDateFrom || $deliveryDateTo || ($selectedIds && $selectedTypes) || $request->has('load_snapshot'));
         // Build header strings safely when filters are arrays
         $headerBuyerName = $buyers->whereIn('id', (array)$buyerIds)->pluck('name')->implode(', ');
         $factoryIds = (array) $request->input('factory_id', []);
@@ -1296,6 +1338,8 @@ class KnitWovenRequisitionController extends Controller
             'entry_date_to' => $request->input('entry_date_to'),
             'delivery_date_from' => $request->input('delivery_date_from'),
             'delivery_date_to' => $request->input('delivery_date_to'),
+            'selected_ids' => $request->input('selected_ids'),
+            'selected_types' => $request->input('selected_types'),
         ];
 
         // Build knit groups (same as pivot)
@@ -1307,7 +1351,34 @@ class KnitWovenRequisitionController extends Controller
                 DB::raw('(SUM(k.total_req_yarn) - SUM(k.stock_yarn)) as need_to_purchase'),
             ])->groupBy('k.yarn_count', 'k.composition', 'k.fabric_type');
 
-        $this->applyRawFilters($knitGroupQuery, $filters['buyer_id'], $filters['brand_id'], $filters['style'], [], [], [], $filters['entry_date_from'], $filters['entry_date_to'], $filters['delivery_date_from'], $filters['delivery_date_to'], null, null, null, null, null, null);
+        // Handle selected requisitions filtering for finalize
+        $selectedIds = $filters['selected_ids'];
+        $selectedTypes = $filters['selected_types'];
+        
+        if ($selectedIds && $selectedTypes) {
+            $selectedIdArray = is_string($selectedIds) ? explode(',', $selectedIds) : (array)$selectedIds;
+            $selectedTypeArray = is_string($selectedTypes) ? explode(',', $selectedTypes) : (array)$selectedTypes;
+            
+            $knitIds = [];
+            $wovenIds = [];
+            foreach ($selectedIdArray as $index => $id) {
+                if (isset($selectedTypeArray[$index])) {
+                    if ($selectedTypeArray[$index] === 'knit') {
+                        $knitIds[] = $id;
+                    } elseif ($selectedTypeArray[$index] === 'woven') {
+                        $wovenIds[] = $id;
+                    }
+                }
+            }
+            
+            if (!empty($knitIds)) {
+                $knitGroupQuery->whereIn('k.id', $knitIds);
+            } else {
+                $knitGroupQuery->whereRaw('1 = 0');
+            }
+        } else {
+            $this->applyRawFilters($knitGroupQuery, $filters['buyer_id'], $filters['brand_id'], $filters['style'], [], [], [], $filters['entry_date_from'], $filters['entry_date_to'], $filters['delivery_date_from'], $filters['delivery_date_to'], null, null, null, null, null, null);
+        }
 
         $yarnGroups = $knitGroupQuery->orderByDesc('sum_total_req_yarn')->get();
 
@@ -1320,7 +1391,15 @@ class KnitWovenRequisitionController extends Controller
                 DB::raw('(SUM(w.total_req_yarn) - SUM(w.stock_yarn)) as need_to_purchase'),
             ])->groupBy('w.style', 'w.composition', 'w.fabrication');
 
-        $this->applyRawFilters($wovenGroupQuery, $filters['buyer_id'], $filters['brand_id'], $filters['style'], [], [], [], $filters['entry_date_from'], $filters['entry_date_to'], $filters['delivery_date_from'], $filters['delivery_date_to'], null, null, null, null, null, null);
+        if ($selectedIds && $selectedTypes) {
+            if (!empty($wovenIds)) {
+                $wovenGroupQuery->whereIn('w.id', $wovenIds);
+            } else {
+                $wovenGroupQuery->whereRaw('1 = 0');
+            }
+        } else {
+            $this->applyRawFilters($wovenGroupQuery, $filters['buyer_id'], $filters['brand_id'], $filters['style'], [], [], [], $filters['entry_date_from'], $filters['entry_date_to'], $filters['delivery_date_from'], $filters['delivery_date_to'], null, null, null, null, null, null);
+        }
         $wovenGroups = $wovenGroupQuery->orderByDesc('sum_total_req_fabric')->get();
 
         // Recompute totals using posted prices (but recomputed quantities server-side)
