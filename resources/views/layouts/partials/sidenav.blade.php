@@ -265,6 +265,60 @@
                 </div>
             </li>
 
+            <!-- Daily Work Management -->
+            <li class="side-nav-item">
+                <a data-bs-toggle="collapse" href="#sidebarDailyWork" aria-expanded="false" aria-controls="sidebarDailyWork" class="side-nav-link">
+                    <span class="menu-icon"><i class="ti ti-calendar-check"></i></span>
+                    <span class="menu-text">Daily Work</span>
+                    <span class="menu-arrow"></span>
+                </a>
+                <div class="collapse" id="sidebarDailyWork">
+                    <ul class="sub-menu">
+                        <!-- Dashboard -->
+                        <li class="side-nav-item">
+                            <a href="{{ route('daily-work.dashboard') }}" class="side-nav-link">
+                                <span class="menu-icon"><i class="ti ti-dashboard"></i></span>
+                                <span class="menu-text">Dashboard</span>
+                            </a>
+                        </li>
+
+                        <!-- Daily Work Entries -->
+                        <li class="side-nav-item">
+                            <a href="{{ route('daily-work.daily-works.index') }}" class="side-nav-link">
+                                <span class="menu-icon"><i class="ti ti-calendar-event"></i></span>
+                                <span class="menu-text">Daily Work Entries</span>
+                            </a>
+                        </li>
+
+                        <!-- Tasks Management -->
+                        <li class="side-nav-item">
+                            <a href="{{ route('daily-work.tasks.index') }}" class="side-nav-link">
+                                <span class="menu-icon"><i class="ti ti-list-check"></i></span>
+                                <span class="menu-text">Tasks Management</span>
+                            </a>
+                        </li>
+
+                        <!-- Performance Reviews -->
+                        <li class="side-nav-item">
+                            <a href="{{ route('daily-work.performance-reviews.index') }}" class="side-nav-link">
+                                <span class="menu-icon"><i class="ti ti-chart-line"></i></span>
+                                <span class="menu-text">Performance Reviews</span>
+                            </a>
+                        </li>
+
+                        @if(auth()->user()->role !== 'User')
+                        <!-- Reports (Only for Supervisors/Admins) -->
+                        <li class="side-nav-item">
+                            <a href="{{ route('daily-work.reports.index') }}" class="side-nav-link">
+                                <span class="menu-icon"><i class="ti ti-chart-bar"></i></span>
+                                <span class="menu-text">Reports & Analytics</span>
+                            </a>
+                        </li>
+                        @endif
+                    </ul>
+                </div>
+            </li>
+
             <!-- Vehicle Management -->
             <li class="side-nav-item">
                 <a data-bs-toggle="collapse" href="#sidebarVehicleManagement" aria-expanded="false" aria-controls="sidebarVehicleManagement" class="side-nav-link">

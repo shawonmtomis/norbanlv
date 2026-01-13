@@ -51,6 +51,9 @@ class DatabaseSeeder extends Seeder
             \Database\Seeders\AccessoriesNameSeeder::class,
             \Database\Seeders\SupplierSeeder::class,
             
+            // Daily Work Module Seeder
+            \Database\Seeders\DailyWorkModuleSeeder::class,
+            
             // Import Export Statement Module Seeder (optional - requires existing data)
             // \Database\Seeders\ImportExportModulesSeeder::class,
         ]);

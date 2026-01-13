@@ -14,6 +14,7 @@ require base_path('routes/assets.php');
 
 require __DIR__.'/order_summary.php';
 require __DIR__.'/vehicle-management.php';
+require __DIR__.'/daily-work.php';
 
 // Broadcasting authentication routes
 Route::post('/broadcasting/auth', function(\Illuminate\Http\Request $request) {

@@ -13,7 +13,7 @@ use App\Http\Controllers\VehicleManagement\FuelController;
 use App\Http\Controllers\VehicleManagement\DailyKmRunController;
 use App\Http\Controllers\VehicleManagement\ConfigurationController;
 use App\Http\Controllers\VehicleManagement\ReportsController;
-use App\Http\Controllers\VehicleManagement\HolidayController;
+// use App\Http\Controllers\VehicleManagement\HolidayController;
 // use App\Http\Controllers\VehicleManagement\AdvancedReportController;
 use App\Http\Controllers\VehicleManagement\PaymentController;
 
@@ -256,8 +256,8 @@ Route::middleware(['auth'])->prefix('vehicle-management')->name('vehicle-managem
     // Maintenance API
     Route::get('vehicle/maintenance/due-alerts', [MaintenanceController::class, 'dueAlerts'])->name('vehicle.maintenance.due-alerts');
     // Route::get('vehicle/reports/advanced', [AdvancedReportController::class, 'index'])->name('reports.advanced.index');
-    // Route::post('vehicle/reports/advanced/generate', [AdvancedReportController::class, 'generate'])->name('reports.advanced.generate');
-    Route::resource('holidays', HolidayController::class);
+    // Route::get('vehicle/reports/advanced', [AdvancedReportController::class, 'generate'])->name('reports.advanced.generate');
+    // Route::resource('holidays', HolidayController::class);
 
     Route::prefix('vehicle')->name('vehicle.')->group(function () {
     // ...existing code...

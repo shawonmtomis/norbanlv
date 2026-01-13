@@ -121,26 +121,31 @@
     ])
 
     {{-- Summary Cards (Top KPI) with Collapse --}}
-    <div class="card mb-3">
-        <div class="card-header py-2">
-            <div class="d-flex align-items-center justify-content-between">
-                <h6 class="card-title mb-0">
-                    <i class="mdi mdi-chart-box text-primary"></i> Summary Cards (KPI)
-                </h6>
-                <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" 
-                        data-bs-target="#summaryCardsCollapse" aria-expanded="true" aria-controls="summaryCardsCollapse">
-                    <i class="mdi mdi-chevron-up" id="summaryCardsIcon"></i>
-                </button>
-            </div>
+    <div class="card mb-2">
+    <div class="card-header py-2 px-3 bg-light border-bottom">
+        <div class="d-flex align-items-center justify-content-between">
+            <h6 class="card-title mb-0 fw-semibold text-dark">
+                <i class="mdi mdi-chart-box text-primary"></i> Summary Cards (KPI)
+            </h6>
+
+            <button class="btn btn-sm btn-outline-primary" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#summaryCardsCollapse"
+                aria-expanded="true"
+                aria-controls="summaryCardsCollapse">
+                <i class="mdi mdi-chevron-up" id="summaryCardsIcon"></i>
+            </button>
         </div>
-        <div class="collapse show" id="summaryCardsCollapse">
-            <div class="card-body">
-                <div class="row g-3" id="orderSummaryKpi">
-                    {{-- JS will render KPI cards here --}}
-                </div>
+    </div>
+
+    <div class="collapse show" id="summaryCardsCollapse">
+        <div class="card-body py-2 px-2">
+            <div class="row g-1 mx-0" id="orderSummaryKpi">
+                {{-- JS will render KPI cards here --}}
             </div>
         </div>
     </div>
+</div>
 
     {{-- Filter Panel with Collapse --}}
     <div class="card mb-3">

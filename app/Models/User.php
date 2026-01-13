@@ -94,6 +94,11 @@ class User extends Authenticatable
      */
     public function hasRole($role)
     {
+        // Super Admin bypass - has all roles
+        if ($this->isSuperAdmin()) {
+            return true;
+        }
+
         if (is_string($role)) {
             return $this->roles->contains('name', $role);
         }
@@ -108,10 +113,23 @@ class User extends Authenticatable
     }
 
     /**
+     * Check if user is Super Admin
+     */
+    public function isSuperAdmin(): bool
+    {
+        return $this->id == 1 || $this->roles->contains('name', 'Super Admin');
+    }
+
+    /**
      * Check if user has a specific permission
      */
     public function hasPermission($permission)
     {
+        // Super Admin has all permissions
+        if ($this->isSuperAdmin()) {
+            return true;
+        }
+
         return $this->roles->flatMap->permissions->contains('name', $permission);
     }
 
@@ -154,5 +172,13 @@ class User extends Authenticatable
 
         return $this->last_activity_at !== null
             && $this->last_activity_at->gt($onlineThreshold);
+    }
+
+    /**
+     * Get daily works for this user
+     */
+    public function dailyWorks()
+    {
+        return $this->hasMany(\App\Models\DailyWork\DailyWork::class);
     }
 }
