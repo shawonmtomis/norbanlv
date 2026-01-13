@@ -1,6 +1,19 @@
 @if(isset($message) && $message)
+@php $messageChat = isset($chat) ? $chat : $message->chat @endphp
+
 <div class="nchat-message {{$message->is_read ? 'message-read': ''}} {{$message->user_id == auth()->user()->id ? 'outgoing': ''}}" data-message-id="{{$message->id}}">
     <div class="nchat-message-content">
+        <div class="emoji-reaction-group align-self-center px-2">
+            <a href="javascript:void(0)" data-bs-toggle="dropdown" class="message-emoji-btn"><i class="bi bi-emoji-smile"></i></a>
+            <div class="dropdown-menu">
+                <div class="reaction-row">
+                    @foreach(emojiList() as $emoji)
+                        <span class="message-reaction-btn" data-message-id="{{$message->id}}" data-reaction="{{$emoji}}">{{$emoji}}</span>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+
         <div class="nchat-message-content-body">
             @if(is_countable($message->replyToAttachments) && count($message->replyToAttachments) > 0)
                 <div class="replied-attachments-list mb-2">
@@ -35,7 +48,7 @@
             @endif
 
             <div>
-                @if($message->chat->is_group)
+                @if($messageChat->is_group)
                     <div class="fw-bold fs-6 text-primary">{{$message->user->full_name}}</div>
                 @endif
                 <div class="nchat-message-text">
@@ -68,7 +81,11 @@
             <div class="d-flex flex-wrap gap-2 align-items-center">
                 <time class="nchat-message-time">{{\Illuminate\Support\Carbon::parse($message->created_at)->format('H:i A')}}</time>
                 @if($message->user_id == auth()->user()->id)
-                    <span class="nchat-message-read-status"><i class="bi bi-check-all"></i></span>
+                    @if($messageChat->is_group)
+                        <a href="javascript:void(0)" data-url="{{route('nchat.message.read.by', [$message->id])}}" class="nchat-message-read-status check-read-by"><i class="bi bi-check-all"></i></a>
+                    @else
+                        <span class="nchat-message-read-status"><i class="bi bi-check-all"></i></span>
+                    @endif
                 @endif
                 <div class="nchat-message-reactions">
                     @foreach($message->reactions as $reaction)
@@ -93,22 +110,16 @@
             </button>
             <div class="dropdown-menu shadow p-2">
                 @if($message->user_id == auth()->user()->id && $message->created_at > \Carbon\Carbon::now()->subMinute(10))
-                    <a href="#" data-url="{{route('nchat.edit.message', $message->id)}}" data-expire-at="{{\Carbon\Carbon::parse($message->created_at)->addMinute(10)->toIso8601String()}}" data-countdown class="dropdown-item px-2 edit-message auto-expire"><i class="bi bi-pencil-square text-primary fs-4 me-1"></i> Edit</a>
-                    <a href="#" data-url="{{route('nchat.delete.message', $message->id)}}" data-expire-at="{{\Carbon\Carbon::parse($message->created_at)->addMinute(10)->toIso8601String()}}" data-countdown class="dropdown-item px-2 delete-message auto-expire"><i class="bi bi-trash text-primary fs-4 me-1"></i> Delete</a>
+                    <a href="javascript:void(0)" data-url="{{route('nchat.edit.message', $message->id)}}" data-expire-at="{{\Carbon\Carbon::parse($message->created_at)->addMinute(10)->toIso8601String()}}" data-countdown class="dropdown-item px-2 edit-message auto-expire"><i class="bi bi-pencil-square text-primary fs-4 me-1"></i> Edit</a>
+                    <a href="javascript:void(0)" data-url="{{route('nchat.delete.message', $message->id)}}" data-expire-at="{{\Carbon\Carbon::parse($message->created_at)->addMinute(10)->toIso8601String()}}" data-countdown class="dropdown-item px-2 delete-message auto-expire"><i class="bi bi-trash text-primary fs-4 me-1"></i> Delete</a>
                 @endif
-                <a href="#" data-message-id="{{$message->id}}" class="dropdown-item px-2 reply-message"><i class="bi bi-reply text-primary fs-4 me-1"></i> Reply</a>
+                <a href="javascript:void(0)" data-message-id="{{$message->id}}" class="dropdown-item px-2 reply-message"><i class="bi bi-reply text-primary fs-4 me-1"></i> Reply</a>
                 <a href="javascript:void(0)" data-message-id="{{$message->id}}"  data-url="{{route('nchat.users.for.forward.message')}}"  class="dropdown-item px-2 forward-message"><i class="bi bi-arrow-90deg-right text-primary fs-4 me-1"></i> Forward to</a>
                 @if($message->pinedMessage)
-                    <a href="#" data-url="{{route('nchat.toggle.message.pin', $message->id)}}" data-message-id="{{$message->id}}" class="dropdown-item px-2 toggle-message-pin pined">Unpin message</a>
+                    <a href="javascript:void(0)" data-url="{{route('nchat.toggle.message.pin', $message->id)}}" data-message-id="{{$message->id}}" class="dropdown-item px-2 toggle-message-pin pined">Unpin message</a>
                 @else
-                    <a href="#" data-url="{{route('nchat.toggle.message.pin', $message->id)}}" data-message-id="{{$message->id}}" class="dropdown-item px-2 toggle-message-pin">Pin message</a>
+                    <a href="javascript:void(0)" data-url="{{route('nchat.toggle.message.pin', $message->id)}}" data-message-id="{{$message->id}}" class="dropdown-item px-2 toggle-message-pin">Pin message</a>
                 @endif
-
-                <div class="reaction-row px-2 pt-2 pb-1">
-                    @foreach(emojiList() as $emoji)
-                        <span class="message-reaction-btn" data-message-id="{{$message->id}}" data-reaction="{{$emoji}}">{{$emoji}}</span>
-                    @endforeach
-                </div>
             </div>
         </div>
     </div>

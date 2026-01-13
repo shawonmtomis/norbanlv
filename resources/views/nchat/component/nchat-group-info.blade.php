@@ -48,10 +48,10 @@
     </div>
 
     <div class="mb-4">
-        <h5>{{count($chatGroupInfo->users)}} Members</h5>
+        <h5 class="fw-normal mb-4">{{count($chatGroupInfo->users)}} Members</h5>
         <ul class="list-unstyled">
             @foreach($chatGroupInfo->users as $groupInfoChatUser)
-                <li class="d-flex gap-2 align-items-center mb-2">
+                <li class="d-flex gap-2 align-items-center mb-3">
                     <div class="nchat-avatar-group">
                         @if($groupInfoChatUser->user->photo)
                             <img src="{{ asset('storage/' . $groupInfoChatUser->user->photo)}}" alt="user-image" class="nchat-avatar nchat-avatar-md">
@@ -61,7 +61,9 @@
                         <span class="nchat-online-status"></span>
                     </div>
                     <div>
-                        <span>{{$groupInfoChatUser->user->name}}</span>
+                        <div>{{$groupInfoChatUser->user->full_name}}</div>
+                        <span class="text-muted-dark text-nowrap fs-small">{{$groupInfoChatUser->user->designation ? 'Title: '. $groupInfoChatUser->user->designation->name: ''}}</span>
+                        <span class="text-muted-dark text-nowrap fs-small">{{$groupInfoChatUser->user->department ? ' Dept: '. $groupInfoChatUser->user->department->name : ''}}</span>
                     </div>
                 </li>
             @endforeach

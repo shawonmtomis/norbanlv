@@ -14,7 +14,7 @@
             display: block !important;
             width: 100% !important;
         }
-        
+
         /* Make Select2 dropdown text smaller */
         .select2-container--bootstrap-5 .select2-selection {
             font-size: 0.60rem !important; /* Even smaller */
@@ -36,7 +36,7 @@
             font-size: 0.60rem !important;
             padding: 0.25rem 0.5rem !important;
         }
-        
+
         /* Multi-select tags styling */
         .select2-container--bootstrap-5 .select2-selection--multiple .select2-selection__choice {
             font-size: 0.60rem !important;
@@ -45,7 +45,7 @@
         .select2-container--bootstrap-5 .select2-selection--multiple .select2-selection__choice__remove {
             font-size: 0.60rem !important;
         }
-        
+
         /* Fixed height for multi-select with horizontal scroll */
         .select2-container--bootstrap-5 .select2-selection--multiple {
             min-height: calc(1.5em + 0.5rem + 2px) !important;
@@ -66,13 +66,13 @@
             display: inline-block !important;
             margin: 0 !important;
         }
-        
+
         /* Custom height for filter fields */
         #buyer_filter, #brand_filter, #style_filter, #item_filter, #job_no_filter, #contract_filter {
             min-height: 40px !important;
             height: 40px !important;
         }
-        
+
         /* Select2 filter fields height override */
         #buyer_filter + .select2-container .select2-selection--multiple,
         #brand_filter + .select2-container .select2-selection--multiple,
@@ -83,7 +83,7 @@
             min-height: 40px !important;
             max-height: 40px !important;
         }
-        
+
         /* Hide dropdown arrow icon */
         .select2-container--bootstrap-5 .select2-selection__arrow {
             display: none !important;
@@ -91,40 +91,40 @@
         .select2-container--bootstrap-5 .select2-selection--single {
             padding-right: 0.375rem !important; /* Remove extra space for arrow */
         }
-        
+
         /* Summary cards styling */
         .bg-purple {
             background-color: #6f42c1 !important;
         }
-        
+
         /* Budget action buttons styling */
         #budget-action-buttons {
             animation: fadeIn 0.3s ease-in-out;
         }
-        
+
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(-5px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        
+
         /* Edit mode styling */
         .editable-field {
             background-color: #fff3cd !important;
             border: 2px solid #ffc107 !important;
             box-shadow: 0 0 0 0.2rem rgba(255, 193, 7, 0.25) !important;
         }
-        
+
         .edit-mode-highlight {
             background-color: #d4edda !important;
             border-left: 4px solid #28a745 !important;
             padding: 0.5rem !important;
         }
-        
+
         .avatar-sm {
             height: 3rem;
             width: 3rem;
         }
-        
+
         .avatar-title {
             display: flex;
             align-items: center;
@@ -132,15 +132,15 @@
             height: 100%;
             width: 100%;
         }
-        
+
         .display-6 {
             font-size: 1.25rem;
         }
-        
+
         .rotating {
             animation: rotate 1s linear infinite;
         }
-        
+
         @keyframes rotate {
             from { transform: rotate(0deg); }
             to { transform: rotate(360deg); }
@@ -148,7 +148,7 @@
     </style>
 @section('content')
     @include('layouts.partials.page-title', ['subtitle' => 'Pivot Summary', 'title' => 'Knit & Woven Pivot'])
-    
+
     {{-- Selected Requisitions Alert --}}
     @if(isset($selectedRequisitionsInfo))
     <div class="alert alert-info alert-dismissible fade show mb-3" role="alert">
@@ -174,7 +174,7 @@
         <input type="hidden" id="selected_types" value="{{ $selectedRequisitionsInfo['types'] }}">
     </div>
     @endif
-    
+
     <div class="row justify-content-center">
         <div class="col-xxl-12">
             <!-- Filter card -->
@@ -185,7 +185,7 @@
                         <input type="hidden" name="selected_ids" value="{{ $selectedRequisitionsInfo['ids'] }}">
                         <input type="hidden" name="selected_types" value="{{ $selectedRequisitionsInfo['types'] }}">
                     @endif
-                    
+
                     {{-- First Line: Buyer, Brand, Style, Item, Job No, Contract No --}}
                     <div class="row g-2 mb-2">
                         <div class="col-md-2">
@@ -1048,13 +1048,13 @@
                     @if(request('load_snapshot'))
                         <div class="alert alert-success">
                             <i class="ti ti-check-circle me-2"></i>
-                            <strong>Finalized Budget Loaded Successfully!</strong> 
+                            <strong>Finalized Budget Loaded Successfully!</strong>
                             <br>Budget data has been loaded from snapshot. You can now edit or print the budget using the buttons below.
                         </div>
                     @elseif(isset($showResults) && !$showResults)
                         <div class="alert alert-warning">
                             <i class="ti ti-filter me-2"></i>
-                            <strong>Filters have been auto-populated based on your selected requisitions.</strong> 
+                            <strong>Filters have been auto-populated based on your selected requisitions.</strong>
                             <br>Click <strong>"Update Pivot"</strong> button below to view the pivot results.
                         </div>
                     @else
@@ -1093,7 +1093,7 @@
                         <input type="hidden" id="loaded-pivot-id" value="{{ request('load_snapshot', '') }}">
                     </div>
                 </div>
-            
+
         </div>
     @endsection
 
@@ -1108,19 +1108,19 @@ document.addEventListener('DOMContentLoaded', function () {
     console.info('[pivot] Knit & Woven pivot script loaded. Toggle detailed logs: window.debugPivot = true');
     // Optional debugging flag: set window.debugPivot = true in browser console to enable debug logs
     window.debugPivot = window.debugPivot || false;
-    
+
     // Function to ensure selected requisitions are maintained in form submissions
     function ensureSelectedRequisitionsInForm() {
         const selectedIds = document.getElementById('selected_ids');
         const selectedTypes = document.getElementById('selected_types');
-        
+
         if (selectedIds && selectedTypes) {
             // Add hidden inputs to filter form if they don't exist
             const filterForm = document.getElementById('filterForm');
             if (filterForm) {
                 let existingIdsInput = filterForm.querySelector('input[name="selected_ids"]');
                 let existingTypesInput = filterForm.querySelector('input[name="selected_types"]');
-                
+
                 if (!existingIdsInput) {
                     existingIdsInput = document.createElement('input');
                     existingIdsInput.type = 'hidden';
@@ -1133,18 +1133,18 @@ document.addEventListener('DOMContentLoaded', function () {
                     existingTypesInput.name = 'selected_types';
                     filterForm.appendChild(existingTypesInput);
                 }
-                
+
                 existingIdsInput.value = selectedIds.value;
                 existingTypesInput.value = selectedTypes.value;
             }
-            
+
             // Add to any other forms that might exist (pivot operations)
             document.querySelectorAll('form[action*="pivot"]').forEach(function(form) {
                 if (form.id === 'filterForm') return; // Skip filter form, already handled
-                
+
                 let idsInput = form.querySelector('input[name="selected_ids"]');
                 let typesInput = form.querySelector('input[name="selected_types"]');
-                
+
                 if (!idsInput) {
                     idsInput = document.createElement('input');
                     idsInput.type = 'hidden';
@@ -1157,23 +1157,23 @@ document.addEventListener('DOMContentLoaded', function () {
                     typesInput.name = 'selected_types';
                     form.appendChild(typesInput);
                 }
-                
+
                 idsInput.value = selectedIds.value;
                 typesInput.value = selectedTypes.value;
             });
         }
     }
-    
+
     // Call function on page load and before any form submission
     ensureSelectedRequisitionsInForm();
-    
+
     // Hook into form submissions to ensure selected requisitions are maintained
     document.addEventListener('submit', function(e) {
         if (e.target.tagName === 'FORM') {
             ensureSelectedRequisitionsInForm();
         }
     });
-    
+
     function parseNumber(value) {
         if (typeof value === 'string') {
             value = value.replace(/[^0-9.\-]/g, '');
@@ -1919,7 +1919,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         supplierId = supplierId.supplier_id ?? supplierId.id ?? supplierId;
                     }
                     const idInput = row.querySelector(`[name^="${tableId === 'yarn-table' ? 'yarn_supplier_prices' : 'woven_supplier_prices'}"][name*="[${rowIndexAttr}]"][name*="[${idx}]"][name$="[supplier_id]"]`);
-                    if (idInput) { idInput.value = supplierId || idInput.value || '';} 
+                    if (idInput) { idInput.value = supplierId || idInput.value || '';}
                 });
             });
         }
@@ -1971,7 +1971,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     // fallback to index mapping
                     tr = trs[idx];
                 }
-                if (!tr) { 
+                if (!tr) {
                     // If no matching existing row, append new row from snapshot
                     tr = appendRowFromSnapshot(type, r);
                     if (!tr) { unmatchedCount++; return; }
@@ -2096,11 +2096,11 @@ document.addEventListener('DOMContentLoaded', function () {
     const loadSnapshotSelect = document.getElementById('load-snapshot-select');
     const budgetActionButtons = document.getElementById('budget-action-buttons');
     const loadedPivotIdField = document.getElementById('loaded-pivot-id');
-    
+
     if (loadSnapshotBtn && loadSnapshotSelect) {
         loadSnapshotBtn.addEventListener('click', function() {
             let pivotId = loadSnapshotSelect.value;
-            
+
             // If no pivot selected, try to load the most recent one
             if (!pivotId) {
                 const options = loadSnapshotSelect.querySelectorAll('option[value]:not([value=""])');
@@ -2112,7 +2112,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     return;
                 }
             }
-            
+
             // Fetch JSON snapshot
             fetch('{{ url('/apps/requisitions/knit-woven/pivot/finalized') }}/' + pivotId + '/json')
                 .then(r => r.json())
@@ -2121,17 +2121,17 @@ document.addEventListener('DOMContentLoaded', function () {
                     // Store source pivot id
                     const sp = document.getElementById('source-pivot-id'); if (sp) sp.value = snapshot.id || '';
                     if (loadedPivotIdField) loadedPivotIdField.value = pivotId;
-                    
+
                     // Instead of just showing buttons, reload page with load_snapshot parameter
                     // This ensures the data is properly loaded from server side
                     const currentUrl = new URL(window.location);
                     currentUrl.searchParams.set('load_snapshot', pivotId);
-                    
+
                     // Show loading message before redirect
                     const alertDiv = document.createElement('div');
                     alertDiv.className = 'alert alert-info alert-dismissible fade show';
                     alertDiv.innerHTML = `
-                        <strong><i class="ti ti-loading ti-spin me-2"></i>Loading Budget Data...</strong> 
+                        <strong><i class="ti ti-loading ti-spin me-2"></i>Loading Budget Data...</strong>
                         Redirecting to load the finalized budget data properly.
                         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                     `;
@@ -2139,14 +2139,14 @@ document.addEventListener('DOMContentLoaded', function () {
                     if (insertTarget) {
                         insertTarget.insertBefore(alertDiv, insertTarget.firstChild);
                     }
-                    
+
                     // Redirect to load the data properly
                     setTimeout(() => {
                         window.location.href = currentUrl.toString();
                     }, 1000);
-                    
-                }).catch(function(err){ 
-                    console.error(err); 
+
+                }).catch(function(err){
+                    console.error(err);
                     alert('Failed to load snapshot');
                 });
         });
@@ -2160,51 +2160,51 @@ document.addEventListener('DOMContentLoaded', function () {
             inputs.forEach(input => {
                 input.disabled = false;
                 input.classList.add('editable-field');
-                
+
                 // Add focus event to highlight active field
                 input.addEventListener('focus', function() {
                     this.style.backgroundColor = '#e7f3ff';
                 });
-                
+
                 input.addEventListener('blur', function() {
                     this.style.backgroundColor = '#fff3cd';
                 });
             });
-            
+
             // Highlight the main pivot update form
             const pivotForm = document.getElementById('pivot-update-form');
             if (pivotForm) {
                 pivotForm.classList.add('edit-mode-highlight');
             }
-            
+
             // Change button text and color
             budgetEditBtn.textContent = 'Editing Mode Active';
             budgetEditBtn.className = 'btn btn-success btn-sm';
             budgetEditBtn.disabled = true;
-            
+
             // Show success message
             const alertDiv = document.createElement('div');
             alertDiv.className = 'alert alert-warning alert-dismissible fade show';
             alertDiv.innerHTML = `
-                <strong><i class="ti ti-edit me-2"></i>Edit Mode Activated!</strong> 
-                You can now modify the budget data. Yellow highlighted fields are editable. 
+                <strong><i class="ti ti-edit me-2"></i>Edit Mode Activated!</strong>
+                You can now modify the budget data. Yellow highlighted fields are editable.
                 Click <strong>"Finalize Budget"</strong> to save your changes.
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             `;
-            
+
             // Find a safe place to insert the alert
             const insertTarget = document.querySelector('.card-body') || document.querySelector('.container') || document.querySelector('.row') || document.body;
             if (insertTarget) {
                 insertTarget.insertBefore(alertDiv, insertTarget.firstChild);
             }
-            
+
             // Auto-hide alert after 8 seconds
             setTimeout(() => {
                 if (alertDiv.parentNode) {
                     alertDiv.remove();
                 }
             }, 8000);
-            
+
             // Scroll to top of form
             const scrollTarget = document.querySelector('.card-body') || document.querySelector('.container') || document.body;
             if (scrollTarget) {
@@ -2212,7 +2212,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     }
-    
+
     // Budget Print button handler
     const budgetPrintBtn = document.getElementById('budget-print-btn');
     if (budgetPrintBtn) {
@@ -2222,37 +2222,37 @@ document.addEventListener('DOMContentLoaded', function () {
                 alert('No pivot ID found. Please load a finalized pivot first.');
                 return;
             }
-            
+
             // Show loading state
             const originalText = budgetPrintBtn.textContent;
             budgetPrintBtn.textContent = 'Opening Print...';
             budgetPrintBtn.disabled = true;
-            
+
             // Open print page in new tab
             const printUrl = '{{ url('/apps/requisitions/knit-woven/pivot/finalized') }}/' + pivotId + '/print';
             window.open(printUrl, '_blank');
-            
+
             // Reset button state
             setTimeout(() => {
                 budgetPrintBtn.textContent = originalText;
                 budgetPrintBtn.disabled = false;
             }, 1500);
-            
+
             // Show feedback message
             const alertDiv = document.createElement('div');
             alertDiv.className = 'alert alert-info alert-dismissible fade show';
             alertDiv.innerHTML = `
-                <strong><i class="ti ti-printer me-2"></i>Print Page Opened!</strong> 
+                <strong><i class="ti ti-printer me-2"></i>Print Page Opened!</strong>
                 The budget print view has been opened in a new tab.
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             `;
-            
+
             // Find a safe place to insert the alert
             const insertTarget = document.querySelector('.card-body') || document.querySelector('.container') || document.querySelector('.row') || document.body;
             if (insertTarget) {
                 insertTarget.insertBefore(alertDiv, insertTarget.firstChild);
             }
-            
+
             // Auto-hide alert after 3 seconds
             setTimeout(() => {
                 if (alertDiv.parentNode) {

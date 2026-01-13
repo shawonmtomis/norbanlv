@@ -1346,12 +1346,12 @@
 
                     // Get current filter parameters
                     const urlParams = new URLSearchParams(window.location.search);
-                    
+
                     // Build pivot URL with selected requisitions
                     let pivotUrl = "{{ route('requisitions.knit-woven.pivot') }}";
                     pivotUrl += '?selected_ids=' + encodeURIComponent(selectedIds.join(','));
                     pivotUrl += '&selected_types=' + encodeURIComponent(selectedTypes.join(','));
-                    
+
                     // Preserve existing filter parameters
                     const filterParams = ['buyer_id', 'brand_id', 'style', 'factory_id', 'entry_date_from', 'entry_date_to', 'delivery_date_from', 'delivery_date_to'];
                     filterParams.forEach(param => {

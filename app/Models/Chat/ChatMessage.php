@@ -42,9 +42,18 @@ class ChatMessage extends Model
         return $this->hasMany(ReplyToAttachment::class, 'chat_message_id', 'id')->where('user_id', auth()->user()->id);
     }
 
-    public function readUsers()
+    public function readUsers() // a message read
     {
         return $this->hasMany(ChatMessageRead::class, 'chat_message_id', 'id');
+    }
+
+    public function myMessageReadsBy()
+    {
+        return $this->hasMany(ChatMessageRead::class, 'chat_message_id', 'id')
+            ->where('user_id', '!=', auth()->id())
+            ->whereHas('message', function ($q) {
+                $q->where('user_id', auth()->id());
+            });
     }
 
     public function getIsReadAttribute()

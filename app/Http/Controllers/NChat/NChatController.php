@@ -155,7 +155,7 @@ class NChatController extends Controller
 
     public function openChat(Request $request, $chatId)
     {
-        $chat = Chat::with(['users', 'messages', 'unreadMessages'])->where('id', $chatId)->whereHas('users', function ($user) {
+        $chat = Chat::with(['users', 'users.user.department', 'users.user.designation', 'messages', 'unreadMessages'])->where('id', $chatId)->whereHas('users', function ($user) {
             $user->where('user_id', auth()->user()->id);
         })->first();
 
@@ -457,7 +457,7 @@ class NChatController extends Controller
                 }
 
                 // ====== Chat Message Broadcast ==========
-                $viewMessage = view('nchat.component.chat-history.message', ['message' => $message])->render();
+                $viewMessage = view('nchat.component.chat-history.message', ['chat' => $chatForMessage, 'message' => $message])->render();
                 broadcast(new NChatBroadcaster(["message" => $newMessage, "viewContent" => $viewMessage]))->toOthers();
 
                 // =========== Notification ================
@@ -620,6 +620,19 @@ class NChatController extends Controller
 
         return response()->json([
             'status' => 'success',
+        ]);
+    }
+
+
+    public function messageReadBy(Request $request, $messageId)
+    {
+        $message = ChatMessage::with(['chat', 'myMessageReadsBy.user.department', 'myMessageReadsBy.user.designation'])->find($messageId);
+
+        $viewContent = view('nchat.component.chat-history.chat-message-read-users-modal', ['message' => $message])->render();
+
+        return response()->json([
+            'status' => 'success',
+            'viewContent' => $viewContent
         ]);
     }
 

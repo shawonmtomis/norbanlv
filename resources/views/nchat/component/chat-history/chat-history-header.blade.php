@@ -30,12 +30,14 @@
                         @if($singleChatReceiverUser->photo)
                             <img src="{{ asset('storage/' . $singleChatReceiverUser->photo)}}" alt="user-image" class="nchat-avatar nchat-avatar-md">
                         @else
-                            <span class="nchat-avatar nchat-avatar-md">{{ucfirst(substr($singleChatReceiverUser->name, 0, 1))}}</span>
+                            <span class="nchat-avatar nchat-avatar-md">{{ucfirst(substr($singleChatReceiverUser->full_name, 0, 1))}}</span>
                         @endif
                             <span class="nchat-online-status {{$singleChatReceiverUser->is_online ? 'online': 'offline'}}"></span>
                     </div>
                     <div class="min-w-0 px-3">
                         <h5 class="nchat-contact-name">{{$singleChatReceiverUser->full_name}}</h5>
+                        <span class="text-muted-dark text-nowrap fs-small">{{$singleChatReceiverUser->designation ? 'Title: '. $singleChatReceiverUser->designation->name: ''}}</span>
+                        <span class="text-muted-dark text-nowrap fs-small">{{$singleChatReceiverUser->department ? ' Dept: '. $singleChatReceiverUser->department->name : ''}}</span>
                     </div>
                 @endif
             @endif

@@ -2,7 +2,7 @@
     @php $historyMessages = $openedChat->messages @endphp
     @if(is_countable($historyMessages) && count($historyMessages) > 0)
         @foreach($historyMessages as $historyMessageItem)
-            @include('nchat.component.chat-history.message', ['message' => $historyMessageItem])
+            @include('nchat.component.chat-history.message', ['chat' => $openedChat, 'message' => $historyMessageItem])
         @endforeach
     @else
     <div class="h-100 d-flex flex-column justify-content-end align-items-start">

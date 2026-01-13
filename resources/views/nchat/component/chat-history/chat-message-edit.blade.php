@@ -3,7 +3,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h4>Edit Message</h4>
-                <button type="button" data-bs-dismiss="modal" class="close"><i class="bi bi-x-lg"></i></button>
+                <button type="button" data-bs-dismiss="modal" class="btn"><i class="bi bi-x-lg"></i></button>
             </div>
 
             <div class="modal-body">

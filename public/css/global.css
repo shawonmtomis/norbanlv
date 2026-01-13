@@ -19,6 +19,11 @@ body {
 .mb-05 {
     margin-bottom: .125rem;
 }
+
+.fs-small {
+    font-size: 13px;
+}
+
 .text-ellipsis {
     display: block;
     white-space: nowrap;
@@ -26,7 +31,9 @@ body {
     text-overflow: ellipsis;
 }
 
-
+.text-muted-dark {
+    color: #888888;
+}
 
 /* HTML: <div class="loader"></div> */
 .preloader {
@@ -107,4 +114,9 @@ body {
 
 .file-preview-area .file-selector-input {
     display: none;
+}
+
+
+.hover-open-dropdown:hover .dropdown-menu {
+    display: block;
 }

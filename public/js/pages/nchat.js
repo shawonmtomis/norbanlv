@@ -646,10 +646,17 @@ $(document).on('click', '.edit-message', async function (e) {
         }
         let data = await response.json();
         $('body').find('#nchatMessageEditModal').remove();
-        $('body').append(data.viewContent);
+        let html = $(data.viewContent);
+        $('body').append(html);
+        let textarea = html.find('.nchat-message-input');
         bootstrap.Modal.getOrCreateInstance(
             document.getElementById('nchatMessageEditModal')
         ).show();
+
+        $(document).on('shown.bs.modal', function () {
+            autoResizeTextarea(textarea[0]);
+        });
+
     } catch(error) {
         Swal.fire({
             title: 'Error!',
@@ -681,13 +688,13 @@ $(document).on('submit', '.edit-message-form', async function (e) {
             throw new Error(errorData.message);
         }
 
-
         let responseData = await response.json();
         let textWithBreaks = responseData.message.replace(/\n/g, '<br>');
 
-        $('.nchat-message[data-message-id="'+responseData.message_id+'"]')
-            .find('.nchat-message-text')
-            .html(textWithBreaks);
+        $('.nchat-message[data-message-id="'+responseData.message_id+'"]').find('.nchat-message-text').html(textWithBreaks);
+        let text = responseData.message.slice(0, 60);
+        let ellipsis = responseData.message.length  > 60 ? '...': '';
+        $('.pined-message[data-message-id="'+responseData.message_id+'"]').text(text + ellipsis);
         $('.edit-message-error').text('');
         bootstrap.Modal.getOrCreateInstance(
             document.getElementById('nchatMessageEditModal')
@@ -706,46 +713,100 @@ function resetProgress() {
     $wrap.addClass('d-none');
 }
 
+// function scrollToBottom() {
+//     $('.nchat-history-body').each(function () {
+//         const $chatBody = $(this);
+//         const scroll = () => {
+//             $chatBody.scrollTop($chatBody[0].scrollHeight);
+//         };
+//         // Initial scroll
+//         scroll();
+//         // Resize observer for content changes
+//         const resizeObserver = new ResizeObserver(scroll);
+//         resizeObserver.observe($chatBody[0]);
+//         // Mutation observer for DOM changes (new messages)
+//         const mutationObserver = new MutationObserver((mutations) => {
+//             scroll();
+//             // Check for newly added images
+//             mutations.forEach((mutation) => {
+//                 mutation.addedNodes.forEach((node) => {
+//                     if (node.nodeType === 1) { // Element node
+//                         // Find all images in the added content
+//                         const $images = $(node).find('img').addBack('img');
+//                         $images.each(function() {
+//                             const img = this;
+//                             // If image is already loaded
+//                             if (img.complete) {
+//                                 scroll();
+//                             } else {
+//                                 // Wait for image to load
+//                                 $(img).on('load', scroll);
+//                             }
+//                         });
+//                     }
+//                 });
+//             });
+//         });
+//         mutationObserver.observe($chatBody[0], {
+//             childList: true,
+//             subtree: true
+//         });
+//     });
+// }
 function scrollToBottom() {
     $('.nchat-history-body').each(function () {
         const $chatBody = $(this);
+
         const scroll = () => {
             $chatBody.scrollTop($chatBody[0].scrollHeight);
         };
+
         // Initial scroll
         scroll();
-        // Resize observer for content changes
-        const resizeObserver = new ResizeObserver(scroll);
-        resizeObserver.observe($chatBody[0]);
-        // Mutation observer for DOM changes (new messages)
+
+        // =========== Observe Scroll When Resize ==================
+        // Keep scroll correct when layout changes (images, fonts, emoji, etc)
+        // const resizeObserver = new ResizeObserver(scroll);
+        // resizeObserver.observe($chatBody[0]);
+
+        // Observe only new chat messages
         const mutationObserver = new MutationObserver((mutations) => {
-            scroll();
-            // Check for newly added images
-            mutations.forEach((mutation) => {
-                mutation.addedNodes.forEach((node) => {
-                    if (node.nodeType === 1) { // Element node
-                        // Find all images in the added content
-                        const $images = $(node).find('img').addBack('img');
-                        $images.each(function() {
-                            const img = this;
-                            // If image is already loaded
-                            if (img.complete) {
-                                scroll();
-                            } else {
-                                // Wait for image to load
-                                $(img).on('load', scroll);
-                            }
-                        });
+            let shouldScroll = false;
+
+            mutations.forEach(mutation => {
+                mutation.addedNodes.forEach(node => {
+                    if (node.nodeType === 1) {
+                        // Check if a real message was added
+                        if (
+                            node.classList.contains('nchat-message') ||
+                            node.querySelector?.('.nchat-message')
+                        ) {
+                            shouldScroll = true;
+
+                            // Handle images inside new message
+                            const images = node.querySelectorAll('img');
+                            images.forEach(img => {
+                                if (!img.complete) {
+                                    img.addEventListener('load', scroll, { once: true });
+                                }
+                            });
+                        }
                     }
                 });
             });
+
+            if (shouldScroll) {
+                scroll();
+            }
         });
+
         mutationObserver.observe($chatBody[0], {
             childList: true,
             subtree: true
         });
     });
 }
+
 scrollToBottom();
 
 function enableHistoryBodyScrollEngine() {
@@ -1500,7 +1561,8 @@ $(document).on('click', '.remove-selected-attachment-from-reply', function (e) {
 
 
 // ======== Get User List For Forward Message ===============
-$(document).on('click', '.forward-message', function () {
+$(document).on('click', '.forward-message', function (e) {
+    e.preventDefault();
     const url = $(this).data('url');
     let messageId = $(this).data('message-id');
     $('#confirmForwardChatMessageUser').attr('data-message-id', messageId).prop('disabled', true);
@@ -1611,7 +1673,6 @@ $(document).on('click', '#confirmForwardChatMessageUser', async function (e) {
 // =========== Delete Chat Message ================
 $(document).on('click', '.delete-message', function (e) {
     e.preventDefault();
-
     let self = this;
     let url = $(self).data('url');
 
@@ -1643,6 +1704,28 @@ $(document).on('click', '.delete-message', function (e) {
             }
             const data = await response.json();
 
+            let targetPined = $('.pined-message[data-message-id="'+data.message_id+'"]');
+
+            targetPined.each(function (index, targetPinedItem) {
+                console.log(targetPinedItem);
+                let targetPinedGroup = $(targetPinedItem).closest('.pined-messages-group');
+                let pinCounter = $(targetPinedItem).closest('.pined-messages-group').find('.pined-message-counter');
+                let pinCount = pinCounter.attr('data-count');
+                pinCount = parseInt(pinCount) - 1;
+                pinCounter.attr('data-count', pinCount).text(pinCount);
+                if ($(targetPinedItem).hasClass('active')) {
+                    if ($(targetPinedItem).next().length) {
+                        $(targetPinedItem).next().addClass('active');
+                    } else {
+                        $(targetPinedItem).prev().addClass('active');
+                    }
+                }
+                $(targetPinedItem).remove();
+                if (targetPinedGroup.find('.pined-message').length == 0) {
+                    targetPinedGroup.addClass('collapsed');
+                }
+            });
+
             if (data.status === 'success') {
                 $(self).closest('.nchat-message').remove();
             } else {
@@ -1658,6 +1741,40 @@ $(document).on('click', '.delete-message', function (e) {
         }
 
     });
+});
+
+$(document).on('click', '.check-read-by', async function (e) {
+    e.preventDefault();
+    let self = this;
+    let url = $(self).data('url');
+    $('#messageReadByUserModal').remove();
+    try {
+        const response = await fetch(url, {   // 🔥 THIS WAS MISSING
+            headers: { 'Accept': 'application/json' }
+        });
+        if (!response.ok) {
+            let errorData;
+            try {
+                errorData = await response.json();
+            } catch {
+                errorData = { message: await response.text() };
+            }
+            throw new Error(errorData.message || 'Server error');
+        }
+        const data = await response.json();
+
+        $('body').append(data.viewContent);
+        bootstrap.Modal.getOrCreateInstance(
+            document.getElementById('messageReadByUserModal')
+        ).show();
+    } catch (error) {
+        Swal.fire({
+            title: 'Error!',
+            text: error.message,
+            icon: 'error',
+            confirmButtonText: 'Close'
+        });
+    }
 });
 
 

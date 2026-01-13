@@ -35,14 +35,21 @@ class Chat extends Model
 
     public function getSingleChatReceiverAttribute()
     {
+        // Group chat has no single receiver
         if ($this->is_group) {
             return null;
         }
-        if ($this->users()->count() !== 2) {
+        // If users not loaded, load once (prevents N+1)
+        if (! $this->relationLoaded('users')) {
+            $this->load('users');
+        }
+        $users = $this->users;
+        // Must be exactly 2 users for private chat
+        if ($users->count() !== 2) {
             return null;
         }
-
-        return $this->users()->where('user_id', '!=', auth()->user()->id)->first();
+        // Return the other user (not me)
+        return $users->firstWhere('user_id', '!=', auth()->id());
     }
 
     public function messages()

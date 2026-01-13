@@ -88,6 +88,10 @@
     object-position: center;
 }
 
+img.nchat-avatar {
+    overflow: hidden;
+}
+
 .nchat-avatar-md {
     width: 42px;
     height: 42px;
@@ -277,9 +281,34 @@
     color: #888888;
 }
 
+.message-emoji-btn {
+    display: none;
+    width: 22px;
+    height: 22px;
+    flex-direction: column;
+    -webkit-flex-direction: column;
+    justify-content: center;
+    -webkit-justify-content: center;
+    align-items: center;
+    text-align: center;
+    background-color: #ffffff;
+    color: #888888;
+    box-shadow: 0 0 2px rgba(0, 0, 0, .5);
+    border-radius: 50%;
+    -webkit-border-radius: 50%;
+}
+.nchat-message:hover .message-emoji-btn {
+    display: flex;
+    display: -webkit-flex;
+}
+
 .nchat-message.outgoing .nchat-message-content,
 .nchat-message.outgoing .nchat-message-info {
     justify-content: end;
+}
+.nchat-message:not(.outgoing) .emoji-reaction-group,
+.nchat-message:not(.outgoing) .emoji-reaction-group {
+    order: 1;
 }
 
 .unread-chat-count >* {
