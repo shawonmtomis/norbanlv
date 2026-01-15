@@ -118,6 +118,7 @@ export default defineConfig({
                 'resources/js/pages/datatables-show-hide-columns.js',
                 'public/plugins/select2/select2.min.js',
                 'public/js/select2-config.js',
+                'public/plugins/summernote/summernote-lite.js',
                 'public/js/global.js',
                 'public/js/pages/nchat.js',
 
@@ -158,14 +159,15 @@ export default defineConfig({
                 'node_modules/ladda/dist/ladda-themeless.min.css',
                 'public/plugins/select2/select2.min.css',
                 'public/plugins/select2/select2-bootstrap-5-theme.min.css',
+                'public/plugins/summernote/summernote-lite.css',
                 'public/css/global.css',
                 'public/css/nchat.css',
             ],
             refresh: true,
-            
+
         }),
-        
+
     ],
-    
-    
+
+
 });

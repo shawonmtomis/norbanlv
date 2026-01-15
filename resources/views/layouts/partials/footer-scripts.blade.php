@@ -13,5 +13,7 @@
 @stack('js')
 <!-- Page-level scripts -->
 @yield('script')
+@stack('script')
 @yield('scripts')
+@stack('scripts')
 @yield('script-bottom')

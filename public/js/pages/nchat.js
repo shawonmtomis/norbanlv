@@ -177,6 +177,46 @@ function initNChat()
         }
     });
 
+    // ============ Add Chat By User Id ==================
+    $(document).on('click', '.create-chat-with-me', async function (e) {
+        e.preventDefault();
+        let userIds = [];
+        userIds.push($(this).data('user-id'));
+        try {
+            const response = await fetch('/nchat/create-new-chat', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                },
+                body: JSON.stringify({user_id: userIds})
+            });
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.message);
+            }
+
+            const data = await response.json(); // ✅ wait here
+
+            if (!$('.nchat-contact-list').find('[data-chat-id="' + data.data.id + '"]').length) {
+                let contactHtml = $(data.chatContact);
+                $('.nchat-contact-item').removeClass('active');
+                contactHtml.addClass('active')
+                $('.nchat-contact-list').prepend(contactHtml);
+            }
+            // data.data.id
+            if ($('.nchat-popup').length) {
+                openPopupChat(data.data.id, data.view);
+            } else {
+                $('.nchat-body').html(data.view);
+            }
+            scrollToBottom();
+        } catch {
+            console.error('ERROR:', error);
+        }
+    });
+
 
     // ========= Open A Chat ==============
     $(document).on('click', '.nchat-opener', async function (e) {
@@ -231,7 +271,7 @@ function initNChat()
             if ($(self).closest('.nchat-popup').length) {
 
                 // ============ remove one item if over 3 ===========
-                if ($(self).closest('.nchat-popup').find('.nchat-popup-item').length >= 3) {
+                if (window.innerWidth < 1200 || $(self).closest('.nchat-popup').find('.nchat-popup-item').length >= 3) {
                     let selectToRemove = $(self).closest('.nchat-popup').find('.nchat-popup-list').find('.nchat-popup-item').first();
                     let closableSocketChatId = selectToRemove.find('.nchat-history').data('chat-id');
                     let closableSocketChatType = selectToRemove.find('.nchat-history').data('chat-type');
@@ -519,7 +559,7 @@ function initNChat()
             // ========== Appear To Content =============
             const $item = $(`
             <div class="nchat-attached-input">
-                <div class="preview-holder ratio ratio-4x3"></div>
+                <div class="preview-holder ratio ratio-16x9"></div>
                 <div class="py-1 text-ellipsis" title="${file.name}">${file.name}</div>
                 <div>
                     <span class="file-size"></span>
@@ -572,6 +612,21 @@ function initNChat()
 
 initNChat();
 
+function moveChatContactItem($chatId, $direction = 'top') {
+    let movetoChatItem = $('.nchat-contact-item[data-chat-id="'+$chatId+'"]');
+    console.log('here'+ $direction + '--' + movetoChatItem);
+    if (movetoChatItem.index() > 0) {
+        movetoChatItem.addClass('fade-in');
+        if ($direction === 'bottom') {
+            movetoChatItem.appendTo(movetoChatItem.closest('.nchat-contact-list'));
+        } else {
+            movetoChatItem.prependTo(movetoChatItem.closest('.nchat-contact-list'));
+        }
+        movetoChatItem[0].scrollIntoView({
+            block: 'nearest'
+        });
+    }
+}
 
 // ============= Send New Message ==================
 $(document).on('submit', '.nchat-message-form', function (e) {
@@ -605,13 +660,16 @@ $(document).on('submit', '.nchat-message-form', function (e) {
         if (xhr.status === 200) {
             const data = JSON.parse(xhr.responseText);
             form.reset();
-            resetTextarea();
+            $(form).find('.nchat-message-input').summernote('code', '');
             $(form).find('.nchat-input-attachment-appear').text('');
             $(form).closest('.nchat-history').find('.nchat-history-body').append(data.view);
             $(form).find('.replayable-alert-content').remove();
             resetProgress();
             window.refreshChatListThrottled();
+            let $editor = $(form).find('.nchat-message-input');
+            logSummernoteLength($editor);
             // scrollToBottom();
+            moveChatContactItem(data.chat_id);
             return;
         }
         let message = 'Something went wrong. Please contact your support.';
@@ -648,15 +706,9 @@ $(document).on('click', '.edit-message', async function (e) {
         $('body').find('#nchatMessageEditModal').remove();
         let html = $(data.viewContent);
         $('body').append(html);
-        let textarea = html.find('.nchat-message-input');
         bootstrap.Modal.getOrCreateInstance(
             document.getElementById('nchatMessageEditModal')
         ).show();
-
-        $(document).on('shown.bs.modal', function () {
-            autoResizeTextarea(textarea[0]);
-        });
-
     } catch(error) {
         Swal.fire({
             title: 'Error!',
@@ -713,46 +765,6 @@ function resetProgress() {
     $wrap.addClass('d-none');
 }
 
-// function scrollToBottom() {
-//     $('.nchat-history-body').each(function () {
-//         const $chatBody = $(this);
-//         const scroll = () => {
-//             $chatBody.scrollTop($chatBody[0].scrollHeight);
-//         };
-//         // Initial scroll
-//         scroll();
-//         // Resize observer for content changes
-//         const resizeObserver = new ResizeObserver(scroll);
-//         resizeObserver.observe($chatBody[0]);
-//         // Mutation observer for DOM changes (new messages)
-//         const mutationObserver = new MutationObserver((mutations) => {
-//             scroll();
-//             // Check for newly added images
-//             mutations.forEach((mutation) => {
-//                 mutation.addedNodes.forEach((node) => {
-//                     if (node.nodeType === 1) { // Element node
-//                         // Find all images in the added content
-//                         const $images = $(node).find('img').addBack('img');
-//                         $images.each(function() {
-//                             const img = this;
-//                             // If image is already loaded
-//                             if (img.complete) {
-//                                 scroll();
-//                             } else {
-//                                 // Wait for image to load
-//                                 $(img).on('load', scroll);
-//                             }
-//                         });
-//                     }
-//                 });
-//             });
-//         });
-//         mutationObserver.observe($chatBody[0], {
-//             childList: true,
-//             subtree: true
-//         });
-//     });
-// }
 function scrollToBottom() {
     $('.nchat-history-body').each(function () {
         const $chatBody = $(this);
@@ -893,6 +905,29 @@ $(document).on('click', '.message-reaction-btn', async function (e) {
     }
 });
 
+// ============= Chat Pined =================
+$(document).on('click', '.toggle-chat-pin', async function (e) {
+    e.preventDefault();
+    let self = this;
+    let url = $(this).data('url');
+    try {
+        const response = await fetch(url, {headers: {'Accept': 'application/json'}});
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.message);
+        }
+        const data = await response.json();
+        if(data.pined) {
+            $(self).closest('.nchat-contact-item').addClass('chat-pined');
+        } else {
+            $(self).closest('.nchat-contact-item').removeClass('chat-pined');
+        }
+    } catch (error) {
+        //
+    }
+});
+
+// ================ Message Pined ===================
 $(document).on('click', '.toggle-message-pin', async function (e) {
     e.preventDefault();
     let self = this;
@@ -973,44 +1008,6 @@ $(document).on('click', '.pined-message', function (e) {
         $(this).removeClass('focus-message').dequeue();
     });
 });
-
-
-
-
-// =========== NChat Textarea Behavior ==================
-// ================== Chat Textarea Behavior ==================
-const $chatTextarea = $('.nchat-message-input');
-const $chatForm = $('.nchat-message-form');
-// Auto height textarea
-function autoResizeTextarea(el) {
-    el.style.height = 'auto';
-    el.style.height = el.scrollHeight + 'px';
-}
-
-// Resize on input
-$(document).on('input', '.nchat-message-input', function () {
-    autoResizeTextarea(this);
-});
-
-// Enter / Shift+Enter handling
-$(document).on('keydown', '.nchat-message-input', function (e) {
-    if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        const message = $(this).val().trim();
-        if (message === '') return; // prevent empty send
-        $(this).closest('form').trigger('submit');
-    }
-});
-
-// Reset textarea after submit success
-function resetTextarea() {
-    const textarea = document.querySelector('.nchat-message-input');
-    if (!textarea) return;
-
-    textarea.value = '';
-    textarea.style.height = 'auto';
-}
-
 
 
 // ============== Chat Image Gallery =================
@@ -1133,6 +1130,7 @@ function initChatChannel(chatId = null) {
                     targetChat.find('.nchat-history-body').append($view);
                     // scrollToBottom();
                     focusOpenedChatHistory(chatId);
+                    moveChatContactItem(chatId);
                     window.refreshChatListThrottled();
                 });
         }
@@ -1169,6 +1167,7 @@ function initChatChannel(chatId = null) {
                     $message.find('.nchat-message-read-status').remove();
                     targetChat.find('.nchat-history-body').append($message);
                     focusOpenedChatHistory(chatId);
+                    moveChatContactItem(chatId);
                     // scrollToBottom();
                     window.refreshChatListThrottled();
                 });
@@ -1206,6 +1205,7 @@ window.Echo.private('chat-notification-user.' + authUserId)
             setChatContactUnreadCount(e.chat_id);
             if ($('.nchat-history[data-chat-id="'+e.chat_id+'"]').length == 0) {
                 incrementTotalUnreadMessage(1);
+                moveChatContactItem(e.chat_id);
             }
             window.refreshChatListThrottled();
         }
@@ -1331,7 +1331,34 @@ $(document).on('click', '.replied-attachment-item', function (e) {
     });
 });
 
-// ============== Filter Chat, User, Group =================
+// ============== Filter Chat, User, Group ========
+$(document).on('input', '.nchat-contact-filter', function () {
+    const value = $(this).val().toLowerCase().trim();
+    $('.nchat-contact-item').each(function () {
+        const text = $(this).find('.nchat-contact-name').text().toLowerCase();
+        // split text into words
+        const words = text.split(/\s+/);
+        // match if ANY word contains value
+        const match = words.some(word => word.includes(value));
+        $(this).toggle(match);
+    });
+});
+
+$(document).on('click', '.chat-filter-btn', function (e) {
+    e.preventDefault();
+    $('.nchat-contact-filter').val('');
+    let target = ($(this).attr('data-target-filter') || '').trim().toLowerCase();
+    $('.chat-filter-btn').removeClass('active');
+    $('.chat-filter-btn[data-target-filter="'+target+'"]').addClass('active');
+    if (target.toLowerCase() == 'all') {
+        $('.nchat-contact-list').find('.nchat-contact-item').show();
+    }
+    if (target.toLowerCase() == 'group') {
+        $('.nchat-contact-list').find('.nchat-contact-item:not(.group)').hide();
+    }
+});
+
+
 $(document).on('input', '.nchat-user-filter', function () {
     const targetItems = $(this).data('target');
     const contentSelector = $(this).data('filterable-content');
@@ -1364,7 +1391,7 @@ $(document).on('input blur paste', '.nchat-user-filter', function () {
 });
 
 // ============= Chat Message Filter ================
-$(document).on('input blur paste', '.nchat-filter', function () {
+$(document).on('input blur paste', '.nchat-message-filter', function () {
     const $input = $(this);
     const value = $input.val().toLowerCase().trim();
 
@@ -1389,7 +1416,7 @@ $(document).on('input blur paste', '.nchat-filter', function () {
 $(document).on('click', '.reset-filter', function (e) {
     e.preventDefault(); // prevent form reset side-effects
     const $dropdown = $(this).closest('.dropdown');
-    const $input = $dropdown.find('.nchat-filter');
+    const $input = $dropdown.find('.nchat-message-filter');
     // reset input + re-filter
     $input.val('').trigger('input');
     // 🔥 close Bootstrap dropdown properly
@@ -1840,3 +1867,238 @@ $(document).on('click', '.check-read-by', async function (e) {
     });
 
 })();
+
+function logSummernoteLength($editor) {
+    let html = $editor.summernote('code');
+    let text = $('<div>').html(html).text().trim();
+    if (text.length > 300) {
+        $editor.closest('.nchat-message-form-group').addClass('form-group-extend');
+    } else {
+        $editor.closest('.nchat-message-form-group').removeClass('form-group-extend');
+    }
+}
+
+(function () {
+
+    function initSummernote(element) {
+        if (element.dataset.summernoteInitialized) return;
+
+        $(element).summernote({
+            minHeight: 14,
+            maxHeight: 200,
+            toolbar: [],
+            shortcuts: false,
+
+            callbacks: {
+                onInit: function () {
+                    let html = $(this).summernote('code').trim();
+                    let text = $('<div>').html(html).text().trim();
+                    if (!text) $(this).summernote('code', '');
+                },
+
+                onKeyup: function (e) {
+                    logSummernoteLength($(this));
+                    // 🚫 CRITICAL: ignore Enter keyup (prevents AutoLink crash)
+                    if (e.key === 'Enter') return;
+
+
+
+                    let $editor = $(this);
+                    let $parent = $editor.closest('.nchat-message-form-group');
+                    let $dropdown = $parent.find('.mention-dropdown');
+
+                    $editor.summernote('saveRange');
+
+                    let range = $editor.summernote('getLastRange');
+                    if (!range || !range.sc || range.sc.nodeType !== Node.TEXT_NODE) {
+                        $dropdown.removeClass('show');
+                        return;
+                    }
+
+                    let textBefore = range.sc.textContent.substring(0, range.so);
+                    let match = textBefore.match(/(?:^|\s)@([^\s@]*)$/);
+
+                    if (!match) {
+                        $dropdown.removeClass('show');
+                        return;
+                    }
+
+                    let keyword = match[1].toLowerCase();
+                    let hasMatch = false;
+
+                    $dropdown.find('.mention-item').each(function () {
+                        let name = $(this).data('user-name').toLowerCase();
+                        let visible = name.startsWith(keyword);
+                        $(this).toggle(visible);
+                        if (visible) hasMatch = true;
+                    });
+
+                    if (hasMatch) {
+                        $dropdown.addClass('show');
+
+                        // let $visible = $dropdown.find('.mention-item:visible');
+                        // $visible.removeClass('active');
+                        // $visible.first().addClass('active');
+                    } else {
+                        $dropdown.removeClass('show');
+                    }
+                },
+
+                onKeydown: function (e) {
+                    logSummernoteLength($(this));
+                    // Allow Shift+Enter for newline
+                    if (e.key === 'Enter' && e.shiftKey) return;
+
+                    if (e.key !== 'Enter') return;
+
+                    let $editor = $(this);
+                    let $parent = $editor.closest('.nchat-message-form-group');
+                    let $dropdown = $parent.find('.mention-dropdown');
+
+                    // If mention dropdown is open → select active mention
+                    if ($dropdown.hasClass('show')) {
+                        e.preventDefault();
+                        $dropdown.find('.mention-item.active').trigger('click');
+                        return;
+                    }
+
+                    // Normal Enter → submit
+                    e.preventDefault();
+
+                    let html = $editor.summernote('code');
+                    let text = $('<div>').html(html).text().trim();
+                    if (!text) return;
+
+                    $editor.closest('form').trigger('submit');
+                },
+
+                onBlur: function () {
+                    let $dropdown = $(this)
+                        .closest('.nchat-message-form-group')
+                        .find('.mention-dropdown');
+
+                    setTimeout(() => $dropdown.removeClass('show'), 200);
+                }
+            }
+        });
+
+        element.dataset.summernoteInitialized = '1';
+
+    }
+
+    document.querySelectorAll('.nchat-message-input').forEach(initSummernote);
+
+    new MutationObserver(mutations => {
+        mutations.forEach(mutation => {
+            mutation.addedNodes.forEach(node => {
+                if (node.nodeType !== 1) return;
+
+                if (node.classList?.contains('nchat-message-input')) {
+                    initSummernote(node);
+                }
+
+                node.querySelectorAll?.('.nchat-message-input').forEach(initSummernote);
+            });
+        });
+    }).observe(document.body, { childList: true, subtree: true });
+
+})();
+$(document).on('click', '.mention-item', function (e) {
+    e.preventDefault();
+
+    let name = $(this).data('user-name');
+    let userId = $(this).data('user-id');
+
+    let mentionHtml =
+        `<a href="javascript:void(0)" data-user-id="${userId}" class="create-chat-with-me">@${name}</a>&nbsp;`;
+
+    let $editor = $(this)
+        .closest('.nchat-message-form-group')
+        .find('.nchat-message-input');
+
+    $editor.summernote('restoreRange');
+
+    let range = $editor.summernote('getLastRange');
+    if (!range || range.sc.nodeType !== Node.TEXT_NODE) return;
+
+    let textBefore = range.sc.textContent.substring(0, range.so);
+    let match = textBefore.match(/@([^\s@]*)$/);
+    if (!match) return;
+
+    let startOffset = range.so - match[0].length;
+
+    let replaceRange = document.createRange();
+    replaceRange.setStart(range.sc, startOffset);
+    replaceRange.setEnd(range.sc, range.so);
+    replaceRange.deleteContents();
+
+    let temp = document.createElement('div');
+    temp.innerHTML = mentionHtml;
+
+    let frag = document.createDocumentFragment();
+    while (temp.firstChild) frag.appendChild(temp.firstChild);
+
+    // Insert mention
+    replaceRange.insertNode(frag);
+
+    // ✅ MOVE CURSOR AFTER INSERTED MENTION
+    replaceRange.collapse(false);
+    let sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(replaceRange);
+
+    // Notify Summernote
+    $editor.trigger('summernote.change');
+    $editor.summernote('saveRange');
+
+    // Hide dropdown
+    $(this).closest('.mention-dropdown').removeClass('show');
+});
+
+
+$(document).on('keydown', '.note-editable', function (e) {
+    if (!['ArrowDown', 'ArrowUp', 'Enter'].includes(e.key)) return;
+
+    let $editor = $(this);
+    let $dropdown = $editor
+        .closest('.nchat-message-form-group')
+        .find('.mention-dropdown');
+
+    if (!$dropdown.hasClass('show')) return;
+
+    let $items = $dropdown.find('.mention-item:visible');
+    if (!$items.length) return;
+
+    e.preventDefault();
+
+    let $active = $items.filter('.active');
+    let currentIndex = $active.length ? $items.index($active) : -1;
+    let newIndex;
+
+    if (e.key === 'ArrowDown') {
+        newIndex = currentIndex === -1 ? 0 : (currentIndex + 1) % $items.length;
+    }
+    else if (e.key === 'ArrowUp') {
+        newIndex = currentIndex === -1 ? $items.length - 1 : (currentIndex - 1 + $items.length) % $items.length;
+    }
+    else if (e.key === 'Enter') {
+        if ($active.length) {
+            $active.trigger('click');
+        }
+        return;
+    }
+
+    $items.removeClass('active');
+    let $newActive = $items.eq(newIndex).addClass('active');
+
+    $newActive[0].scrollIntoView({
+        block: 'nearest'
+    });
+});
+
+$(document).on('keyup mouseup', '.note-editable', function () {
+    $(this)
+        .closest('.nchat-message-form-group')
+        .find('.nchat-message-input')
+        .summernote('saveRange');
+});

@@ -16,11 +16,7 @@
                         {{$openedChat->chat_name ??  'Group Chat'}}
                     </h5>
                     <div>
-                        @php
-                            $openedChatGroupUserIds = $openedChat->users()->pluck('user_id')->toArray();
-                            $openedChatGroupUsers = \App\Models\User::where('id', '!=', auth()->user()->id)->whereIn('id', $openedChatGroupUserIds)->pluck('full_name')->toArray();
-                        @endphp
-                        <small @if(is_countable($openedChatGroupUsers) && count($openedChatGroupUsers) > 0) title="{{implode(', ', $openedChatGroupUsers)}}" @endif>Total <span class="nchat-group-user-count">{{count($openedChat->users)}}</span>  Participant</small>
+                        <small @if(is_countable($openedChatGroupUsers) && count($openedChatGroupUsers) > 0) title="{{implode(', ', $openedChatGroupUsers->pluck('full_name')->toArray())}}" @endif>Total <span class="nchat-group-user-count">{{count($openedChatGroupUsers)}}</span>  Participant</small>
                     </div>
                 </div>
             @else
@@ -49,7 +45,7 @@
                     <div class="dropdown-menu dropdown-menu-end min-w-280">
                         <div class="px-2 py-1">
                             <div class="input-group input-group-sm chat-filter-group">
-                                <input type="search" name="chat_history_filter" placeholder="Search message..." data-target=".nchat-history-body" data-filterable-content=".nchat-message" class="form-control form-control-sm rounded nchat-filter">
+                                <input type="search" name="chat_history_filter" placeholder="Search message..." data-target=".nchat-history-body" data-filterable-content=".nchat-message" class="form-control form-control-sm rounded nchat-message-filter">
                                 {{--                                <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-search fw-bold"></i></button>--}}
                                 <button type="reset" class="btn btn-sm border-0 reset-filter"><i class="bi bi-x-lg fw-bold"></i></button>
                             </div>
