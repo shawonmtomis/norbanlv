@@ -5,6 +5,7 @@
     @include('layouts.partials/title-meta')
 
     @include('layouts.partials/head-css')
+    @stack('styles')
 </head>
 
 <body>

@@ -15,3 +15,8 @@
     <img class="nchat-gallery-image" src="">
     <span class="nchat-gallery-next">&#10095;</span>
 </div>
+
+
+@push('script')
+    @vite('public/plugins/summernote/summernote-lite.js')
+@endpush

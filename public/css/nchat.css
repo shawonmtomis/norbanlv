@@ -149,11 +149,16 @@ img.nchat-avatar {
     list-style: none;
     margin: 0;
     padding: 0;
+    display: flex;
+    display: -webkit-flex;
+    flex-direction: column;
+    -webkit-flex-direction: column;
 }
 
 .nchat-contact-item {
     position: relative;
     border-radius: 8px;
+    margin-bottom: .5rem;
 }
 
 .nchat-contact-item:hover, .nchat-contact-item.active {
@@ -163,7 +168,7 @@ img.nchat-avatar {
 .nchat-contact {
     display: flex;
     display: -webkit-flex;
-    padding: .75rem .5rem;
+    padding: .5rem .5rem;
 }
 
 .nchat-avatar-group {
@@ -211,6 +216,25 @@ img.nchat-avatar {
     transform: scale(1);
 }
 
+
+.chat-pined .toggle-chat-pin {
+    display: block;
+    transform: none;
+    color: #ffc107;
+}
+
+.chat-pined .toggle-chat-pin >i::before {
+    content: '\F4EC';
+}
+
+.nchat-contact-item:not(.chat-pined) {
+    order: 1;
+}
+
+.chat-filter-btn.active {
+    background-color: var(--nchat-primary);
+    color: #ffffff;
+}
 
 /*======== Nchat contact =========*/
 .nchat-contact-name {
@@ -366,8 +390,22 @@ img.nchat-avatar {
 }
 
  /*============= Nchat Input Group Footer =================*/
+.nchat-message-form-group {
+    position: relative;
+}
 .nchat-message-input-group {
     /*border: 1px solid #dddddd;*/
+    display: flex;
+    display: -webkit-flex;
+}
+
+.form-group-extend .nchat-message-input-group {
+    display: block;
+}
+
+.nchat-input-attachment-appear {
+    max-height: 160px;
+    overflow: auto;
 }
 
 .nchat-message-input {
@@ -506,11 +544,12 @@ img.nchat-avatar {
 }
 
 
-/*============== Claude ==============*/
+
+/*============== Input ==============*/
 .nchat-attached-input {
     display: inline-block;
     min-width: 90px;
-    max-width: 160px;
+    max-width: 120px;
     background-color: #ffffff;
     box-shadow: 0 2px 4px rgba(0, 0, 0, .1);
     border: 1px solid #dddddd;
@@ -534,7 +573,7 @@ img.nchat-avatar {
 }
 
 .file-icon {
-    font-size: 56px;
+    font-size: 36px;
 }
 .file-icon.pdf { color: #ef4444; }
 .file-icon.doc { color: #3b82f6; }
@@ -553,6 +592,7 @@ img.nchat-avatar {
     top: .5rem;
     right: .5rem;
 }
+
 
 /*.nchat-message-attachment {*/
 /*    display: flex;*/
@@ -639,7 +679,7 @@ img.nchat-message-image {
     justify-content: end;
     align-items: end;
     z-index: 1001;
-    max-width: 1400px;
+    max-width: calc(100vw - 100px);
 }
 
 @keyframes popupChatBoxFadeInUp {
@@ -709,16 +749,15 @@ img.nchat-message-image {
 }
 
 .nchat-init-frame, .nchat-popup-frame {
-    width: 280px;
-    height: 360px;
+    width: 330px;
+    height: 500px;
     background-color: #ffffff;
     box-shadow: 0 0 15px 2px rgba(100, 100, 100, .5);
     border-radius: .5rem;
 }
 @media screen and (min-width: 1300px) {
     .nchat-init-frame, .nchat-popup-frame {
-        width: 320px;
-        height: 468px;
+        width: 360px;
     }
 }
 
@@ -735,6 +774,7 @@ img.nchat-message-image {
 }
 .nchat-init-frame-content > .nchat-init-frame-header {
     border-bottom: 1px solid #eeeeee;
+    padding-bottom: .5rem;
 }
 .nchat-init-frame-content > .nchat-init-frame-footer {
     border-top: 1px solid #eeeeee;
@@ -817,11 +857,6 @@ img.nchat-message-image {
     display: none;
 }
 
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-    }
-}
 
 .pined-message {
     display: flex;
@@ -872,4 +907,24 @@ img.nchat-message-image {
     position: relative;
     color: #999999;
     margin: .5rem 0;
+}
+
+.mention-dropdown {
+    min-height: 200px;
+    max-height: 400px;
+    overflow: auto;
+    min-width: 300px;
+    bottom: 100%;
+    font-size: 14px;
+}
+
+.mention-item {
+    display: block;
+    padding: 6px;
+    border-radius: .5rem;
+}
+
+
+.mention-item.active {
+    background-color: #f0f0f0;
 }

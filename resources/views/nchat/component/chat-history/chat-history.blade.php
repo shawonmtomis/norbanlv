@@ -1,4 +1,8 @@
 @if(isset($openedChat) && $openedChat)
+    @php
+        $openedChatGroupUsers = $openedChat->is_group ? $openedChat->users->pluck('user') : collect([]);
+    @endphp
+
     <div class="nchat-history" data-chat-id="{{$openedChat->id}}" data-chat-type="{{$openedChat->type}}">
         <div class="nchat-history-header position-relative">
             @include('nchat.component.chat-history.chat-history-header')

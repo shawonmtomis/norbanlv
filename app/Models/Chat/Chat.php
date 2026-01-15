@@ -3,6 +3,7 @@
 namespace App\Models\Chat;
 
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -31,6 +32,12 @@ class Chat extends Model
     public function users()
     {
         return $this->hasMany(ChatUser::class, 'chat_id', 'id');
+    }
+
+    // =========== Globally Set on Chat by Boot method =============
+    public function pinedByAuthUser()
+    {
+        return $this->hasOne(ChatContactPined::class, 'chat_id', 'id')->where('pined_by', auth()->id());
     }
 
     public function getSingleChatReceiverAttribute()
@@ -84,5 +91,16 @@ class Chat extends Model
             ->orderBy('chat_message_pineds.pined_at', 'asc')
             ->select('chat_messages.*')
             ->with('pinedMessage');
+    }
+
+    protected static function booted()
+    {
+        static::addGlobalScope('withPinnedFlag', function (Builder $builder) {
+            if (auth()->check()) {
+                $builder->withExists([
+                    'pinedByAuthUser as is_pined'
+                ]);
+            }
+        });
     }
 }

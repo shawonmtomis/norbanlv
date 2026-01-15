@@ -120,3 +120,30 @@ body {
 .hover-open-dropdown:hover .dropdown-menu {
     display: block;
 }
+.note-statusbar,
+.note-resizebar {
+    display: none !important;
+}
+
+.note-editable:focus {
+    border-color: var(--nchat-primary) !important; /* Example focus border color */
+    outline: 0;           /* Optional: removes default browser outline */
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25); /* Optional: adds a glow effect (Bootstrap-like) */
+}
+.note-editor:focus-within {
+    /* Example: add a subtle background color or border to the whole component */
+    background-color: #ffffff;
+    border: 1px solid var(--nchat-primary);
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+}
+
+.fade-in {
+    animation-name: fadeIn;
+    animation-duration: .3s;
+    animation-iteration-count: 1;
+}

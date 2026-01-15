@@ -9,6 +9,7 @@ use App\Events\NChatReaction;
 use App\Events\NewChatActivated;
 use App\Http\Controllers\Controller;
 use App\Models\Chat\Chat;
+use App\Models\Chat\ChatContactPined;
 use App\Models\Chat\ChatMessage;
 use App\Models\Chat\ChatMessageAttachment;
 use App\Models\Chat\ChatMessagePined;
@@ -300,6 +301,7 @@ class NChatController extends Controller
 
         return response()->json([
             'status' => 'success',
+            'chat_id' => $message->chat_id,
             'view' => $view,
             'data' => $message,
         ], 200);
@@ -547,6 +549,38 @@ class NChatController extends Controller
             'user_id' => $userId,
             'reaction' => $reacted,
         ]);
+
+    }
+
+    public function toggleChatPin($chatId)
+    {
+        $userId = auth()->id();
+        $chat = Chat::find($chatId);
+
+        if (!$chat) {
+            abort(404, 'Chat could not be found');
+        }
+        $pined = ChatContactPined::where('chat_id', $chatId)->where('pined_by', $userId)->first();
+        if ($pined) {
+            $pined->delete();
+            return response()->json([
+                'status' => 'success',
+                'chat_id' => $chatId,
+                'pined' => false,
+            ], 200);
+        } else {
+            $pined = new ChatContactPined();
+            $pined->chat_id = $chatId;
+            $pined->pined_by = $userId;
+            $pined->pined_at = Carbon::now();
+            $pined->save();
+
+            return response()->json([
+                'status' => 'success',
+                'chat_id' => $chatId,
+                'pined' => true,
+            ], 200);
+        }
 
     }
 

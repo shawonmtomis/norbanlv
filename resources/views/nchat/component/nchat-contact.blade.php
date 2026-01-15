@@ -1,5 +1,5 @@
 @if(isset($chat))
-    <li class="nchat-contact-item" data-chat-id="{{$chat->id}}">
+    <li class="nchat-contact-item {{$chat->is_group ? 'group': ''}} {{$chat->is_pined ? 'chat-pined': ''}}" data-chat-id="{{$chat->id}}">
         <div class="position-relative">
             @if($chat->is_group)
                 <div class="nchat-contact">
@@ -75,6 +75,8 @@
                     <a href="javascript:void(0)" data-url="{{route('nchat.open', [$chat->id])}}" data-chat-id="{{$chat->id}}" class="nchat-opener nchat-overlay-element"></a>
                 @endif
            @endif
+
+           <a href="javascript:void(0)" data-url="{{route('nchat.toggle.pin', [$chat->id])}}" title="{{$chat->is_pined ? 'Pined' : 'Set pin'}}" class="nchat-contact-overlay-btn toggle-chat-pin"><i class="bi bi-pin"></i></a>
         </div>
     </li>
 @endif
