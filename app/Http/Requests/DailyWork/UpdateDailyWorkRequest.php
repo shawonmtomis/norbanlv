@@ -16,6 +16,20 @@ class UpdateDailyWorkRequest extends FormRequest
     }
 
     /**
+     * Prepare the data for validation.
+     */
+    protected function prepareForValidation(): void
+    {
+        // For normal users, set user_id to their own ID
+        // Super Admin and authorized users can update different users
+        if (!$this->has('user_id') || (!auth()->user()->isSuperAdmin() && !auth()->user()->hasPermission('daily_work.assign_users'))) {
+            $this->merge([
+                'user_id' => auth()->id()
+            ]);
+        }
+    }
+
+    /**
      * Get the validation rules that apply to the request.
      */
     public function rules(): array
@@ -45,17 +59,17 @@ class UpdateDailyWorkRequest extends FormRequest
                     }
                 },
             ],
-            'hours_worked' => [
-                'required',
-                'numeric',
-                'min:0.5',
-                'max:12',
-            ],
             'work_description' => [
                 'required',
                 'string',
                 'min:10',
                 'max:1000',
+            ],
+            'user_id' => [
+                'sometimes',
+                'required',
+                'integer',
+                'exists:users,id',
             ],
         ];
     }
@@ -72,12 +86,11 @@ class UpdateDailyWorkRequest extends FormRequest
             'order_id.required' => 'Order selection is required.',
             'order_id.exists' => 'Selected order does not exist.',
             'task_id.exists' => 'Selected task does not exist.',
-            'hours_worked.required' => 'Hours worked is required.',
-            'hours_worked.min' => 'Hours worked must be at least 0.5 hours.',
-            'hours_worked.max' => 'Hours worked cannot exceed 12 hours per day.',
             'work_description.required' => 'Work description is required.',
             'work_description.min' => 'Work description must be at least 10 characters.',
             'work_description.max' => 'Work description cannot exceed 1000 characters.',
+            'user_id.required' => 'User selection is required.',
+            'user_id.exists' => 'Selected user does not exist.',
         ];
     }
 
@@ -89,6 +102,10 @@ class UpdateDailyWorkRequest extends FormRequest
         $validator->after(function ($validator) {
             $dailyWork = $this->route('daily_work');
             
+            if (!$dailyWork) {
+                return; // No daily work found, let it fail naturally
+            }
+            
             // Check if work can be updated (only pending works for Users)
             if (auth()->user()->role === 'User' && $dailyWork->status !== 'pending') {
                 $validator->errors()->add('status', 'Only pending work entries can be updated.');
@@ -96,7 +113,7 @@ class UpdateDailyWorkRequest extends FormRequest
 
             // Check if date is changing and if it conflicts with other entries
             $workDate = $this->input('work_date');
-            if ($workDate !== $dailyWork->work_date) {
+            if ($workDate && $dailyWork->work_date && $workDate !== $dailyWork->work_date->format('Y-m-d')) {
                 $existingWork = \App\Models\DailyWork\DailyWork::where('user_id', $dailyWork->user_id)
                     ->where('work_date', $workDate)
                     ->where('id', '!=', $dailyWork->id)
@@ -105,18 +122,6 @@ class UpdateDailyWorkRequest extends FormRequest
                 if ($existingWork) {
                     $validator->errors()->add('work_date', 'You already have a work entry for this date.');
                 }
-            }
-
-            // Validate total hours for the day don't exceed 12
-            $totalHours = \App\Models\DailyWork\DailyWork::where('user_id', $dailyWork->user_id)
-                ->where('work_date', $workDate)
-                ->where('id', '!=', $dailyWork->id)
-                ->sum('hours_worked');
-
-            $newHours = $this->input('hours_worked', 0);
-            
-            if (($totalHours + $newHours) > 12) {
-                $validator->errors()->add('hours_worked', 'Total hours for this day cannot exceed 12 hours.');
             }
 
             // Validate order and task relationship

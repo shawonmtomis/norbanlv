@@ -29,29 +29,24 @@ class DailyWorkController extends Controller
     {
         try {
             $user = auth()->user();
-            $isUser = $user->hasRole('User');
+            $isRestrictedUser = !$user->isSuperAdmin() && !$user->hasPermission('daily_work.view_all_dashboard');
             $today = now()->toDateString();
             $weekStart = now()->startOfWeek()->toDateString();
             $weekEnd = now()->endOfWeek()->toDateString();
             
-            // Get dashboard data with optimized queries
-            $todayWork = DailyWork::where('work_date', $today)
-                ->when($isUser, fn($query) => $query->where('user_id', $user->id))
-                ->count();
-
-            $pendingApprovals = DailyWork::where('status', DailyWork::STATUS_SUBMITTED)
-                ->when($isUser, fn($query) => $query->where('user_id', $user->id))
-                ->count();
+            // Get dashboard data with optimized single queries
+            $baseQuery = DailyWork::when($isRestrictedUser, fn($query) => $query->where('user_id', $user->id));
+            
+            $todayWork = (clone $baseQuery)->where('work_date', $today)->count();
+            $pendingApprovals = (clone $baseQuery)->where('status', DailyWork::STATUS_SUBMITTED)->count();
+            $weekHours = (clone $baseQuery)->whereBetween('work_date', [$weekStart, $weekEnd])->sum('hours_spent');
 
             $activeTasks = $this->taskService->getActiveTasks()->count();
 
-            $weekHours = DailyWork::whereBetween('work_date', [$weekStart, $weekEnd])
-                ->when($isUser, fn($query) => $query->where('user_id', $user->id))
-                ->sum('hours_spent');
-
-            // Get recent work with proper relationships
-            $recentWork = DailyWork::with(['task.order', 'user', 'approver'])
-                ->when($isUser, fn($query) => $query->where('user_id', $user->id))
+            // Get recent work with minimal relationships
+            $recentWork = (clone $baseQuery)
+                ->with(['task:id,name,order_id', 'task.order:id,order_summary', 'user:id,full_name'])
+                ->select('id', 'task_id', 'user_id', 'order_id', 'work_date', 'work_description', 'status', 'created_at')
                 ->latest('work_date')
                 ->limit(5)
                 ->get();
@@ -83,12 +78,12 @@ class DailyWorkController extends Controller
         $user = auth()->user();
         $filters = [];
 
-        // Role-based filtering
-        if ($user->hasRole('User')) {
-            // Users can only see their own work
+        // Permission-based filtering
+        if (!$user->isSuperAdmin() && !$user->hasPermission('daily_work.view_all_entries')) {
+            // Users without permission can only see their own work
             $filters['user_id'] = $user->id;
-        } elseif ($user->hasRole(['Supervisor', 'Admin'])) {
-            // Supervisors and Admins can filter by user
+        } elseif ($user->hasPermission('daily_work.filter_by_user')) {
+            // Users with permission can filter by user
             if ($request->filled('user_id')) {
                 $filters['user_id'] = $request->user_id;
             }
@@ -110,11 +105,11 @@ class DailyWorkController extends Controller
 
         $dailyWorks = $this->dailyWorkService->getDailyWorks($filters);
         $availableTasks = $this->taskService->getAvailableTasksForUser(
-            $user->hasRole('User') ? $user->id : null
+            (!$user->isSuperAdmin() && !$user->hasPermission('daily_work.view_all_tasks')) ? $user->id : null
         );
-        $summary = $this->dailyWorkService->getDailyWorksSummary($filters);
-
-        return view('daily_work.daily_works.index', compact('dailyWorks', 'availableTasks', 'summary'));
+        // Summary removed to avoid duplicate queries - can be added back if needed with proper caching
+        
+        return view('daily_work.daily_works.index', compact('dailyWorks', 'availableTasks'));
     }
 
     /**
@@ -128,8 +123,23 @@ class DailyWorkController extends Controller
         $availableTasks = $this->taskService->getAvailableTasksForUser(
             $user->hasRole('User') ? $user->id : null
         );
+        
+        // Get orders from order_master table with limited columns
+        $orders = \Cache::remember('daily_work_orders', 300, function() {
+            return \DB::table('order_master')
+                ->select('id', 'style_number_name', 'po_number')
+                ->where(function($q) {
+                    $q->where('style_number_name', '!=', '')
+                      ->whereNotNull('style_number_name')
+                      ->orWhere('po_number', '!=', '')
+                      ->whereNotNull('po_number');
+                })
+                ->orderBy('style_number_name')
+                ->limit(100)
+                ->get();
+        });
 
-        return view('daily_work.daily_works.create', compact('availableTasks'));
+        return view('daily_work.daily_works.create', compact('availableTasks', 'orders'));
     }
 
     /**
@@ -142,10 +152,8 @@ class DailyWorkController extends Controller
         try {
             $data = $request->validated();
             
-            // For regular users, force user_id to be themselves
-            if (auth()->user()->hasRole('User')) {
-                $data['user_id'] = auth()->id();
-            }
+            // Set default hours_spent as 0 (will be calculated when work is completed)
+            $data['hours_spent'] = 0;
 
             $dailyWork = $this->dailyWorkService->createDailyWork($data);
 
@@ -187,10 +195,25 @@ class DailyWorkController extends Controller
 
         $user = auth()->user();
         $availableTasks = $this->taskService->getAvailableTasksForUser(
-            $user->hasRole('User') ? $user->id : null
+            (!$user->isSuperAdmin() && !$user->hasPermission('daily_work.view_all_tasks')) ? $user->id : null
         );
+        
+        // Get orders from order_master table for editing with cache
+        $orders = \Cache::remember('daily_work_orders', 300, function() {
+            return \DB::table('order_master')
+                ->select('id', 'style_number_name', 'po_number')
+                ->where(function($q) {
+                    $q->where('style_number_name', '!=', '')
+                      ->whereNotNull('style_number_name')
+                      ->orWhere('po_number', '!=', '')
+                      ->whereNotNull('po_number');
+                })
+                ->orderBy('style_number_name')
+                ->limit(100)
+                ->get();
+        });
 
-        return view('daily_work.daily_works.edit', compact('dailyWork', 'availableTasks'));
+        return view('daily_work.daily_works.edit', compact('dailyWork', 'availableTasks', 'orders'));
     }
 
     /**
@@ -202,11 +225,6 @@ class DailyWorkController extends Controller
 
         try {
             $data = $request->validated();
-            
-            // For regular users, force user_id to be themselves
-            if (auth()->user()->hasRole('User')) {
-                $data['user_id'] = auth()->id();
-            }
 
             $this->dailyWorkService->updateDailyWork($dailyWork, $data);
 

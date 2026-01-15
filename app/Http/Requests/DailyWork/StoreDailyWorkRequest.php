@@ -16,6 +16,27 @@ class StoreDailyWorkRequest extends FormRequest
     }
 
     /**
+     * Prepare the data for validation.
+     */
+    protected function prepareForValidation(): void
+    {
+        // For normal users, set user_id to their own ID
+        // Super Admin and users with assign permission can select different users
+        if (!$this->has('user_id') || (!auth()->user()->isSuperAdmin() && !auth()->user()->hasPermission('daily_work.assign_users'))) {
+            $this->merge([
+                'user_id' => auth()->id()
+            ]);
+        }
+
+        // Map work_description to description for database compatibility
+        if ($this->has('work_description')) {
+            $this->merge([
+                'description' => $this->input('work_description')
+            ]);
+        }
+    }
+
+    /**
      * Get the validation rules that apply to the request.
      */
     public function rules(): array
@@ -45,13 +66,14 @@ class StoreDailyWorkRequest extends FormRequest
                     }
                 },
             ],
-            'hours_worked' => [
-                'required',
-                'numeric',
-                'min:0.5',
-                'max:12',
-            ],
             'work_description' => [
+                'required',
+                'string',
+                'min:10',
+                'max:1000',
+            ],
+            'description' => [
+                'sometimes',
                 'required',
                 'string',
                 'min:10',
@@ -59,7 +81,7 @@ class StoreDailyWorkRequest extends FormRequest
             ],
             'user_id' => [
                 'sometimes',
-                'required_if:' . auth()->user()->role . ',Supervisor,Admin',
+                'required',
                 'integer',
                 'exists:users,id',
             ],
@@ -78,13 +100,14 @@ class StoreDailyWorkRequest extends FormRequest
             'order_id.required' => 'Order selection is required.',
             'order_id.exists' => 'Selected order does not exist.',
             'task_id.exists' => 'Selected task does not exist.',
-            'hours_worked.required' => 'Hours worked is required.',
-            'hours_worked.min' => 'Hours worked must be at least 0.5 hours.',
-            'hours_worked.max' => 'Hours worked cannot exceed 12 hours per day.',
             'work_description.required' => 'Work description is required.',
             'work_description.min' => 'Work description must be at least 10 characters.',
             'work_description.max' => 'Work description cannot exceed 1000 characters.',
-            'user_id.required_if' => 'User selection is required for Supervisors and Admins.',
+            'description.required' => 'Work description is required.',
+            'description.min' => 'Work description must be at least 10 characters.',
+            'description.max' => 'Work description cannot exceed 1000 characters.',
+            'user_id.required' => 'User selection is required.',
+            'user_id.exists' => 'Selected user does not exist.',
         ];
     }
 
@@ -94,31 +117,23 @@ class StoreDailyWorkRequest extends FormRequest
     public function withValidator($validator): void
     {
         $validator->after(function ($validator) {
-            // Check if user already has work entry for this date
+            // Check if user already has work entry for this order and date
             $userId = $this->input('user_id') ?: auth()->id();
             $workDate = $this->input('work_date');
+            $orderId = $this->input('order_id');
             
             $existingWork = \App\Models\DailyWork\DailyWork::where('user_id', $userId)
                 ->where('work_date', $workDate)
+                ->where('order_id', $orderId)
                 ->exists();
 
             if ($existingWork) {
-                $validator->errors()->add('work_date', 'You already have a work entry for this date.');
+                $validator->errors()->add('order_id', 'You already have a work entry for this order on this date.');
             }
 
-            // Validate total hours for the day don't exceed 12
-            $totalHours = \App\Models\DailyWork\DailyWork::where('user_id', $userId)
-                ->where('work_date', $workDate)
-                ->sum('hours_worked');
-
-            $newHours = $this->input('hours_worked', 0);
-            
-            if (($totalHours + $newHours) > 12) {
-                $validator->errors()->add('hours_worked', 'Total hours for this day cannot exceed 12 hours.');
-            }
+            // Note: Hours validation removed as hours_worked field is no longer used
 
             // Validate order and task relationship
-            $orderId = $this->input('order_id');
             $taskId = $this->input('task_id');
             
             if ($orderId && $taskId) {
@@ -128,18 +143,5 @@ class StoreDailyWorkRequest extends FormRequest
                 }
             }
         });
-    }
-
-    /**
-     * Prepare the data for validation.
-     */
-    protected function prepareForValidation(): void
-    {
-        // If user is not Supervisor/Admin, set user_id to current user
-        if (!in_array(auth()->user()->role, ['Supervisor', 'Admin'])) {
-            $this->merge([
-                'user_id' => auth()->id(),
-            ]);
-        }
     }
 }

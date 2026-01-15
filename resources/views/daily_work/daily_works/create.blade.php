@@ -13,6 +13,20 @@
                 </div>
             </div>
             <div class="card-body">
+                @if (session('error'))
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        {{ session('error') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                @endif
+
+                @if (session('success'))
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        {{ session('success') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                @endif
+
                 <form action="{{ route('daily-work.daily-works.store') }}" method="POST">
                     @csrf
                     
@@ -30,16 +44,26 @@
                             @enderror
                         </div>
                         
-                        @if(auth()->user()->role !== 'User')
+                        @if(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('daily_work.assign_users'))
                             <div class="col-md-6">
                                 <label for="user_id" class="form-label">User <span class="text-danger">*</span></label>
                                 <select class="form-select @error('user_id') is-invalid @enderror" id="user_id" name="user_id">
                                     <option value="">Select User</option>
-                                    <!-- Users will be populated via AJAX or passed from controller -->
+                                    @foreach(\App\Models\User::where('is_active', 1)->orderBy('full_name')->get() as $user)
+                                        <option value="{{ $user->id }}" {{ old('user_id', auth()->id()) == $user->id ? 'selected' : '' }}>
+                                            {{ $user->full_name }} ({{ $user->emp_id }})
+                                        </option>
+                                    @endforeach
                                 </select>
                                 @error('user_id')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
+                            </div>
+                        @else
+                            <input type="hidden" name="user_id" value="{{ auth()->id() }}">
+                            <div class="col-md-6">
+                                <label class="form-label">User</label>
+                                <input type="text" class="form-control" value="{{ auth()->user()->full_name }} ({{ auth()->user()->emp_id }})" readonly>
                             </div>
                         @endif
                     </div>
@@ -49,7 +73,11 @@
                             <label for="order_id" class="form-label">Order <span class="text-danger">*</span></label>
                             <select class="form-select @error('order_id') is-invalid @enderror" id="order_id" name="order_id">
                                 <option value="">Select Order</option>
-                                <!-- Orders will be populated via AJAX -->
+                                @foreach($orders as $order)
+                                    <option value="{{ $order->id }}" {{ old('order_id') == $order->id ? 'selected' : '' }}>
+                                        {{ $order->style_number_name }}
+                                    </option>
+                                @endforeach
                             </select>
                             @error('order_id')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -65,23 +93,6 @@
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
-                    </div>
-                    
-                    <div class="mb-3">
-                        <label for="hours_worked" class="form-label">Hours Worked <span class="text-danger">*</span></label>
-                        <input type="number" 
-                               class="form-control @error('hours_worked') is-invalid @enderror" 
-                               id="hours_worked" 
-                               name="hours_worked" 
-                               value="{{ old('hours_worked') }}"
-                               min="0.5" 
-                               max="12" 
-                               step="0.5"
-                               placeholder="e.g., 8.5">
-                        @error('hours_worked')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                        <div class="form-text">Enter hours in decimal format (e.g., 8.5 for 8 hours 30 minutes)</div>
                     </div>
                     
                     <div class="mb-3">
@@ -115,9 +126,6 @@
 @push('scripts')
 <script>
 $(document).ready(function() {
-    // Load orders on page load
-    loadOrders();
-    
     // Load tasks when order is selected
     $('#order_id').on('change', function() {
         const orderId = $(this).val();
@@ -128,13 +136,17 @@ $(document).ready(function() {
         }
     });
     
-    // Validate hours input
-    $('#hours_worked').on('input', function() {
-        const value = parseFloat($(this).val());
-        if (value < 0.5) {
-            $(this).val(0.5);
-        } else if (value > 12) {
-            $(this).val(12);
+    // Trigger task loading if order is already selected (for old input)
+    const initialOrderId = $('#order_id').val();
+    if (initialOrderId) {
+        loadTasksForOrder(initialOrderId);
+    }
+    
+    // Auto-validation for work description length
+    $('#work_description').on('input', function() {
+        const value = $(this).val();
+        if (value.length >= 10) {
+            $(this).removeClass('is-invalid');
         }
     });
     
@@ -146,31 +158,19 @@ $(document).ready(function() {
 });
 
 function loadOrders() {
-    $.ajax({
-        url: '/api/orders/active',
-        method: 'GET',
-        headers: {
-            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-        },
-        success: function(response) {
-            let options = '<option value="">Select Order</option>';
-            response.orders.forEach(function(order) {
-                options += `<option value="${order.id}">${order.name}</option>`;
-            });
-            $('#order_id').html(options);
-        },
-        error: function() {
-            $('#order_id').html('<option value="">Error loading orders</option>');
-        }
-    });
+    // Orders are already loaded from backend, no need for AJAX
+    console.log('Orders loaded from backend');
 }
 
 function loadTasksForOrder(orderId) {
     $('#task_id').html('<option value="">Loading tasks...</option>').prop('disabled', true);
     
     $.ajax({
-        url: `/daily-work/tasks/order/${orderId}`,
+        url: "{{ route('daily-work.tasks.for-order') }}",
         method: 'GET',
+        data: {
+            order_id: orderId
+        },
         headers: {
             'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
         },
@@ -192,7 +192,7 @@ function loadTasksForOrder(orderId) {
 // Form validation before submit
 $('form').on('submit', function(e) {
     let isValid = true;
-    const requiredFields = ['work_date', 'order_id', 'hours_worked', 'work_description'];
+    const requiredFields = ['work_date', 'order_id', 'work_description'];
     
     requiredFields.forEach(function(fieldName) {
         const field = $(`[name="${fieldName}"]`);

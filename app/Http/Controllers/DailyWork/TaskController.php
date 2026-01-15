@@ -214,7 +214,7 @@ class TaskController extends Controller
             'order_id' => 'required|integer|exists:order_master,id'
         ]);
 
-        $tasks = $this->taskService->getTasksForOrder($request->order_id);
+        $tasks = $this->taskService->getTasksForOrder($request->input('order_id'));
 
         return response()->json([
             'tasks' => $tasks->map(function ($task) {

@@ -46,7 +46,7 @@ Route::group([
         Route::post('{task}/unassign', [TaskController::class, 'unassign'])->name('unassign');
         
         // Task Data APIs
-        Route::get('order/{orderId}', [TaskController::class, 'getTasksForOrder'])->name('for-order');
+        Route::get('for-order', [TaskController::class, 'getTasksForOrder'])->name('for-order');
         Route::get('available-for-user', [TaskController::class, 'getAvailableTasksForUser'])->name('available-for-user');
     });
     
