@@ -36,8 +36,11 @@
 
     </div>
 
+
     @include('nchat.nchat-global')
 
+
+    <div class="global-preloader"><div class="loader"></div></div>
     <script>
         window.authUserId = @json(auth()->id());
         window.chatJsonListUrl = '{{route('nchat.json.chat.list')}}';

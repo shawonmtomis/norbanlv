@@ -25,6 +25,8 @@ function initNChat()
         selectedChatContactIds = [];
         $('#newChatList').empty();
         $('#newChatUserListForAddToGroup').empty();
+        $('#forwardMessageChatList').empty();
+        $('#forwardMessageUserList').empty();
         $('.nchat-name-form-error').text('');
         $selectedUsersBox.text('');
         $addUserConfirmBtn.prop('disabled', true);
@@ -114,7 +116,7 @@ function initNChat()
         $('#confirmNewChatBtnError').text('');
 
         let url = $(this).data('url');
-
+        $('.global-preloader').addClass('show');
         try {
             let newChatName = null;
             if (selectedChatUserIds.length > 1) {
@@ -169,11 +171,12 @@ function initNChat()
             scrollToBottom();
             // ======== Recall / Establish ===============
             // initNChat();
+            $('.global-preloader').removeClass('show');
         } catch (error) {
             $('#confirmNewChatBtnError').html(
                 `<i class="ti-alert text-danger"></i> ${error.message}`
             );
-            console.error('ERROR:', error);
+            $('.global-preloader').removeClass('show');
         }
     });
 
@@ -614,7 +617,7 @@ initNChat();
 
 function moveChatContactItem($chatId, $direction = 'top') {
     let movetoChatItem = $('.nchat-contact-item[data-chat-id="'+$chatId+'"]');
-    console.log('here'+ $direction + '--' + movetoChatItem);
+    // console.log('here'+ $direction + '--' + movetoChatItem);
     if (movetoChatItem.index() > 0) {
         movetoChatItem.addClass('fade-in');
         if ($direction === 'bottom') {
@@ -1334,6 +1337,8 @@ $(document).on('click', '.replied-attachment-item', function (e) {
 // ============== Filter Chat, User, Group ========
 $(document).on('input', '.nchat-contact-filter', function () {
     const value = $(this).val().toLowerCase().trim();
+    $('.chat-filter-btn').removeClass('active');
+    $('.chat-filter-btn[data-target-filter="all"]').addClass('active');
     $('.nchat-contact-item').each(function () {
         const text = $(this).find('.nchat-contact-name').text().toLowerCase();
         // split text into words
@@ -1353,26 +1358,28 @@ $(document).on('click', '.chat-filter-btn', function (e) {
     if (target.toLowerCase() == 'all') {
         $('.nchat-contact-list').find('.nchat-contact-item').show();
     }
+    console.log(target);
     if (target.toLowerCase() == 'group') {
         $('.nchat-contact-list').find('.nchat-contact-item:not(.group)').hide();
+        $('.nchat-contact-list').find('.nchat-contact-item.group').show();
     }
 });
 
 
-$(document).on('input', '.nchat-user-filter', function () {
-    const targetItems = $(this).data('target');
-    const contentSelector = $(this).data('filterable-content');
-    const value = $(this).val().toLowerCase().trim();
-
-    $(targetItems).find(contentSelector).each(function () {
-        const text = $(this).text().toLowerCase();
-        // split text into words
-        const words = text.split(/\s+/);
-        // match if ANY word contains value
-        const match = words.some(word => word.includes(value));
-        $(this).toggle(match);
-    });
-});
+// $(document).on('input', '.nchat-user-filter', function () {
+//     const targetItems = $(this).data('target');
+//     const contentSelector = $(this).data('filterable-content');
+//     const value = $(this).val().toLowerCase().trim();
+//
+//     $(targetItems).find(contentSelector).each(function () {
+//         const text = $(this).text().toLowerCase();
+//         // split text into words
+//         const words = text.split(/\s+/);
+//         // match if ANY word contains value
+//         const match = words.some(word => word.includes(value));
+//         $(this).toggle(match);
+//     });
+// });
 $(document).on('input blur paste', '.nchat-user-filter', function () {
     let self = $(this);
     const value = self.val().toLowerCase().trim();
@@ -1633,6 +1640,7 @@ $(document).on('change', '.nchat-new-contact-selector', function (e) {
 
 $(document).on('click', '#confirmForwardChatMessageUser', async function (e) {
     e.preventDefault();
+    $('.global-preloader').addClass('show');
     $('#forwardChatMessageUserError').text('');
     let url = $(this).data('url');
     let messageId = $(this).data('message-id');
@@ -1668,20 +1676,28 @@ $(document).on('click', '#confirmForwardChatMessageUser', async function (e) {
 
 
         responseView.forEach(function ($chat, $index) {
-            if (!$('.nchat-contact-list').find('.nchat-contact-item[data-chat-id="' + $chat.chat_id + '"]').length) {
-                let contactHtml = $($chat.chatContact);
-                $('.nchat-contact-item').removeClass('active');
-                contactHtml.addClass('active')
-                $('.nchat-contact-list').prepend(contactHtml);
-            }
-            // data.data.id
-            // if ($index == (parseInt(responseView.length) - 1)) {
-            //     if ($('.nchat-popup').length) {
-            //         openPopupChat($chat.id, $chat.chatHistory);
-            //     } else {
-            //         $('.nchat-body').html($chat.chatHistory);
-            //     }
-            // }
+            $('.nchat-contact-list').each(function () {
+                let $list = $(this);
+                if (!$list.find('.nchat-contact-item[data-chat-id="' + $chat.chat_id + '"]').length) {
+                    let contactHtml = $($chat.chatContact);
+                    $list.find('.nchat-contact-item').removeClass('active');
+                    contactHtml.addClass('active')
+                    $list.prepend(contactHtml);
+                }
+
+                if ($index == (parseInt(responseView.length) - 1)) {
+                    if ($('.nchat-popup').length) {
+                        openPopupChat($chat.id, $chat.chatHistory);
+                    } else {
+                        $('.nchat-body').html($chat.chatHistory);
+                    }
+                    $list.find('.nchat-contact-item').removeClass('active');
+                    let contact = $list.find('.nchat-contact-item[data-chat-id="'+$chat.chat_id+'"]');
+                    $(contact).addClass('active');
+                    $(contact).prependTo($list);
+                }
+            });
+
         });
 
         bootstrap.Modal.getOrCreateInstance(
@@ -1690,10 +1706,13 @@ $(document).on('click', '#confirmForwardChatMessageUser', async function (e) {
 
         window.refreshChatListThrottled();
         scrollToBottom();
+        $('.global-preloader').removeClass('show');
+
     } catch (error) {
         $('#forwardChatMessageUserError').html(
             `<i class="ti-alert text-danger"></i> ${error.message}`
         );
+        $('.global-preloader').removeClass('show');
     }
 });
 

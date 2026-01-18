@@ -35,8 +35,8 @@ body {
     color: #888888;
 }
 
-/* HTML: <div class="loader"></div> */
-.preloader {
+ /*========= Preloaded =============== */
+.preloader, .global-preloader {
     position: absolute;
     width: 100%;
     height: 100%;
@@ -52,6 +52,12 @@ body {
     z-index: 100;
 }
 
+.global-preloader {
+    position: fixed;
+    z-index: 2500;
+}
+
+.global-preloader:not(.show),
 .preloader:not(.show) {
     display: none;
 }

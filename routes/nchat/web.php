@@ -33,7 +33,7 @@ Route::middleware(['auth'])->prefix('nchat')->name('nchat.')->group(function () 
         Route::post('toggle-message-reaction/{message_id}', [NChatController::class, 'toggleMessageReaction'])->name('toggle.message.reaction');
         Route::get('toggle-pin/{chat_id}', [NChatController::class, 'toggleChatPin'])->name('toggle.pin');
         Route::get('toggle-message-pin/{message_id}', [NChatController::class, 'toggleMessagePin'])->name('toggle.message.pin');
-        Route::get('/user-for-forward-message', [NChatController::class, 'userForForwardMessage'])->name('users.for.forward.message');
+        Route::get('/user-for-forward-message/{message_id}', [NChatController::class, 'userForForwardMessage'])->name('users.for.forward.message');
         Route::post('forward-message', [NChatController::class, 'forwardMessage'])->name('forward.message');
     });
     Route::get('read/{chat_id}', [NChatController::class, 'readChat'])->name('read');

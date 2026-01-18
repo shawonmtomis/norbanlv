@@ -38,7 +38,7 @@
             @if($message->replyToMessage)
                 <a href="#" data-reply-to-message-id="{{$message->reply_to_message_id}}" class="reply-to-message-content-text">
                     <div class="fw-bold fs-6 text-primary">{{$message->replyToMessage->user->full_name}}</div>
-                    @if(!empty($message->replyToMessage->message))
+                    @if($message->replyToMessage && !empty($message->replyToMessage->message))
                         {!! nl2br($message->replyToMessage->message) !!}
                     @else
 
@@ -79,7 +79,7 @@
                 @endforeach
             </div>
             <div class="d-flex flex-wrap gap-2 align-items-center">
-                <time class="nchat-message-time">{{\Illuminate\Support\Carbon::parse($message->created_at)->format('H:i A')}}</time>
+                <time class="nchat-message-time">{{\Illuminate\Support\Carbon::parse($message->created_at)->format('d M h:i A')}}</time>
                 @if($message->user_id == auth()->user()->id)
                     @if($messageChat->is_group)
                         <a href="javascript:void(0)" data-url="{{route('nchat.message.read.by', [$message->id])}}" class="nchat-message-read-status check-read-by"><i class="bi bi-check-all"></i></a>
@@ -114,7 +114,7 @@
                     <a href="javascript:void(0)" data-url="{{route('nchat.delete.message', $message->id)}}" data-expire-at="{{\Carbon\Carbon::parse($message->created_at)->addMinute(10)->toIso8601String()}}" data-countdown class="dropdown-item px-2 delete-message auto-expire"><i class="bi bi-trash text-primary fs-4 me-1"></i> Delete</a>
                 @endif
                 <a href="javascript:void(0)" data-message-id="{{$message->id}}" class="dropdown-item px-2 reply-message"><i class="bi bi-reply text-primary fs-4 me-1"></i> Reply</a>
-                <a href="javascript:void(0)" data-message-id="{{$message->id}}"  data-url="{{route('nchat.users.for.forward.message')}}"  class="dropdown-item px-2 forward-message"><i class="bi bi-arrow-90deg-right text-primary fs-4 me-1"></i> Forward to</a>
+                <a href="javascript:void(0)" data-message-id="{{$message->id}}"  data-url="{{route('nchat.users.for.forward.message', [$message->id])}}"  class="dropdown-item px-2 forward-message"><i class="bi bi-arrow-90deg-right text-primary fs-4 me-1"></i> Forward to</a>
                 @if($message->pinedMessage)
                     <a href="javascript:void(0)" data-url="{{route('nchat.toggle.message.pin', $message->id)}}" data-message-id="{{$message->id}}" class="dropdown-item px-2 toggle-message-pin pined">Unpin message</a>
                 @else

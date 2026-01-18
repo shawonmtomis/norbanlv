@@ -156,7 +156,7 @@ class NChatController extends Controller
 
     public function openChat(Request $request, $chatId)
     {
-        $chat = Chat::with(['users', 'users.user.department', 'users.user.designation', 'messages', 'unreadMessages'])->where('id', $chatId)->whereHas('users', function ($user) {
+        $chat = Chat::with(['users', 'users.user.department', 'users.user.designation', 'messages.attachments', 'messages.reactions', 'messages.readUsers', 'messages.replyToMessage', 'messages.forwardedFrom', 'unreadMessages'])->where('id', $chatId)->whereHas('users', function ($user) {
             $user->where('user_id', auth()->user()->id);
         })->first();
 
@@ -381,13 +381,32 @@ class NChatController extends Controller
         ]);
     }
 
-    public function userForForwardMessage(Request $request, ChatService $chatService)
+    public function userForForwardMessage(Request $request, $messageId, ChatService $chatService)
     {
+        $message = ChatMessage::where('id', $messageId)
+            ->whereHas('chat', function ($chat) {
+                $chat->whereHas('users', function ($chatUser) {
+                    $chatUser->where('user_id', auth()->id());
+                });
+            })
+            ->with('chat')
+            ->first();
+        if (!$message) {
+            abort(404, 'Message not found or something went wrong');
+        }
+
+        $currentChat = $message->chat;
+
         $users = $chatService->userListForChat($request);
+        if (!$currentChat->is_group) {
+            $rejectableUserIds = $currentChat->users->pluck('user_id')->toArray();
+            $users = $users->whereNotIn('id', $rejectableUserIds)->values();
+        }
         $userList = view('nchat.component.nchat-new-user-list', compact('users'))->render();
 
         $existingChatList = $chatService->chatList();
-        $chatList = view('nchat.component.nchat-contact-list', ['chats' => $existingChatList, 'allowCheckBoxSelector' => true])->render();
+        $existingChatList = $existingChatList->reject(fn ($chat) => $chat->id === $currentChat->id)->values();
+        $chatList = view('nchat.component.message-forward-contact-list', ['chats' => $existingChatList])->render();
 
         return response()->json([
             'status' => 'success',

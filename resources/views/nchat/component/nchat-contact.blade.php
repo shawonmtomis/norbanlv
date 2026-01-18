@@ -31,13 +31,6 @@
                         </div>
                     </div>
                 </div>
-                @if(isset($allowCheckBoxSelector) && $allowCheckBoxSelector)
-                    <label class="nchat-overlay-element d-flex justify-content-end align-items-center pe-2">
-                        <input type="checkbox" name="existing_contact_chat_input" value="{{$chat->id}}" class="nchat-new-contact-selector">
-                    </label>
-                @else
-                    <a href="javascript:void(0)" data-url="{{route('nchat.open', [$chat->id])}}" data-chat-id="{{$chat->id}}" class="nchat-opener nchat-overlay-element"></a>
-                @endif
             @else
                 <div class="nchat-contact">
                     <div class="nchat-avatar-group">
@@ -67,16 +60,9 @@
 
                     </div>
                 </div>
-                @if(isset($allowCheckBoxSelector) && $allowCheckBoxSelector)
-                    <label class="nchat-overlay-element d-flex justify-content-end align-items-center pe-2">
-                        <input type="checkbox" name="existing_contact_chat_input" value="{{$chat->id}}" class="nchat-new-contact-selector">
-                    </label>
-                @else
-                    <a href="javascript:void(0)" data-url="{{route('nchat.open', [$chat->id])}}" data-chat-id="{{$chat->id}}" class="nchat-opener nchat-overlay-element"></a>
-                @endif
-           @endif
-
-           <a href="javascript:void(0)" data-url="{{route('nchat.toggle.pin', [$chat->id])}}" title="{{$chat->is_pined ? 'Pined' : 'Set pin'}}" class="nchat-contact-overlay-btn toggle-chat-pin"><i class="bi bi-pin"></i></a>
+            @endif
+            <a href="javascript:void(0)" data-url="{{route('nchat.open', [$chat->id])}}" data-chat-id="{{$chat->id}}" class="nchat-opener nchat-overlay-element"></a>
+            <a href="javascript:void(0)" data-url="{{route('nchat.toggle.pin', [$chat->id])}}" title="{{$chat->is_pined ? 'Pined' : 'Set pin'}}" class="nchat-contact-overlay-btn toggle-chat-pin"><i class="bi bi-pin"></i></a>
         </div>
     </li>
 @endif
