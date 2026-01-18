@@ -17,7 +17,14 @@ class DailyWorkService
      */
     public function getDailyWorks(array $filters = []): LengthAwarePaginator
     {
-        $query = DailyWork::with(['task.order', 'user', 'approver'])
+        $query = DailyWork::with([
+            'task:id,name,order_id,status', 
+            'task.order:id,style_number_name,po_number', 
+            'order:id,style_number_name,po_number',
+            'user:id,full_name,name', 
+            'approver:id,full_name,name'
+        ])
+            ->select('id', 'task_id', 'user_id', 'order_id', 'work_date', 'work_description', 'hours_spent', 'status', 'remarks', 'rejection_reason', 'approved_by', 'approved_at', 'created_at')
             ->orderByDesc('work_date')
             ->orderByDesc('created_at');
 
@@ -122,20 +129,22 @@ class DailyWorkService
      */
     private function validateDailyWorkRules(array $data, ?int $excludeId = null): void
     {
-        // Get task
-        $task = Task::find($data['task_id']);
-        if (!$task) {
-            throw new \Exception('Task not found.');
+        // If task_id is provided, validate task
+        if (!empty($data['task_id'])) {
+            $task = Task::find($data['task_id']);
+            if (!$task) {
+                throw new \Exception('Task not found.');
+            }
+
+            // Check if task allows new work
+            if (!$task->allowsNewWork()) {
+                throw new \Exception('This task does not allow new work entries.');
+            }
         }
 
-        // Check if task allows new work
-        if (!$task->allowsNewWork()) {
-            throw new \Exception('This task does not allow new work entries.');
-        }
-
-        // Check for duplicate entry
-        $query = DailyWork::where('task_id', $data['task_id'])
-            ->where('user_id', $data['user_id'])
+        // Check for duplicate entry (based on user, order and work date)
+        $query = DailyWork::where('user_id', $data['user_id'])
+            ->where('order_id', $data['order_id'])
             ->where('work_date', $data['work_date']);
 
         if ($excludeId) {
@@ -143,7 +152,7 @@ class DailyWorkService
         }
 
         if ($query->exists()) {
-            throw new \Exception('A work entry already exists for this task on this date.');
+            throw new \Exception('A work entry already exists for this order on this date.');
         }
 
         // Validate work date (no future dates)
@@ -152,9 +161,9 @@ class DailyWorkService
             throw new \Exception('Work date cannot be in the future.');
         }
 
-        // Validate hours spent
-        if ($data['hours_spent'] <= 0 || $data['hours_spent'] > 24) {
-            throw new \Exception('Hours spent must be between 0.1 and 24 hours.');
+        // Validate hours spent (allow 0 for initial entries, will be updated later)
+        if (isset($data['hours_spent']) && ($data['hours_spent'] < 0 || $data['hours_spent'] > 24)) {
+            throw new \Exception('Hours spent must be between 0 and 24 hours.');
         }
     }
 

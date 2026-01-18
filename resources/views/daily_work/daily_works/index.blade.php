@@ -61,44 +61,6 @@
     </div>
 </div>
 
-<!-- Summary -->
-@if($summary)
-<div class="row mb-4">
-    <div class="col-md-3">
-        <div class="card bg-light">
-            <div class="card-body">
-                <h6>Total Entries</h6>
-                <h4 class="text-primary">{{ $summary['total_entries'] }}</h4>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card bg-light">
-            <div class="card-body">
-                <h6>Total Hours</h6>
-                <h4 class="text-success">{{ $summary['total_hours'] }}</h4>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card bg-light">
-            <div class="card-body">
-                <h6>Approved</h6>
-                <h4 class="text-info">{{ $summary['approved_entries'] }}</h4>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card bg-light">
-            <div class="card-body">
-                <h6>Approval Rate</h6>
-                <h4 class="text-warning">{{ $summary['approval_rate'] }}%</h4>
-            </div>
-        </div>
-    </div>
-</div>
-@endif
-
 <!-- Bulk Actions (for Supervisors/Admins) -->
 @if(auth()->user()->role !== 'User')
 <div class="card mb-4" id="bulkActionsCard" style="display: none;">
@@ -146,10 +108,10 @@
                                 </td>
                             @endif
                             <td>{{ $work->work_date }}</td>
-                            <td>{{ $work->user->name }}</td>
+                            <td>{{ $work->user->full_name ?? $work->user->name }}</td>
                             <td>
                                 @if($work->order)
-                                    {{ $work->order->style_number_name ?? 'Order #' . $work->order->id }}
+                                    {{ $work->order->style_number_name ?? $work->order->po_number ?? 'Order #' . $work->order->id }}
                                 @else
                                     <span class="text-muted">N/A</span>
                                 @endif
@@ -161,7 +123,7 @@
                                     <span class="text-muted">No Task</span>
                                 @endif
                             </td>
-                            <td>{{ $work->hours_worked }}h</td>
+                            <td>{{ $work->hours_spent ?? 0 }}h</td>
                             <td>{{ Str::limit($work->work_description, 50) }}</td>
                             <td>
                                 <span class="badge bg-{{ $work->status === 'approved' ? 'success' : ($work->status === 'rejected' ? 'danger' : 'warning') }}">

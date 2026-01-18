@@ -127,7 +127,8 @@ class TaskService
     {
         $query = Task::forActiveOrders()
             ->where('status', '!=', 'completed')
-            ->with(['order', 'assignedTo'])
+            ->with(['order:id,order_summary', 'assignedTo:id,full_name'])
+            ->select('id', 'name', 'status', 'order_id', 'assigned_to', 'created_at')
             ->orderBy('name');
 
         // If user specified, filter by assigned tasks or unassigned tasks

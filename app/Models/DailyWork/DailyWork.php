@@ -17,6 +17,7 @@ class DailyWork extends Model
 
     protected $fillable = [
         'task_id',
+        'order_id',
         'user_id', 
         'work_date',
         'description',
@@ -97,6 +98,14 @@ class DailyWork extends Model
     public function approvedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'approved_by');
+    }
+    
+    /**
+     * Get the order this work belongs to
+     */
+    public function order(): BelongsTo
+    {
+        return $this->belongsTo(\App\Models\OrderMaster::class, 'order_id');
     }
 
     /**
