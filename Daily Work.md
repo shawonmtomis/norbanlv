@@ -309,7 +309,6 @@ app/
 
 
 routes/
-    ├── daily_work_web.php
     └── daily_work.php
 
 
