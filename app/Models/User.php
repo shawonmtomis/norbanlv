@@ -173,12 +173,4 @@ class User extends Authenticatable
         return $this->last_activity_at !== null
             && $this->last_activity_at->gt($onlineThreshold);
     }
-
-    /**
-     * Get daily works for this user
-     */
-    public function dailyWorks()
-    {
-        return $this->hasMany(\App\Models\DailyWork\DailyWork::class);
-    }
 }

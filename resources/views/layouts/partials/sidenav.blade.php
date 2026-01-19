@@ -265,60 +265,6 @@
                 </div>
             </li>
 
-            <!-- Daily Work Management -->
-            <li class="side-nav-item">
-                <a data-bs-toggle="collapse" href="#sidebarDailyWork" aria-expanded="false" aria-controls="sidebarDailyWork" class="side-nav-link">
-                    <span class="menu-icon"><i class="ti ti-calendar-check"></i></span>
-                    <span class="menu-text">Daily Work</span>
-                    <span class="menu-arrow"></span>
-                </a>
-                <div class="collapse" id="sidebarDailyWork">
-                    <ul class="sub-menu">
-                        <!-- Dashboard -->
-                        <li class="side-nav-item">
-                            <a href="{{ route('daily-work.dashboard') }}" class="side-nav-link">
-                                <span class="menu-icon"><i class="ti ti-dashboard"></i></span>
-                                <span class="menu-text">Dashboard</span>
-                            </a>
-                        </li>
-
-                        <!-- Daily Work Entries -->
-                        <li class="side-nav-item">
-                            <a href="{{ route('daily-work.daily-works.index') }}" class="side-nav-link">
-                                <span class="menu-icon"><i class="ti ti-calendar-event"></i></span>
-                                <span class="menu-text">Daily Work Entries</span>
-                            </a>
-                        </li>
-
-                        <!-- Tasks Management -->
-                        <li class="side-nav-item">
-                            <a href="{{ route('daily-work.tasks.index') }}" class="side-nav-link">
-                                <span class="menu-icon"><i class="ti ti-list-check"></i></span>
-                                <span class="menu-text">Tasks Management</span>
-                            </a>
-                        </li>
-
-                        <!-- Performance Reviews -->
-                        <li class="side-nav-item">
-                            <a href="{{ route('daily-work.performance-reviews.index') }}" class="side-nav-link">
-                                <span class="menu-icon"><i class="ti ti-chart-line"></i></span>
-                                <span class="menu-text">Performance Reviews</span>
-                            </a>
-                        </li>
-
-                        @if(auth()->user()->role !== 'User')
-                        <!-- Reports (Only for Supervisors/Admins) -->
-                        <li class="side-nav-item">
-                            <a href="{{ route('daily-work.reports.index') }}" class="side-nav-link">
-                                <span class="menu-icon"><i class="ti ti-chart-bar"></i></span>
-                                <span class="menu-text">Reports & Analytics</span>
-                            </a>
-                        </li>
-                        @endif
-                    </ul>
-                </div>
-            </li>
-
             <!-- Vehicle Management -->
             <li class="side-nav-item">
                 <a data-bs-toggle="collapse" href="#sidebarVehicleManagement" aria-expanded="false" aria-controls="sidebarVehicleManagement" class="side-nav-link">
@@ -562,24 +508,75 @@
                 </div>
             </li>
 
-            <!-- Chat links -->
+            <!-- Daily Work Module -->
             <li class="side-nav-item">
-                <a data-bs-toggle="collapse" href="#sidebarChat" aria-expanded="false" aria-controls="sidebarChat" class="side-nav-link">
-                    <span class="menu-icon"><i class="ti ti-message-circle"></i></span>
-                    <span class="menu-text" data-lang="official chat">Official Chat</span>
+                <a data-bs-toggle="collapse" href="#sidebarDailyWork" aria-expanded="false" aria-controls="sidebarDailyWork" class="side-nav-link">
+                    <span class="menu-icon"><i class="ti ti-clipboard-check"></i></span>
+                    <span class="menu-text">Daily Work</span>
                     <span class="menu-arrow"></span>
                 </a>
-
-                <div class="collapse" id="sidebarChat">
+                <div class="collapse" id="sidebarDailyWork">
                     <ul class="sub-menu">
+                        <!-- My Work -->
+                        @can('viewAny', App\Models\DailyWork::class)
                         <li class="side-nav-item">
-                            <a href="{{ route('nchat.index') }}" class="side-nav-link">
-                                <span class="menu-icon"><i class="ti ti-message-circle"></i></span>
-                                <span class="menu-text" data-lang="chat-app"> Chat</span>
+                            <a href="{{ route('daily-work.index') }}" class="side-nav-link">
+                                <span class="menu-icon"><i class="ti ti-list"></i></span>
+                                <span class="menu-text">My Work</span>
                             </a>
                         </li>
+                        @endcan
+
+                        <!-- Team Work -->
+                        @can('viewTeam', App\Models\DailyWork::class)
+                        <li class="side-nav-item">
+                            <a href="{{ route('daily-work.team') }}" class="side-nav-link">
+                                <span class="menu-icon"><i class="ti ti-users"></i></span>
+                                <span class="menu-text">Team Work</span>
+                            </a>
+                        </li>
+                        @endcan
+
+                        <!-- Approve Work -->
+                        @can('approve', App\Models\DailyWork::class)
+                        <li class="side-nav-item">
+                            <a href="{{ route('daily-work.approvals') }}" class="side-nav-link">
+                                <span class="menu-icon"><i class="ti ti-check-circle"></i></span>
+                                <span class="menu-text">Approve Work</span>
+                            </a>
+                        </li>
+                        @endcan
+
+                        <!-- Reports -->
+                        @can('viewReports', App\Models\DailyWork::class)
+                        <li class="side-nav-item">
+                            <a data-bs-toggle="collapse" href="#dailyWorkReports" aria-expanded="false" aria-controls="dailyWorkReports" class="side-nav-link">
+                                <span class="menu-icon"><i class="ti ti-chart-bar"></i></span>
+                                <span class="menu-text">Reports</span>
+                                <span class="menu-arrow"></span>
+                            </a>
+                            <div class="collapse" id="dailyWorkReports">
+                                <ul class="sub-menu">
+                                    <li class="side-nav-item">
+                                        <a href="{{ route('daily-work.reports.index') }}" class="side-nav-link">
+                                            <span class="menu-icon"><i class="ti ti-report"></i></span>
+                                            <span class="menu-text">All Reports</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </li>
+                        @endcan
                     </ul>
                 </div>
+            </li>
+
+            <!-- Chat links -->
+            <li class="side-nav-item">
+                <a href="{{ route('nchat.index') }}" class="side-nav-link">
+                    <span class="menu-icon"><i class="ti ti-message-circle"></i></span>
+                    <span class="menu-text" data-lang="official chat">Official Chat</span>
+                </a>
             </li>
             <li class="side-nav-item">
                 <a data-bs-toggle="collapse" href="#sidebarEmail" aria-expanded="false" aria-controls="sidebarEmail" class="side-nav-link">

@@ -1,0 +1,1 @@
+$(document).on("change",".file-selector-input",function(){const e=this.files[0];if(!e)return;const t=$(this).closest(".file-preview-area"),i=t.find(".file-preview-area-image");i.length&&(i.attr("src",URL.createObjectURL(e)),t.addClass("uploaded"))});

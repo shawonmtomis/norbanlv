@@ -14,7 +14,6 @@ require base_path('routes/assets.php');
 
 require __DIR__.'/order_summary.php';
 require __DIR__.'/vehicle-management.php';
-require __DIR__.'/daily-work.php';
 
 // Broadcasting authentication routes
 Route::post('/broadcasting/auth', function(\Illuminate\Http\Request $request) {
@@ -249,6 +248,33 @@ Route::group(['prefix' => '/', 'middleware' => ['auth', 'updateLastActivity']], 
             Route::post('yarn-receipts/sync', [App\Http\Controllers\ImportExport\YarnReceiptController::class, 'syncFromErp'])->name('api.yarn-receipts.sync');
             Route::post('export-bills/sync', [App\Http\Controllers\ImportExport\ExportBillController::class, 'syncFromErp'])->name('api.export-bills.sync');
             Route::get('btb-lc-balance', [App\Http\Controllers\ImportExport\YarnReceiptController::class, 'getBtbLcBalance'])->name('api.btb-lc-balance');
+        });
+    });
+
+    // Daily Work Module Routes
+    Route::prefix('daily-work')->name('daily-work.')->group(function () {
+        Route::get('/', [App\Http\Controllers\DailyWorkController::class, 'index'])->name('index');
+        Route::post('/', [App\Http\Controllers\DailyWorkController::class, 'store'])->name('store');
+        Route::get('/{dailyWork}/show', [App\Http\Controllers\DailyWorkController::class, 'show'])->name('show');
+        Route::put('/{dailyWork}', [App\Http\Controllers\DailyWorkController::class, 'update'])->name('update');
+        Route::delete('/{dailyWork}', [App\Http\Controllers\DailyWorkController::class, 'destroy'])->name('destroy');
+        
+        // Work Actions
+        Route::post('/{dailyWork}/finish', [App\Http\Controllers\DailyWorkController::class, 'finish'])->name('finish');
+        Route::post('/{dailyWork}/approve', [App\Http\Controllers\DailyWorkController::class, 'approve'])->name('approve');
+        Route::post('/{dailyWork}/reject', [App\Http\Controllers\DailyWorkController::class, 'reject'])->name('reject');
+        
+        // Team and Approvals
+        Route::get('/team/works', [App\Http\Controllers\DailyWorkController::class, 'team'])->name('team');
+        Route::get('/approvals/pending', [App\Http\Controllers\DailyWorkController::class, 'approvals'])->name('approvals');
+        
+        // Reports
+        Route::prefix('reports')->name('reports.')->group(function () {
+            Route::get('/', [App\Http\Controllers\DailyWorkController::class, 'reports'])->name('index');
+            Route::get('/daily', [App\Http\Controllers\DailyWorkController::class, 'dailyReport'])->name('daily');
+            Route::get('/monthly', [App\Http\Controllers\DailyWorkController::class, 'monthlyReport'])->name('monthly');
+            Route::get('/user', [App\Http\Controllers\DailyWorkController::class, 'userReport'])->name('user');
+            Route::get('/order', [App\Http\Controllers\DailyWorkController::class, 'orderReport'])->name('order');
         });
     });
 

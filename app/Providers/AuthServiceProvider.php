@@ -17,11 +17,7 @@ class AuthServiceProvider extends ServiceProvider
         \App\Models\Requisitions\KnitYarnRequisition::class => \App\Policies\KnitWovenRequisitionPolicy::class,
         \App\Models\Requisitions\WovenFabricRequisition::class => \App\Policies\KnitWovenRequisitionPolicy::class,
         \App\Models\RequisitionPivot::class => \App\Policies\RequisitionPivotPolicy::class,
-        
-        // Daily Work Module Policies
-        \App\Models\DailyWork\DailyWork::class => \App\Policies\DailyWork\DailyWorkPolicy::class,
-        \App\Models\DailyWork\Task::class => \App\Policies\DailyWork\TaskPolicy::class,
-        \App\Models\DailyWork\PerformanceReview::class => \App\Policies\DailyWork\PerformanceReviewPolicy::class,
+        \App\Models\DailyWork::class => \App\Policies\DailyWorkPolicy::class,
     ];
 
     /**

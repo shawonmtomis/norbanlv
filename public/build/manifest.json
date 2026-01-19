@@ -3,12 +3,12 @@
     "file": "assets/_commonjsHelpers-D6-XlEtG.js",
     "name": "_commonjsHelpers"
   },
-  "_app-BSMl9VWe.js": {
-    "file": "assets/app-BSMl9VWe.js",
+  "_app-DyOWKIVz.js": {
+    "file": "assets/app-DyOWKIVz.js",
     "name": "app",
     "imports": [
       "_jquery-NjmgXMI-.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_moment-zH0z38ay.js",
       "_sweetalert2.esm.all-B3GDCxSY.js"
     ]
@@ -44,8 +44,8 @@
       "_jquery-BQXThELV.js"
     ]
   },
-  "_lucide-BXIcWj0F.js": {
-    "file": "assets/lucide-BXIcWj0F.js",
+  "_lucide-DK8KYXWP.js": {
+    "file": "assets/lucide-DK8KYXWP.js",
     "name": "lucide",
     "imports": [
       "__commonjsHelpers-D6-XlEtG.js",
@@ -350,13 +350,17 @@
     "src": "node_modules/summernote/dist/summernote-bs5.min.css",
     "isEntry": true
   },
+  "public/css/chat-bg.png": {
+    "file": "assets/chat-bg-CEryDM7A.png",
+    "src": "public/css/chat-bg.png"
+  },
   "public/css/global.css": {
-    "file": "assets/global-BfexuuE-.css",
+    "file": "assets/global-nes9ss1E.css",
     "src": "public/css/global.css",
     "isEntry": true
   },
   "public/css/nchat.css": {
-    "file": "assets/nchat-CVKBlnGd.css",
+    "file": "assets/nchat-h28gD9Rc.css",
     "src": "public/css/nchat.css",
     "isEntry": true
   },
@@ -380,8 +384,14 @@
     "file": "assets/user-bg-pattern-DwJl0Sab.svg",
     "src": "public/images/user-bg-pattern.svg"
   },
+  "public/js/global.js": {
+    "file": "assets/global-B7sbhrAY.js",
+    "name": "global",
+    "src": "public/js/global.js",
+    "isEntry": true
+  },
   "public/js/pages/nchat.js": {
-    "file": "assets/nchat-BBo1a5NL.js",
+    "file": "assets/nchat-JBDxEkhA.js",
     "name": "nchat",
     "src": "public/js/pages/nchat.js",
     "isEntry": true,
@@ -411,14 +421,41 @@
     "src": "public/plugins/select2/select2.min.js",
     "isEntry": true
   },
+  "public/plugins/summernote/font/summernote.eot": {
+    "file": "assets/summernote-jt9apK1s.eot",
+    "src": "node_modules/summernote/dist/font/summernote.eot"
+  },
+  "public/plugins/summernote/font/summernote.ttf": {
+    "file": "assets/summernote-BDPkqvsB.ttf",
+    "src": "node_modules/summernote/dist/font/summernote.ttf"
+  },
+  "public/plugins/summernote/font/summernote.woff": {
+    "file": "assets/summernote-MGhHcnpK.woff",
+    "src": "node_modules/summernote/dist/font/summernote.woff"
+  },
+  "public/plugins/summernote/font/summernote.woff2": {
+    "file": "assets/summernote-tk6LuLER.woff2",
+    "src": "node_modules/summernote/dist/font/summernote.woff2"
+  },
+  "public/plugins/summernote/summernote-lite.css": {
+    "file": "assets/summernote-lite-BUDrBCoC.css",
+    "src": "public/plugins/summernote/summernote-lite.css",
+    "isEntry": true
+  },
+  "public/plugins/summernote/summernote-lite.js": {
+    "file": "assets/summernote-lite-x6L4A1OI.js",
+    "name": "summernote-lite",
+    "src": "public/plugins/summernote/summernote-lite.js",
+    "isEntry": true
+  },
   "resources/js/app.js": {
-    "file": "assets/app-D46joJvK.js",
+    "file": "assets/app-DmdZWUNU.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "imports": [
       "_jquery-NjmgXMI-.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_moment-zH0z38ay.js",
       "_sweetalert2.esm.all-B3GDCxSY.js",
       "__commonjsHelpers-D6-XlEtG.js",
@@ -500,14 +537,14 @@
     "isEntry": true
   },
   "resources/js/pages/api-keys.js": {
-    "file": "assets/api-keys-D7qecLJ8.js",
+    "file": "assets/api-keys-Cm6nJW79.js",
     "name": "api-keys",
     "src": "resources/js/pages/api-keys.js",
     "isEntry": true,
     "imports": [
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_clipboard-D1aJqnOf.js",
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
@@ -566,16 +603,16 @@
     ]
   },
   "resources/js/pages/chart-apex-area.js": {
-    "file": "assets/chart-apex-area-CSz5HqDF.js",
+    "file": "assets/chart-apex-area-BnMmPeRo.js",
     "name": "chart-apex-area",
     "src": "resources/js/pages/chart-apex-area.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -583,16 +620,16 @@
     ]
   },
   "resources/js/pages/chart-apex-bar.js": {
-    "file": "assets/chart-apex-bar-D8pCH4cw.js",
+    "file": "assets/chart-apex-bar-DQNw7Tfu.js",
     "name": "chart-apex-bar",
     "src": "resources/js/pages/chart-apex-bar.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -600,16 +637,16 @@
     ]
   },
   "resources/js/pages/chart-apex-boxplot.js": {
-    "file": "assets/chart-apex-boxplot-D5X7Qjk2.js",
+    "file": "assets/chart-apex-boxplot-BjrvfcPY.js",
     "name": "chart-apex-boxplot",
     "src": "resources/js/pages/chart-apex-boxplot.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -617,16 +654,16 @@
     ]
   },
   "resources/js/pages/chart-apex-bubble.js": {
-    "file": "assets/chart-apex-bubble-DzjIr6TU.js",
+    "file": "assets/chart-apex-bubble-D7K-tIjK.js",
     "name": "chart-apex-bubble",
     "src": "resources/js/pages/chart-apex-bubble.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -634,16 +671,16 @@
     ]
   },
   "resources/js/pages/chart-apex-candlestick.js": {
-    "file": "assets/chart-apex-candlestick-COKilFw7.js",
+    "file": "assets/chart-apex-candlestick-kqsZHDlA.js",
     "name": "chart-apex-candlestick",
     "src": "resources/js/pages/chart-apex-candlestick.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -651,13 +688,13 @@
     ]
   },
   "resources/js/pages/chart-apex-column.js": {
-    "file": "assets/chart-apex-column-Ca0p9u7j.js",
+    "file": "assets/chart-apex-column-D6BN3lUK.js",
     "name": "chart-apex-column",
     "src": "resources/js/pages/chart-apex-column.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
-      "_lucide-BXIcWj0F.js",
+      "_app-DyOWKIVz.js",
+      "_lucide-DK8KYXWP.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
@@ -668,16 +705,16 @@
     ]
   },
   "resources/js/pages/chart-apex-funnel.js": {
-    "file": "assets/chart-apex-funnel-BXglx4ry.js",
+    "file": "assets/chart-apex-funnel-CBQryS_W.js",
     "name": "chart-apex-funnel",
     "src": "resources/js/pages/chart-apex-funnel.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -685,16 +722,16 @@
     ]
   },
   "resources/js/pages/chart-apex-heatmap.js": {
-    "file": "assets/chart-apex-heatmap-C9uiOHqe.js",
+    "file": "assets/chart-apex-heatmap-DDbLetEu.js",
     "name": "chart-apex-heatmap",
     "src": "resources/js/pages/chart-apex-heatmap.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -702,16 +739,16 @@
     ]
   },
   "resources/js/pages/chart-apex-line.js": {
-    "file": "assets/chart-apex-line-2sucp5xU.js",
+    "file": "assets/chart-apex-line-CViENTST.js",
     "name": "chart-apex-line",
     "src": "resources/js/pages/chart-apex-line.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -719,16 +756,16 @@
     ]
   },
   "resources/js/pages/chart-apex-mixed.js": {
-    "file": "assets/chart-apex-mixed-BtoH6jJQ.js",
+    "file": "assets/chart-apex-mixed-BbbjPfdw.js",
     "name": "chart-apex-mixed",
     "src": "resources/js/pages/chart-apex-mixed.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -736,16 +773,16 @@
     ]
   },
   "resources/js/pages/chart-apex-pie.js": {
-    "file": "assets/chart-apex-pie-1yYh8Q0V.js",
+    "file": "assets/chart-apex-pie-D3rpHNCH.js",
     "name": "chart-apex-pie",
     "src": "resources/js/pages/chart-apex-pie.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -753,16 +790,16 @@
     ]
   },
   "resources/js/pages/chart-apex-polar-area.js": {
-    "file": "assets/chart-apex-polar-area-B6NZIu0A.js",
+    "file": "assets/chart-apex-polar-area-CsN6YFtM.js",
     "name": "chart-apex-polar-area",
     "src": "resources/js/pages/chart-apex-polar-area.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -770,16 +807,16 @@
     ]
   },
   "resources/js/pages/chart-apex-radar.js": {
-    "file": "assets/chart-apex-radar-DsZ1X002.js",
+    "file": "assets/chart-apex-radar-CNIwgqbQ.js",
     "name": "chart-apex-radar",
     "src": "resources/js/pages/chart-apex-radar.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -787,16 +824,16 @@
     ]
   },
   "resources/js/pages/chart-apex-radialbar.js": {
-    "file": "assets/chart-apex-radialbar-5f0oxmNb.js",
+    "file": "assets/chart-apex-radialbar-DUYO9r7G.js",
     "name": "chart-apex-radialbar",
     "src": "resources/js/pages/chart-apex-radialbar.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -804,16 +841,16 @@
     ]
   },
   "resources/js/pages/chart-apex-range.js": {
-    "file": "assets/chart-apex-range-Bg68B8P3.js",
+    "file": "assets/chart-apex-range-D10G2UNC.js",
     "name": "chart-apex-range",
     "src": "resources/js/pages/chart-apex-range.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -821,16 +858,16 @@
     ]
   },
   "resources/js/pages/chart-apex-scatter.js": {
-    "file": "assets/chart-apex-scatter-lSLvj4ej.js",
+    "file": "assets/chart-apex-scatter-CxS71xLd.js",
     "name": "chart-apex-scatter",
     "src": "resources/js/pages/chart-apex-scatter.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -838,16 +875,16 @@
     ]
   },
   "resources/js/pages/chart-apex-slope.js": {
-    "file": "assets/chart-apex-slope-BQ7_jLl6.js",
+    "file": "assets/chart-apex-slope-CKiQeotD.js",
     "name": "chart-apex-slope",
     "src": "resources/js/pages/chart-apex-slope.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -855,16 +892,16 @@
     ]
   },
   "resources/js/pages/chart-apex-sparklines.js": {
-    "file": "assets/chart-apex-sparklines-BQtZLCtL.js",
+    "file": "assets/chart-apex-sparklines-BzkiMb8j.js",
     "name": "chart-apex-sparklines",
     "src": "resources/js/pages/chart-apex-sparklines.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -872,16 +909,16 @@
     ]
   },
   "resources/js/pages/chart-apex-timeline.js": {
-    "file": "assets/chart-apex-timeline-LpudUJZg.js",
+    "file": "assets/chart-apex-timeline-B9PfkLjc.js",
     "name": "chart-apex-timeline",
     "src": "resources/js/pages/chart-apex-timeline.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -889,16 +926,16 @@
     ]
   },
   "resources/js/pages/chart-apex-treemap.js": {
-    "file": "assets/chart-apex-treemap-B9JTPjDh.js",
+    "file": "assets/chart-apex-treemap-hXY2J--2.js",
     "name": "chart-apex-treemap",
     "src": "resources/js/pages/chart-apex-treemap.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -906,16 +943,16 @@
     ]
   },
   "resources/js/pages/chart-apexsankey.js": {
-    "file": "assets/chart-apexsankey-DqT5Zal-.js",
+    "file": "assets/chart-apexsankey-BMl2uBjh.js",
     "name": "chart-apexsankey",
     "src": "resources/js/pages/chart-apexsankey.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -923,16 +960,16 @@
     ]
   },
   "resources/js/pages/chart-apextree.js": {
-    "file": "assets/chart-apextree-CVd__B8_.js",
+    "file": "assets/chart-apextree-b3IYMLCj.js",
     "name": "chart-apextree",
     "src": "resources/js/pages/chart-apextree.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -940,16 +977,16 @@
     ]
   },
   "resources/js/pages/chart-echart-area.js": {
-    "file": "assets/chart-echart-area-2c_tfhof.js",
+    "file": "assets/chart-echart-area-ByA97fiX.js",
     "name": "chart-echart-area",
     "src": "resources/js/pages/chart-echart-area.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -957,13 +994,13 @@
     ]
   },
   "resources/js/pages/chart-echart-bar.js": {
-    "file": "assets/chart-echart-bar-D8OZbcwI.js",
+    "file": "assets/chart-echart-bar-snMuCq5S.js",
     "name": "chart-echart-bar",
     "src": "resources/js/pages/chart-echart-bar.js",
     "isEntry": true,
     "imports": [
-      "_lucide-BXIcWj0F.js",
-      "_app-BSMl9VWe.js",
+      "_lucide-DK8KYXWP.js",
+      "_app-DyOWKIVz.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
@@ -974,16 +1011,16 @@
     ]
   },
   "resources/js/pages/chart-echart-candlestick.js": {
-    "file": "assets/chart-echart-candlestick-DeM-uN9G.js",
+    "file": "assets/chart-echart-candlestick-DWZDg6on.js",
     "name": "chart-echart-candlestick",
     "src": "resources/js/pages/chart-echart-candlestick.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -991,16 +1028,16 @@
     ]
   },
   "resources/js/pages/chart-echart-gauge.js": {
-    "file": "assets/chart-echart-gauge-EwH-gl8O.js",
+    "file": "assets/chart-echart-gauge-D4x9ucB6.js",
     "name": "chart-echart-gauge",
     "src": "resources/js/pages/chart-echart-gauge.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -1008,13 +1045,13 @@
     ]
   },
   "resources/js/pages/chart-echart-geo-map.js": {
-    "file": "assets/chart-echart-geo-map-DbyqU3Vk.js",
+    "file": "assets/chart-echart-geo-map-CJnMyjPU.js",
     "name": "chart-echart-geo-map",
     "src": "resources/js/pages/chart-echart-geo-map.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
-      "_lucide-BXIcWj0F.js",
+      "_app-DyOWKIVz.js",
+      "_lucide-DK8KYXWP.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
@@ -1025,16 +1062,16 @@
     ]
   },
   "resources/js/pages/chart-echart-heatmap.js": {
-    "file": "assets/chart-echart-heatmap-oW-qaFgn.js",
+    "file": "assets/chart-echart-heatmap-MNeG5v0f.js",
     "name": "chart-echart-heatmap",
     "src": "resources/js/pages/chart-echart-heatmap.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -1042,16 +1079,16 @@
     ]
   },
   "resources/js/pages/chart-echart-line.js": {
-    "file": "assets/chart-echart-line-BuKGZcNe.js",
+    "file": "assets/chart-echart-line-Bg3bUMba.js",
     "name": "chart-echart-line",
     "src": "resources/js/pages/chart-echart-line.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -1059,13 +1096,13 @@
     ]
   },
   "resources/js/pages/chart-echart-other.js": {
-    "file": "assets/chart-echart-other-C16vuAdE.js",
+    "file": "assets/chart-echart-other-DnsGmcMW.js",
     "name": "chart-echart-other",
     "src": "resources/js/pages/chart-echart-other.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
-      "_lucide-BXIcWj0F.js",
+      "_app-DyOWKIVz.js",
+      "_lucide-DK8KYXWP.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
@@ -1076,16 +1113,16 @@
     ]
   },
   "resources/js/pages/chart-echart-pie.js": {
-    "file": "assets/chart-echart-pie-DRYvuA2B.js",
+    "file": "assets/chart-echart-pie-BUAUGSXF.js",
     "name": "chart-echart-pie",
     "src": "resources/js/pages/chart-echart-pie.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -1093,16 +1130,16 @@
     ]
   },
   "resources/js/pages/chart-echart-radar.js": {
-    "file": "assets/chart-echart-radar-B8C99itu.js",
+    "file": "assets/chart-echart-radar-CVVXWAGU.js",
     "name": "chart-echart-radar",
     "src": "resources/js/pages/chart-echart-radar.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-NjmgXMI-.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -1110,16 +1147,16 @@
     ]
   },
   "resources/js/pages/chart-echart-scatter.js": {
-    "file": "assets/chart-echart-scatter-BdaOEhk_.js",
+    "file": "assets/chart-echart-scatter-DJg58PV0.js",
     "name": "chart-echart-scatter",
     "src": "resources/js/pages/chart-echart-scatter.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -1139,16 +1176,16 @@
     "isEntry": true
   },
   "resources/js/pages/dashboard-2.js": {
-    "file": "assets/dashboard-2-D9zR-P21.js",
+    "file": "assets/dashboard-2-BeZEQcBV.js",
     "name": "dashboard-2",
     "src": "resources/js/pages/dashboard-2.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-NjmgXMI-.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -1156,16 +1193,16 @@
     ]
   },
   "resources/js/pages/dashboard-3.js": {
-    "file": "assets/dashboard-3-Bsl1GTCw.js",
+    "file": "assets/dashboard-3-Vu3PLp4H.js",
     "name": "dashboard-3",
     "src": "resources/js/pages/dashboard-3.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -1173,16 +1210,16 @@
     ]
   },
   "resources/js/pages/dashboard.js": {
-    "file": "assets/dashboard-DiU7_vwk.js",
+    "file": "assets/dashboard-TJUffynM.js",
     "name": "dashboard",
     "src": "resources/js/pages/dashboard.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -1358,16 +1395,16 @@
     ]
   },
   "resources/js/pages/ecommerce-product-views.js": {
-    "file": "assets/ecommerce-product-views-Dc3J4-r7.js",
+    "file": "assets/ecommerce-product-views-Bff_uyz8.js",
     "name": "ecommerce-product-views",
     "src": "resources/js/pages/ecommerce-product-views.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -1384,16 +1421,16 @@
     ]
   },
   "resources/js/pages/ecommerce-reviews.js": {
-    "file": "assets/ecommerce-reviews-voXv7r9h.js",
+    "file": "assets/ecommerce-reviews-gcGk3TuF.js",
     "name": "ecommerce-reviews",
     "src": "resources/js/pages/ecommerce-reviews.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -1401,13 +1438,13 @@
     ]
   },
   "resources/js/pages/ecommerce-sales.js": {
-    "file": "assets/ecommerce-sales-CEcJ2lZ-.js",
+    "file": "assets/ecommerce-sales-Dt2dItCg.js",
     "name": "ecommerce-sales",
     "src": "resources/js/pages/ecommerce-sales.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
-      "_lucide-BXIcWj0F.js",
+      "_app-DyOWKIVz.js",
+      "_lucide-DK8KYXWP.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
@@ -1418,16 +1455,16 @@
     ]
   },
   "resources/js/pages/ecommerce-seller-details.js": {
-    "file": "assets/ecommerce-seller-details-Dl-O_8wA.js",
+    "file": "assets/ecommerce-seller-details-BkyA5ge6.js",
     "name": "ecommerce-seller-details",
     "src": "resources/js/pages/ecommerce-seller-details.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -1464,16 +1501,16 @@
     "isEntry": true
   },
   "resources/js/pages/form-colorpickr.js": {
-    "file": "assets/form-colorpickr-7At1OwyY.js",
+    "file": "assets/form-colorpickr-DV86xsuG.js",
     "name": "form-colorpickr",
     "src": "resources/js/pages/form-colorpickr.js",
     "isEntry": true,
     "imports": [
       "__commonjsHelpers-D6-XlEtG.js",
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "_jquery-NjmgXMI-.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -1577,16 +1614,16 @@
     ]
   },
   "resources/js/pages/maps-vector.js": {
-    "file": "assets/maps-vector-CsYO4vpT.js",
+    "file": "assets/maps-vector-BWv6rJI4.js",
     "name": "maps-vector",
     "src": "resources/js/pages/maps-vector.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
+      "_app-DyOWKIVz.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
-      "_lucide-BXIcWj0F.js",
+      "_lucide-DK8KYXWP.js",
       "_index-BEKk9TLb.js",
       "_isObjectLike-mqpIr8Ea.js",
       "_moment-zH0z38ay.js",
@@ -1594,13 +1631,13 @@
     ]
   },
   "resources/js/pages/metrics.js": {
-    "file": "assets/metrics-C9w-JcRH.js",
+    "file": "assets/metrics-DXY032b3.js",
     "name": "metrics",
     "src": "resources/js/pages/metrics.js",
     "isEntry": true,
     "imports": [
-      "_app-BSMl9VWe.js",
-      "_lucide-BXIcWj0F.js",
+      "_app-DyOWKIVz.js",
+      "_lucide-DK8KYXWP.js",
       "_jquery-NjmgXMI-.js",
       "__commonjsHelpers-D6-XlEtG.js",
       "_jquery-BQXThELV.js",
