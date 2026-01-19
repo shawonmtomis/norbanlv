@@ -66,7 +66,9 @@ class User extends Authenticatable
     // Backward compatibility: keep $user->factory property working while avoiding method name collision with HasFactory
     public function getFactoryAttribute()
     {
-        return $this->factoryRelation()->getResults();
+        return $this->relationLoaded('factoryRelation')
+            ? $this->getRelation('factoryRelation')
+            : $this->factoryRelation()->getResults();
     }
 
     public function location()

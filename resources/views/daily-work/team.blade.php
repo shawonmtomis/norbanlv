@@ -1,22 +1,5 @@
 @extends('layouts.vertical', ['title' => 'Team Daily Work'])
 
-@section('css')
-<style>
-    /* Custom styling for date range picker */
-    #dateRange {
-        cursor: pointer;
-        background-color: white;
-        border: 1px solid #ced4da;
-    }
-    #dateRange:focus {
-        border-color: #86b7fe;
-        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
-    }
-    .daterangepicker {
-        z-index: 1050;
-    }
-</style>
-@endsection
 
 @section('content')
 @include('layouts.partials/page-title', ['subtitle' => 'Work Management', 'title' => 'Team Daily Work'])
@@ -135,7 +118,7 @@
                                     <div style="max-width: 200px;">
                                         {{ Str::limit($work->description, 50) }}
                                         @if(strlen($work->description) > 50)
-                                            <span class="text-primary ms-2" 
+                                            <span class="text-primary ms-2"
                                                   style="cursor: pointer; text-decoration: underline;"
                                                   onclick="showFullDescription(`{{ addslashes($work->description) }}`)"
                                                   title="View Full Description">
@@ -207,11 +190,32 @@
 </div>
 @endsection
 
+
+@push('css')
+    <link rel="stylesheet" type="text/css" href="{{asset('plugins/datatables/datatables.css')}}">
+    <style>
+        /* Custom styling for date range picker */
+        #dateRange {
+            cursor: pointer;
+            background-color: white;
+            border: 1px solid #ced4da;
+        }
+        #dateRange:focus {
+            border-color: #86b7fe;
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+        }
+        .daterangepicker {
+            z-index: 1050;
+        }
+    </style>
+@endpush
+
 @section('script')
+<script type="text/javascript" src="{{asset('plugins/datatables/datatables.js')}}"></script>
 <script>
 $(document).ready(function() {
     // Initialize DataTables
-    $('#team-works-table').DataTable({
+    let table = new DataTable('#team-works-table', {
         responsive: true,
         pageLength: 25,
         order: [[5, 'desc']], // Order by start time desc
@@ -229,6 +233,7 @@ $(document).ready(function() {
             }
         }
     });
+
 
     // Initialize Select2
     $('#filterUser, #filterDepartment, #filterDesignation, #filterOrder, #filterStatus').select2({
@@ -282,20 +287,20 @@ function showFullDescription(description) {
 // Apply Filters
 function applyFilters() {
     const params = new URLSearchParams();
-    
+
     const userId = $('#filterUser').val();
     const departmentId = $('#filterDepartment').val();
     const designationId = $('#filterDesignation').val();
     const orderId = $('#filterOrder').val();
     const status = $('#filterStatus').val();
     const dateRange = $('#dateRange').val();
-    
+
     if (userId) params.append('user_id', userId);
     if (departmentId) params.append('department_id', departmentId);
     if (designationId) params.append('designation_id', designationId);
     if (orderId) params.append('order_id', orderId);
     if (status) params.append('status', status);
-    
+
     if (dateRange) {
         const dates = dateRange.split(' to ');
         if (dates.length === 2) {
@@ -306,7 +311,7 @@ function applyFilters() {
             params.append('date_to', toDate);
         }
     }
-    
+
     window.location.href = '{{ route("daily-work.team") }}?' + params.toString();
 }
 

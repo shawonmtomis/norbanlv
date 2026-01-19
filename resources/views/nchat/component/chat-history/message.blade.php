@@ -38,12 +38,19 @@
             @if($message->replyToMessage)
                 <a href="#" data-reply-to-message-id="{{$message->reply_to_message_id}}" class="reply-to-message-content-text">
                     <div class="fw-bold fs-6 text-primary">{{$message->replyToMessage->user->full_name}}</div>
-                    @if($message->replyToMessage && !empty($message->replyToMessage->message))
-                        {!! nl2br($message->replyToMessage->message) !!}
-                    @else
-
+                    @if($message->replyToMessage)
+                        @if(!empty($message->replyToMessage->message))
+                            {!! nl2br($message->replyToMessage->message) !!}
+                        @else
+                            @if(is_countable($message->replyToMessage->attachments) && count($message->replyToMessage->attachments) > 0)
+                                @if(Str::startsWith($message->replyToMessage->attachments[0]->mime_type, 'image/'))
+                                    <img src="{{ route('nchat.attachment.show', $message->replyToMessage->attachments[0]->id) }}" loading="lazy" class="img-thumbnail max-w-80px">
+                                @else
+                                    {!! implode(', ', $message->replyToMessage->attachments[0]->pluck('file_name')->toArray()) !!}
+                                @endif
+                            @endif
+                        @endif
                     @endif
-                    {!! implode(', ', $message->replyToMessage->attachments->pluck('file_name')->toArray()) !!}
                 </a>
             @endif
 

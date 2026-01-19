@@ -156,7 +156,19 @@ class NChatController extends Controller
 
     public function openChat(Request $request, $chatId)
     {
-        $chat = Chat::with(['users', 'users.user.department', 'users.user.designation', 'messages.attachments', 'messages.reactions', 'messages.readUsers', 'messages.replyToMessage', 'messages.forwardedFrom', 'unreadMessages'])->where('id', $chatId)->whereHas('users', function ($user) {
+        $chat = Chat::with([
+            'users.user.department',
+            'users.user.factoryRelation',
+            'users.user.designation',
+            'messages.attachments',
+            'messages.replyToAttachments.user',
+            'messages.reactions',
+            'messages.readUsers',
+            'messages.replyToMessage.user',
+            'messages.forwardedFrom',
+            'messages.pinedMessage',
+            'unreadMessages'
+        ])->where('id', $chatId)->whereHas('users', function ($user) {
             $user->where('user_id', auth()->user()->id);
         })->first();
 
