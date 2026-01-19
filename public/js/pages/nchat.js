@@ -19,6 +19,7 @@ function initNChat()
 
     $confirmChatBtnError.text(''); // reset show error
     $('.nchat-message-sending-error').text('');
+    $('.replayable-alert-content').text('');
 
     // ========== Modal Hide Reset Selected User ================
     $(document).on('hide.bs.modal', function () {
@@ -1311,6 +1312,19 @@ $(document).on('click', '.reply-message', function (e) {
    let targetToPaste = $(this).closest('.nchat-history').find('.nchat-message-form-group');
    targetToPaste.find('.replayable-alert-content').remove();
    targetToPaste.prepend(html);
+
+   let summernote = $(this).closest('.nchat-history').find('.nchat-history-footer').find('.nchat-message-input');
+    summernote.summernote('focus');
+    setTimeout(function () {
+        let editor = summernote.next('.note-editor').find('.note-editable')[0];
+        editor.focus();
+        let range = document.createRange();
+        let sel = window.getSelection();
+        range.selectNodeContents(editor);
+        range.collapse(false);
+        sel.removeAllRanges();
+        sel.addRange(range);
+    }, 100);
 });
 
 $(document).on('click', '.reply-to-message-content-text', function (e) {

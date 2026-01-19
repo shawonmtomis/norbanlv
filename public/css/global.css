@@ -194,6 +194,10 @@ div:where(.swal2-icon) {
     cursor: pointer;
 }
 
+.max-w-80px {
+    max-width: 80px;
+}
+
 
 /*============ Cropper  ==============*/
 .global-cropper-box {
@@ -210,9 +214,7 @@ div:where(.swal2-icon) {
     align-items: center;
 }
 
-.cropper-image-container {
 
-}
 cropper-canvas {
     width: 100% !important;
     height: 100% !important;

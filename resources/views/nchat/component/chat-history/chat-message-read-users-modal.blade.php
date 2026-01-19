@@ -21,7 +21,7 @@
                         </div>
                         <div class="min-w-0 px-3">
                             <h5 class="nchat-contact-name">{{$readBy->user->full_name}} <span class="text-muted-dark fs-small">{{$readBy->user->designation ? '('.$readBy->user->designation->name.')' : ''}}</span></h5>
-                            <span>{{\Carbon\Carbon::parse($readBy->created_at)->format('Y-m-d H:i A')}}</span>
+                            <span>{{\Carbon\Carbon::parse($readBy->created_at)->format('d M Y h:i A')}}</span>
                         </div>
                     </div>
                 @endforeach
