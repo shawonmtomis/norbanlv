@@ -588,6 +588,12 @@ class NChatController extends Controller
                 'pined' => false,
             ], 200);
         } else {
+
+            $alreadyPinedCount = ChatContactPined::where('pined_by', $userId)->count();
+            if ($alreadyPinedCount >= 3) {
+                abort(422, 'You can pined maximum 3 chats');
+            }
+
             $pined = new ChatContactPined();
             $pined->chat_id = $chatId;
             $pined->pined_by = $userId;

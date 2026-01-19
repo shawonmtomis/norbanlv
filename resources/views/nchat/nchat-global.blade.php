@@ -17,6 +17,12 @@
 </div>
 
 
+<div class="controls">
+
+</div>
+
+
+
 @push('script')
     @vite('public/plugins/summernote/summernote-lite.js')
 @endpush

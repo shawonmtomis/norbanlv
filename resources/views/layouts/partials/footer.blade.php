@@ -3,7 +3,7 @@
     <div class="container-fluid">
         <div class="row">
             <div class="col-md-6 text-center text-md-start">
-                © 2014 - <script>document.write(new Date().getFullYear())</script> Norban Group <span class="fw-semibold">Norban IT</span> 
+                © 2014 - {{now()->format('Y')}} Norban Group <span class="fw-semibold">Norban IT</span>
             </div>
             <div class="col-md-6">
                 <div class="text-md-end d-none d-md-block">

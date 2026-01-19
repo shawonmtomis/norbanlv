@@ -585,12 +585,12 @@ img.nchat-avatar {
 
 .nchat-attached-input .remove-file {
     border: none;
-    font-size: 20px;
+    font-size: 16px;
     color: red;
     background-color: rgba(255, 255, 255, 7);
     position: absolute;
-    top: .5rem;
-    right: .5rem;
+    top: .25rem;
+    right: .25rem;
 }
 
 
@@ -927,4 +927,14 @@ img.nchat-message-image {
 
 .mention-item.active {
     background-color: #f0f0f0;
+}
+
+
+/*=========== Cropper  ==============*/
+.attachment-crop-image {
+    position: absolute;
+    bottom: 2px;
+    left: 2px;
+    background-color: #ffffff;
+    color: red;
 }
