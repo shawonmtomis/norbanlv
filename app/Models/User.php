@@ -60,7 +60,7 @@ class User extends Authenticatable
      */
     public function factoryRelation()
     {
-        return $this->belongsTo(\App\Models\System\Factory::class);
+        return $this->belongsTo(\App\Models\System\Factory::class, 'factory_id');
     }
 
     // Backward compatibility: keep $user->factory property working while avoiding method name collision with HasFactory
@@ -71,7 +71,7 @@ class User extends Authenticatable
 
     public function location()
     {
-        return $this->belongsTo(\App\Models\System\Location::class);
+        return $this->belongsTo(\App\Models\System\Location::class, 'factory_id');
     }
 
     public function department()

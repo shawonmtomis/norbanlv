@@ -1,4 +1,6 @@
 import Swal from 'sweetalert2';
+import 'https://unpkg.com/cropperjs@next';
+
 let selectedChatUserIds = [];
 let selectedChatContactIds = [];
 let selectedChatUsersName = [];
@@ -345,6 +347,7 @@ function initNChat()
     $(document).on('click', '.nchat-group-info', async function (e) {
         e.preventDefault();
         let url = $(this).data('url');
+        $('.global-preloader').addClass('show');
         try {
             const response = await fetch(url, {headers: {'Accept': 'application/json'}});
             if (!response.ok) {
@@ -366,12 +369,13 @@ function initNChat()
             }
             const data = await response.json(); // ✅ wait here
             $('#nchatGroupInfoModal').find('.modal-body').html(data.view);
-
+            $('.global-preloader').removeClass('show');
             bootstrap.Modal.getOrCreateInstance(
                 document.getElementById('nchatGroupInfoModal')
             ).show();
 
         } catch (error) {
+            $('.global-preloader').removeClass('show');
             Swal.fire({
                 title: 'Error!',
                 text: error.message,
@@ -530,6 +534,8 @@ function initNChat()
 
 // ============== Attach File ====================
     $(document).on('change', '.nchat-message-file-input', function () {
+        let cropper;
+        let canvas;
 
         const $form = $(this).closest('form');
         const $container = $form.find('.nchat-input-attachment-appear');
@@ -539,7 +545,9 @@ function initNChat()
             const dt = new DataTransfer();
             dt.items.add(file);
 
-            const $hiddenInput = $('<input type="file" name="chat_message_files[]" hidden>');
+            const uniqueId = Date.now().toString() + Math.floor(Math.random() * 1000);
+
+            const $hiddenInput = $('<input type="file" data-unique-id="'+uniqueId+'" name="chat_message_files[]" hidden>');
             $hiddenInput[0].files = dt.files;
 
             const fileSize = formatFileSize(file.size);
@@ -550,7 +558,8 @@ function initNChat()
             if (file.type.startsWith('image/')) {
                 const reader = new FileReader();
                 reader.onload = function (e) {
-                    $preview.html(`<img src="${e.target.result}" alt="${file.name}">`);
+                    $preview.html(`<img src="${e.target.result}" data-unique-id="${uniqueId}" alt="${file.name}">`);
+                    $preview.append('<a href="javascript:void(0)" class="attachment-crop-image"><i class="bi bi-crop"></i></a>')
                 };
                 reader.readAsDataURL(file);
             } else {
@@ -926,7 +935,12 @@ $(document).on('click', '.toggle-chat-pin', async function (e) {
             $(self).closest('.nchat-contact-item').removeClass('chat-pined');
         }
     } catch (error) {
-        //
+        Swal.fire({
+            title: 'Alert!',
+            text: error.message,
+            icon: 'error',
+            confirmButtonText: 'Close'
+        });
     }
 });
 
@@ -1135,6 +1149,7 @@ function initChatChannel(chatId = null) {
                     focusOpenedChatHistory(chatId);
                     moveChatContactItem(chatId);
                     window.refreshChatListThrottled();
+                    console.log('here i listen private message');
                 });
         }
 
@@ -1173,6 +1188,7 @@ function initChatChannel(chatId = null) {
                     moveChatContactItem(chatId);
                     // scrollToBottom();
                     window.refreshChatListThrottled();
+                    console.log('here i listen group message');
                 });
 
             function showAlert(text) {
@@ -1600,16 +1616,37 @@ $(document).on('click', '.forward-message', function (e) {
     const url = $(this).data('url');
     let messageId = $(this).data('message-id');
     $('#confirmForwardChatMessageUser').attr('data-message-id', messageId).prop('disabled', true);
-    fetch(url, {headers: {'Accept': 'application/json'}})
-        .then(res => res.json())
-        .then(response => {
-            $('#forwardMessageChatList').html(response.chatListView);
-            $('#forwardMessageUserList').html(response.userListView);
+    fetch(url, {
+        headers: { 'Accept': 'application/json' }
+    })
+        .then(async res => {
+            const data = await res.json(); // read body ONCE
+
+            if (!res.ok) {
+                throw new Error(data.message || 'Something went wrong');
+            }
+
+            return data;
+        })
+        .then(data => {
+            $('#forwardMessageChatList').html(data.chatListView);
+            $('#forwardMessageUserList').html(data.userListView);
             $('#forwardChatMessageUserError').text('');
+
             bootstrap.Modal.getOrCreateInstance(
                 document.getElementById('forwardChatMessageUserModal')
             ).show();
+        })
+        .catch(err => {
+            console.log(err);
+            Swal.fire({
+                title: 'Error!',
+                text: err.message,
+                icon: 'error',
+                confirmButtonText: 'Close'
+            });
         });
+
 });
 
 $(document).on('change', '.nchat-new-contact-selector', function (e) {
@@ -1644,14 +1681,19 @@ $(document).on('click', '#confirmForwardChatMessageUser', async function (e) {
     $('#forwardChatMessageUserError').text('');
     let url = $(this).data('url');
     let messageId = $(this).data('message-id');
+    const socketId = Echo.socketId?.();
     try {
+        const headers = {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+        };
+        if (socketId) {
+            headers['X-Socket-Id'] = socketId;
+        }
         const response = await fetch(url, {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-            },
+            headers: headers,
             body: JSON.stringify({user_id: selectedChatUserIds, chat_id: selectedChatContactIds,  message_id: messageId})
         });
 
@@ -1673,6 +1715,8 @@ $(document).on('click', '#confirmForwardChatMessageUser', async function (e) {
         const data = await response.json(); // ✅ wait here
 
         let responseView = data.renderableChats;
+        let responseViewLength = responseView.length;
+        responseViewLength = parseInt(responseViewLength);
 
 
         responseView.forEach(function ($chat, $index) {
@@ -1697,7 +1741,6 @@ $(document).on('click', '#confirmForwardChatMessageUser', async function (e) {
                     $(contact).prependTo($list);
                 }
             });
-
         });
 
         bootstrap.Modal.getOrCreateInstance(
@@ -2120,4 +2163,108 @@ $(document).on('keyup mouseup', '.note-editable', function () {
         .closest('.nchat-message-form-group')
         .find('.nchat-message-input')
         .summernote('saveRange');
+});
+
+
+// ================ Cropper Image Resizer ====================
+
+$(document).on('click', '.attachment-crop-image', function (e) {
+    e.preventDefault();
+    let self = this;
+    let parent = $(self).closest('.nchat-attached-input');
+    let selectedInput = parent.find('input');
+    let selectedImage = parent.find('img');
+    let uniqueId = selectedInput.data('unique-id');
+
+    let imgWidth = selectedImage[0].naturalWidth;
+    let imgHeight = selectedImage[0].naturalHeight;
+
+    console.log(selectedImage, imgWidth, imgHeight);
+
+    let $setCropperBox = setCropperBox(selectedImage.attr('src'), uniqueId, imgWidth, imgHeight);
+    $('body').append($setCropperBox);
+    initCropperAction(uniqueId, imgWidth, imgHeight);
+});
+function setCropperBox(imageValue, uniqueId, imgWidth, imgHeight) {
+    // $('body').find('global-cropper-box').remove();
+    let html = `
+        <div class="global-cropper-box">
+            <div class="d-flex flex-column shadow-sm bg-white rounded p-2" style="max-width: ${imgWidth}px; width: 100%;  height: ${imgHeight}px; max-height: 100%">
+                <div class="cropper-image-container flex-grow-1">
+                    <cropper-canvas background>
+                        <cropper-image src="${imageValue}" alt="Picture" rotatable scalable translatable></cropper-image>
+                        <cropper-shade></cropper-shade>
+                        <cropper-selection initial-coverage="0.5" movable resizable aspect-ratio="NaN">
+                            <cropper-grid role="grid" covered></cropper-grid>
+                            <cropper-handle action="move" theme="primary"></cropper-handle>
+                            <cropper-handle action="n-resize"></cropper-handle>
+                            <cropper-handle action="e-resize"></cropper-handle>
+                            <cropper-handle action="s-resize"></cropper-handle>
+                            <cropper-handle action="w-resize"></cropper-handle>
+                        </cropper-selection>
+                    </cropper-canvas>
+                </div>
+
+                <div class="d-flex justify-content-end gap-3 pt-3">
+                    <div>
+                        <button type="button" data-unique-id="${uniqueId}" id="btnCropper" class="btn btn-sm btn-primary save-cropped-image">Save</button>
+                    </div>
+                    <div>
+                        <button type="button" class="btn btn-sm btn-danger cancel-cropped-image"><i class="bi bi-x-lg"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    return html;
+}
+
+function initCropperAction(uniqueId) {
+    const cropButton = document.getElementById('btnCropper');
+    const selectionElement = document.querySelector('cropper-selection');
+    const previewContainer = document.getElementById('preview-container');
+    cropButton.addEventListener('click', async () => {
+        // 1. Get the canvas from the selection (Async)
+        const canvas = await selectionElement.$toCanvas({
+            // Omitting width/height tells Cropper.js to use the source's natural resolution
+            imageSmoothingEnabled: true,
+            imageSmoothingQuality: 'high',
+        });
+
+        const $hiddenInput = document.querySelector('input[data-unique-id="'+uniqueId+'"]');
+        const $previewImage = document.querySelector('img[data-unique-id="'+uniqueId+'"]');
+
+        canvas.toBlob(function (blob) {
+            let reader = new FileReader();
+            reader.readAsDataURL(blob);
+            reader.onloadend = function () {
+                let base64data = reader.result;
+                // =============== conver base64 to file ============
+                function base64ToFile(base64, filename) {
+                    const arr = base64.split(',');
+                    const mime = arr[0].match(/:(.*?);/)[1];
+                    const bstr = atob(arr[1]);
+                    let n = bstr.length;
+                    const u8arr = new Uint8Array(n);
+                    while (n--) {
+                        u8arr[n] = bstr.charCodeAt(n);
+                    }
+                    return new File([u8arr], filename, { type: mime });
+                }
+                const file = base64ToFile(base64data, uniqueId + ".png");
+                // Create DataTransfer to set file input
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(file);
+                $hiddenInput.files = dataTransfer.files;
+
+                $previewImage.setAttribute('src', base64data);
+            };
+        });
+        $(".global-cropper-box").remove();
+    });
+}
+
+$(document).on('click', '.cancel-cropped-image', function (e) {
+    e.preventDefault();
+    $(this).closest('.global-cropper-box').remove();
 });

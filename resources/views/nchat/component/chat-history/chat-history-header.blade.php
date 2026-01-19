@@ -1,6 +1,6 @@
 @if(isset($openedChat) && $openedChat)
     <div class="d-flex justify-content-between align-items-center gap-3">
-        <div class="d-flex align-items-center">
+        <div class="d-flex align-items-center position-relative">
             @if($openedChat->is_group)
                 <div class="nchat-avatar-group">
                     @if($openedChat->chat_group_image_path)
@@ -30,11 +30,54 @@
                         @endif
                             <span class="nchat-online-status {{$singleChatReceiverUser->is_online ? 'online': 'offline'}}"></span>
                     </div>
-                    <div class="min-w-0 px-3">
-                        <h5 class="nchat-contact-name">{{$singleChatReceiverUser->full_name}}</h5>
-                        <span class="text-muted-dark text-nowrap fs-small">{{$singleChatReceiverUser->designation ? 'Title: '. $singleChatReceiverUser->designation->name: ''}}</span>
-                        <span class="text-muted-dark text-nowrap fs-small">{{$singleChatReceiverUser->department ? ' Dept: '. $singleChatReceiverUser->department->name : ''}}</span>
+                    <div class="min-w-0 px-3" data-bs-toggle="dropdown">
+                        <h5 class="nchat-contact-name cursor-pointer">{{$singleChatReceiverUser->full_name}}</h5>
+
+                        <div class="dropdown-menu min-w-280 border-0 shadow-sm p-0">
+                            <table class="table table-sm table-bordered mb-0">
+                                <tr>
+                                    <td class="text-nowrap">Employee ID:</td>
+                                    <td>{{$singleChatReceiverUser->emp_id}}</td>
+                                </tr>
+                                <tr>
+                                    <td>Employee Name:</td>
+                                    <td>{{$singleChatReceiverUser->full_name}}</td>
+                                </tr>
+                                @if($singleChatReceiverUser->factory)
+                                    <tr>
+                                        <td>Factory:</td>
+                                        <td>{{$singleChatReceiverUser->factory->name}}</td>
+                                    </tr>
+                                @endif
+
+                                @if($singleChatReceiverUser->location)
+                                    <tr>
+                                        <td>Factory:</td>
+                                        <td>{{$singleChatReceiverUser->location->name}}</td>
+                                    </tr>
+                                @endif
+
+                                @if($singleChatReceiverUser->department)
+                                    <tr>
+                                        <td>Department:</td>
+                                        <td>{{$singleChatReceiverUser->department->name}}</td>
+                                    </tr>
+                                @endif
+
+                                @if($singleChatReceiverUser->designation)
+                                    <tr>
+                                        <td>Designation:</td>
+                                        <td>{{$singleChatReceiverUser->designation->name}}</td>
+                                    </tr>
+                                @endif
+
+                            </table>
+                        </div>
+
+{{--                        <span class="text-muted-dark text-nowrap fs-small">{{$singleChatReceiverUser->designation ? 'Title: '. $singleChatReceiverUser->designation->name: ''}}</span>--}}
+{{--                        <span class="text-muted-dark text-nowrap fs-small">{{$singleChatReceiverUser->department ? ' Dept: '. $singleChatReceiverUser->department->name : ''}}</span>--}}
                     </div>
+
                 @endif
             @endif
         </div>
