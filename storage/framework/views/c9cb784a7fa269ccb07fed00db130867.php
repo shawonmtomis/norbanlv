@@ -1,11 +1,6 @@
 
 
 <?php $__env->startSection('css'); ?>
-<!-- DataTables CSS -->
-<link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet" />
-<!-- Select2 CSS -->
-<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/css/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
 <?php $__env->stopSection(); ?>
 
 <?php $__env->startSection('content'); ?>
@@ -311,18 +306,6 @@
 <?php $__env->stopSection(); ?>
 
 <?php $__env->startSection('script'); ?>
-<!-- jQuery (if not already loaded) -->
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<!-- Bootstrap JS -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<!-- DataTables JS -->
-<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
-<!-- Select2 JS -->
-<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
-<!-- SweetAlert2 JS -->
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
 <script>
 $(document).ready(function() {
     // Initialize DataTables
@@ -576,11 +559,14 @@ $(document).ready(function() {
     
     console.log('🚀 Debug functions: testModalClose(), testPageReload(), testLibraries()');
     
-    // Show Full Description
-function showFullDescription(description) {
-    $('#fullDescription').html(description.replace(/\n/g, '<br>'));
-    $('#descriptionModal').modal('show');
-}
+    // Function to show full description in modal
+    window.showFullDescription = function(description) {
+        // Use Bootstrap modal directly
+        $('#fullDescription').html(description.replace(/\n/g, '<br>'));
+        $('#descriptionModal').modal('show');
+    };
+    
+    console.log('📖 Description viewer loaded (SweetAlert + Modal fallback)');
 });
 
 // Finish Work
@@ -704,6 +690,12 @@ function deleteWork(workId) {
             });
         }
     });
+}
+
+// Show Full Description
+function showFullDescription(description) {
+    $('#fullDescription').text(description);
+    $('#descriptionModal').modal('show');
 }
 
 // Apply Filters

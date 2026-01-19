@@ -17,6 +17,12 @@
 </div>
 
 
+<div class="controls">
+
+</div>
+
+
+
 <?php $__env->startPush('script'); ?>
     <?php echo app('Illuminate\Foundation\Vite')('public/plugins/summernote/summernote-lite.js'); ?>
 <?php $__env->stopPush(); ?>

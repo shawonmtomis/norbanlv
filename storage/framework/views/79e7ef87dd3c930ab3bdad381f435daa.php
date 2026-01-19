@@ -1,6 +1,6 @@
 <?php if(isset($openedChat) && $openedChat): ?>
     <div class="d-flex justify-content-between align-items-center gap-3">
-        <div class="d-flex align-items-center">
+        <div class="d-flex align-items-center position-relative">
             <?php if($openedChat->is_group): ?>
                 <div class="nchat-avatar-group">
                     <?php if($openedChat->chat_group_image_path): ?>
@@ -31,11 +31,54 @@
                         <?php endif; ?>
                             <span class="nchat-online-status <?php echo e($singleChatReceiverUser->is_online ? 'online': 'offline'); ?>"></span>
                     </div>
-                    <div class="min-w-0 px-3">
-                        <h5 class="nchat-contact-name"><?php echo e($singleChatReceiverUser->full_name); ?></h5>
-                        <span class="text-muted-dark text-nowrap fs-small"><?php echo e($singleChatReceiverUser->designation ? 'Title: '. $singleChatReceiverUser->designation->name: ''); ?></span>
-                        <span class="text-muted-dark text-nowrap fs-small"><?php echo e($singleChatReceiverUser->department ? ' Dept: '. $singleChatReceiverUser->department->name : ''); ?></span>
+                    <div class="min-w-0 px-3" data-bs-toggle="dropdown">
+                        <h5 class="nchat-contact-name cursor-pointer"><?php echo e($singleChatReceiverUser->full_name); ?></h5>
+
+                        <div class="dropdown-menu min-w-280 border-0 shadow-sm p-0">
+                            <table class="table table-sm table-bordered mb-0">
+                                <tr>
+                                    <td class="text-nowrap">Employee ID:</td>
+                                    <td><?php echo e($singleChatReceiverUser->emp_id); ?></td>
+                                </tr>
+                                <tr>
+                                    <td>Employee Name:</td>
+                                    <td><?php echo e($singleChatReceiverUser->full_name); ?></td>
+                                </tr>
+                                <?php if($singleChatReceiverUser->factory): ?>
+                                    <tr>
+                                        <td>Factory:</td>
+                                        <td><?php echo e($singleChatReceiverUser->factory->name); ?></td>
+                                    </tr>
+                                <?php endif; ?>
+
+                                <?php if($singleChatReceiverUser->location): ?>
+                                    <tr>
+                                        <td>Factory:</td>
+                                        <td><?php echo e($singleChatReceiverUser->location->name); ?></td>
+                                    </tr>
+                                <?php endif; ?>
+
+                                <?php if($singleChatReceiverUser->department): ?>
+                                    <tr>
+                                        <td>Department:</td>
+                                        <td><?php echo e($singleChatReceiverUser->department->name); ?></td>
+                                    </tr>
+                                <?php endif; ?>
+
+                                <?php if($singleChatReceiverUser->designation): ?>
+                                    <tr>
+                                        <td>Designation:</td>
+                                        <td><?php echo e($singleChatReceiverUser->designation->name); ?></td>
+                                    </tr>
+                                <?php endif; ?>
+
+                            </table>
+                        </div>
+
+
+
                     </div>
+
                 <?php endif; ?>
             <?php endif; ?>
         </div>
