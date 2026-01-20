@@ -198,7 +198,7 @@
 
                     <div class="mb-3">
                         <label for="order_id" class="form-label">Order <span class="text-danger">*</span></label>
-                        <select class="form-select" id="order_id" name="order_id" required>
+                        <select class="form-select select2-single" id="order_id" name="order_id" required>
                             <option value="">-- Select Order --</option>
                             @foreach($orders as $order)
                                 <option value="{{ $order->id }}">{{ $order->style_number_name }}</option>
@@ -257,7 +257,7 @@
                 <div class="modal-body">
                     <div class="mb-3">
                         <label for="edit_order_id" class="form-label">Order <span class="text-danger">*</span></label>
-                        <select class="form-select" id="edit_order_id" name="order_id" required>
+                        <select class="form-select select2-single" id="edit_order_id" name="order_id" required>
                             <option value="">Select Order</option>
                             @foreach($orders as $order)
                                 <option value="{{ $order->id }}">{{ $order->style_number_name }}</option>
@@ -372,14 +372,14 @@
     });
 
     // Initialize Select2
-    $('#order_id, #edit_order_id').select2({
-        theme: 'bootstrap-5',
-        placeholder: 'Select Order',
-        allowClear: true,
-        dropdownParent: function() {
-            return $(this).closest('.modal-body');
-        }
-    });
+    // $('#order_id, #edit_order_id').select2({
+    //     theme: 'bootstrap-5',
+    //     placeholder: 'Select Order',
+    //     allowClear: true,
+    //     dropdownParent: function() {
+    //         return $(this).closest('.modal-body');
+    //     }
+    // });
 
     @can('createForOthers', App\Models\DailyWork::class)
     $('#user_id').select2({
