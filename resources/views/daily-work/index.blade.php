@@ -28,7 +28,7 @@
                 <div class="row mb-3">
                     <div class="col-md-3">
                         <label class="form-label">Order</label>
-                        <select class="form-select" id="filterOrder">
+                        <select class="form-select form-select-sm select2-single" id="filterOrder">
                             <option value="">All Orders</option>
                             @foreach($orders as $order)
                                 <option value="{{ $order->id }}">{{ $order->style_number_name }}</option>
@@ -37,7 +37,7 @@
                     </div>
                     <div class="col-md-2">
                         <label class="form-label">Status</label>
-                        <select class="form-select" id="filterStatus">
+                        <select class="form-select form-select-sm select2-single" id="filterStatus">
                             <option value="">All Status</option>
                             <option value="working">Working</option>
                             <option value="completed">Pending</option>
@@ -46,13 +46,17 @@
                         </select>
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label">Date From</label>
-                        <input type="date" class="form-control" id="filterDateFrom">
+                        <label class="form-label">Date Range</label>
+                        <input type="text" class="form-control form-control-sm" id="dateRange" placeholder="Select date range" readonly>
                     </div>
-                    <div class="col-md-2">
-                        <label class="form-label">Date To</label>
-                        <input type="date" class="form-control" id="filterDateTo">
-                    </div>
+{{--                    <div class="col-md-2">--}}
+{{--                        <label class="form-label">Date From</label>--}}
+{{--                        <input type="date" class="form-control" id="filterDateFrom">--}}
+{{--                    </div>--}}
+{{--                    <div class="col-md-2">--}}
+{{--                        <label class="form-label">Date To</label>--}}
+{{--                        <input type="date" class="form-control" id="filterDateTo">--}}
+{{--                    </div>--}}
                     <div class="col-md-3 d-flex align-items-end">
                         <button type="button" class="btn btn-sm btn-outline-primary" onclick="applyFilters()">
                             <i class="ti ti-filter me-1"></i>Filter
@@ -88,7 +92,7 @@
                                     <div style="max-width: 200px;">
                                         {{ Str::limit($work->description, 50) }}
                                         @if(strlen($work->description) > 50)
-                                            <span class="text-primary ms-2" 
+                                            <span class="text-primary ms-2"
                                                   style="cursor: pointer; text-decoration: underline;"
                                                   onclick="showFullDescription(`{{ addslashes($work->description) }}`)"
                                                   title="View Full Description">
@@ -138,13 +142,13 @@
                                                 <i class="ti ti-check"></i>
                                             </button>
                                         @endcan
-                                        
+
                                         @can('update', $work)
                                             <button type="button" class="btn btn-sm btn-primary" onclick="editWork({{ $work->id }})" title="Edit">
                                                 <i class="ti ti-edit"></i>
                                             </button>
                                         @endcan
-                                        
+
                                         @can('delete', $work)
                                             <button type="button" class="btn btn-sm btn-danger" onclick="deleteWork({{ $work->id }})" title="Delete">
                                                 <i class="ti ti-trash"></i>
@@ -191,7 +195,7 @@
                     @else
                         <input type="hidden" name="user_id" value="{{ auth()->id() }}">
                     @endcan
-                    
+
                     <div class="mb-3">
                         <label for="order_id" class="form-label">Order <span class="text-danger">*</span></label>
                         <select class="form-select" id="order_id" name="order_id" required>
@@ -202,7 +206,7 @@
                         </select>
                         <div class="invalid-feedback"></div>
                     </div>
-                    
+
                     <div class="row">
                         <div class="col-md-6">
                             <div class="mb-3">
@@ -219,7 +223,7 @@
                             </div>
                         </div>
                     </div>
-                    
+
                     <div class="mb-3">
                         <label for="description" class="form-label">Work Description <span class="text-danger">*</span></label>
                         <textarea class="form-control" id="description" name="description" rows="4" placeholder="Describe the work done..." required></textarea>
@@ -261,13 +265,13 @@
                         </select>
                         <div class="invalid-feedback"></div>
                     </div>
-                    
+
                     <div class="mb-3">
                         <label for="edit_work_date" class="form-label">Work Date <span class="text-danger">*</span></label>
                         <input type="date" class="form-control" id="edit_work_date" name="work_date" required>
                         <div class="invalid-feedback"></div>
                     </div>
-                    
+
                     <div class="mb-3">
                         <label for="edit_description" class="form-label">Work Description <span class="text-danger">*</span></label>
                         <textarea class="form-control" id="edit_description" name="description" rows="4" required></textarea>
@@ -303,18 +307,68 @@
     </div>
 </div>
 @endsection
-
+@push('css')
+    @vite(['public/plugins/select2/select2.min.css', 'public/plugins/select2/select2-bootstrap-5-theme.min.css', 'public/plugins/datatables/datatables.css', 'node_modules/daterangepicker/daterangepicker.css'])
+@endpush
 @section('script')
-<script>
-$(document).ready(function() {
+    <script type="text/javascript" src="{{asset('plugins/datatables/datatables.js')}}"></script>
+    @vite(['public/plugins/select2/select2.min.js'])
+    @vite(['public/js/select2-config.js'])
+    @vite(['resources/js/pages/form-date-range-picker.js'])
+    <script>
+    $(document).ready(function() {
     // Initialize DataTables
-    $('#daily-works-table').DataTable({
+    let table = new DataTable('#daily-works-table', {
         responsive: true,
         pageLength: 25,
-        order: [[2, 'desc']], // Order by start time desc
-        columnDefs: [
-            { orderable: false, targets: [7] } // Disable ordering on actions column
-        ]
+        order: [[5, 'desc']], // Order by start time desc
+        language: {
+            search: "Search:",
+            lengthMenu: "Show _MENU_ entries",
+            info: "Showing _START_ to _END_ of _TOTAL_ entries",
+            infoEmpty: "Showing 0 to 0 of 0 entries",
+            infoFiltered: "(filtered from _MAX_ total entries)",
+            paginate: {
+                first: "First",
+                last: "Last",
+                next: "Next",
+                previous: "Previous"
+            }
+        }
+    });
+
+    $('#dateRange').daterangepicker({
+        autoUpdateInput: false,
+        showDropdowns: true,
+        locale: {
+            cancelLabel: 'Clear',
+            format: 'DD-MM-YYYY',
+            separator: ' to ',
+            applyLabel: 'Apply',
+            fromLabel: 'From',
+            toLabel: 'To',
+            customRangeLabel: 'Custom',
+            weekLabel: 'W',
+            daysOfWeek: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
+            monthNames: ['January', 'February', 'March', 'April', 'May', 'June',
+                'July', 'August', 'September', 'October', 'November', 'December']
+        },
+        ranges: {
+            'Today': [moment(), moment()],
+            'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+            'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+            'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+            'This Month': [moment().startOf('month'), moment().endOf('month')],
+            'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+        }
+    });
+
+    $('#dateRange').on('apply.daterangepicker', function(ev, picker) {
+        $(this).val(picker.startDate.format('DD-MM-YYYY') + ' to ' + picker.endDate.format('DD-MM-YYYY'));
+    });
+
+    $('#dateRange').on('cancel.daterangepicker', function(ev, picker) {
+        $(this).val('');
     });
 
     // Initialize Select2
@@ -340,7 +394,7 @@ $(document).ready(function() {
     $('#createWorkModal').on('shown.bs.modal', function () {
         console.log('📖 Create modal opened');
     });
-    
+
     $('#createWorkModal').on('hidden.bs.modal', function () {
         console.log('📕 Create modal closed - clearing form');
         $('#createWorkForm')[0].reset();
@@ -352,23 +406,23 @@ $(document).ready(function() {
     // Create Work Form Submit
     $('#createWorkForm').on('submit', function(e) {
         e.preventDefault();
-        
+
         // Clear previous errors
         $('.is-invalid').removeClass('is-invalid');
         $('.invalid-feedback').text('');
-        
+
         const formData = new FormData(this);
         const submitBtn = $('#saveWorkBtn');
         const originalText = submitBtn.text();
-        
+
         // Debug: Log form data
         console.log('Form data being sent:');
         for (let [key, value] of formData.entries()) {
             console.log(key + ': ' + value);
         }
-        
+
         submitBtn.prop('disabled', true).html('<i class="spinner-border spinner-border-sm me-1"></i>Saving...');
-        
+
         $.ajax({
             url: '{{ route("daily-work.store") }}',
             method: 'POST',
@@ -381,13 +435,13 @@ $(document).ready(function() {
             },
             success: function(response) {
                 console.log('✅ Server Response:', response);
-                
+
                 if (response.success) {
                     console.log('✅ Save successful - immediately reloading...');
-                    
+
                     // 1. Reset button immediately
                     submitBtn.prop('disabled', false).text(originalText);
-                    
+
                     // 2. Close modal with multiple methods
                     try {
                         // Try jQuery method first
@@ -401,10 +455,10 @@ $(document).ready(function() {
                             modal.hide();
                         }
                     }
-                    
+
                     // 3. Reset form
                     $('#createWorkForm')[0].reset();
-                    
+
                     // 4. Show SweetAlert success message
                     Swal.fire({
                         icon: 'success',
@@ -413,12 +467,12 @@ $(document).ready(function() {
                         showConfirmButton: false,
                         timer: 2000
                     });
-                    
+
                     // 5. Reload page after alert
                     setTimeout(function() {
                         window.location.reload(true);
                     }, 2100);
-                    
+
                 } else {
                     submitBtn.prop('disabled', false).text(originalText);
                     alert('❌ Error: ' + (response.message || 'Some problem occurred!'));
@@ -427,15 +481,15 @@ $(document).ready(function() {
             error: function(xhr) {
                 console.log('❌ AJAX Error:', xhr);
                 submitBtn.prop('disabled', false).text(originalText);
-                
+
                 const errors = xhr.responseJSON?.errors || {};
-                
+
                 // Show validation errors
                 Object.keys(errors).forEach(field => {
                     $(`[name="${field}"]`).addClass('is-invalid');
                     $(`[name="${field}"]`).siblings('.invalid-feedback').text(errors[field][0]);
                 });
-                
+
                 if (Object.keys(errors).length === 0) {
                     const errorMsg = xhr.responseJSON?.message || 'Server error occurred!';
                     alert('❌ Error: ' + errorMsg);
@@ -453,13 +507,13 @@ $(document).ready(function() {
     // Edit Work Form Submit
     $('#editWorkForm').on('submit', function(e) {
         e.preventDefault();
-        
+
         const workId = $('#edit_work_id').val();
         const formData = new FormData(this);
         const submitBtn = $(this).find('button[type="submit"]');
-        
+
         submitBtn.prop('disabled', true).html('<i class="spinner-border spinner-border-sm me-1"></i>Updating...');
-        
+
         $.ajax({
             url: `/daily-work/${workId}`,
             method: 'POST',
@@ -469,7 +523,7 @@ $(document).ready(function() {
             success: function(response) {
                 if (response.success) {
                     $('#editWorkModal').modal('hide');
-                    
+
                     Swal.fire({
                         icon: 'success',
                         title: 'Success!',
@@ -489,17 +543,17 @@ $(document).ready(function() {
             },
             error: function(xhr) {
                 const errors = xhr.responseJSON?.errors || {};
-                
+
                 // Clear previous errors
                 $('.is-invalid').removeClass('is-invalid');
                 $('.invalid-feedback').text('');
-                
+
                 // Show validation errors
                 Object.keys(errors).forEach(field => {
                     $(`#edit_${field}`).addClass('is-invalid');
                     $(`#edit_${field}`).siblings('.invalid-feedback').text(errors[field][0]);
                 });
-                
+
                 if (Object.keys(errors).length === 0) {
                     Swal.fire({
                         icon: 'error',
@@ -540,183 +594,195 @@ $(document).ready(function() {
             }
         }
     };
-    
+
     window.testPageReload = function() {
         console.log('🔄 Testing page reload...');
         window.location.reload(true);
     };
-    
+
     window.testLibraries = function() {
         console.log('📚 Checking libraries:');
         console.log('jQuery:', typeof jQuery !== 'undefined' ? '✅' : '❌');
         console.log('Bootstrap:', typeof bootstrap !== 'undefined' ? '✅' : '❌');
         console.log('Modal function:', typeof $.fn.modal !== 'undefined' ? '✅' : '❌');
     };
-    
+
     // Auto-check libraries on load
     window.testLibraries();
-    
+
     console.log('🚀 Debug functions: testModalClose(), testPageReload(), testLibraries()');
-    
+
     // Function to show full description in modal
     window.showFullDescription = function(description) {
         // Use Bootstrap modal directly
         $('#fullDescription').html(description.replace(/\n/g, '<br>'));
         $('#descriptionModal').modal('show');
     };
-    
+
     console.log('📖 Description viewer loaded (SweetAlert + Modal fallback)');
 });
 
 // Finish Work
-function finishWork(workId) {
-    Swal.fire({
-        title: 'Finish Work?',
-        text: 'This will mark the work as completed and submit for approval.',
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonColor: '#198754',
-        cancelButtonColor: '#6c757d',
-        confirmButtonText: 'Yes, finish it!'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            $.ajax({
-                url: `/daily-work/${workId}/finish`,
-                method: 'POST',
-                data: {
-                    _token: '{{ csrf_token() }}'
-                },
-                success: function(response) {
-                    if (response.success) {
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Success!',
-                            text: response.message,
-                            timer: 2000,
-                            showConfirmButton: false
-                        }).then(() => {
-                            location.reload();
-                        });
-                    } else {
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Error!',
-                            text: response.message
-                        });
-                    }
-                },
-                error: function(xhr) {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Error!',
-                        text: xhr.responseJSON?.message || 'Something went wrong!'
-                    });
-                }
-            });
-        }
-    });
-}
-
-// Edit Work
-function editWork(workId) {
-    $.ajax({
-        url: `/daily-work/${workId}/show`,
-        method: 'GET',
-        success: function(work) {
-            $('#edit_work_id').val(work.id);
-            $('#edit_order_id').val(work.order_id).trigger('change');
-            $('#edit_work_date').val(work.work_date);
-            $('#edit_description').val(work.description);
-            
-            $('#editWorkModal').modal('show');
-        },
-        error: function(xhr) {
-            Swal.fire({
-                icon: 'error',
-                title: 'Error!',
-                text: 'Failed to load work details!'
-            });
-        }
-    });
-}
-
-// Delete Work
-function deleteWork(workId) {
-    Swal.fire({
-        title: 'Delete Work?',
-        text: 'This action cannot be undone!',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#dc3545',
-        cancelButtonColor: '#6c757d',
-        confirmButtonText: 'Yes, delete it!'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            $.ajax({
-                url: `/daily-work/${workId}`,
-                method: 'DELETE',
-                data: {
-                    _token: '{{ csrf_token() }}'
-                },
-                success: function(response) {
-                    if (response.success) {
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Deleted!',
-                            text: response.message,
-                            timer: 2000,
-                            showConfirmButton: false
-                        }).then(() => {
-                            $(`#work-row-${workId}`).fadeOut(() => {
-                                $(`#work-row-${workId}`).remove();
+    function finishWork(workId) {
+        Swal.fire({
+            title: 'Finish Work?',
+            text: 'This will mark the work as completed and submit for approval.',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#198754',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Yes, finish it!'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: `/daily-work/${workId}/finish`,
+                    method: 'POST',
+                    data: {
+                        _token: '{{ csrf_token() }}'
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Success!',
+                                text: response.message,
+                                timer: 2000,
+                                showConfirmButton: false
+                            }).then(() => {
+                                location.reload();
                             });
-                        });
-                    } else {
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error!',
+                                text: response.message
+                            });
+                        }
+                    },
+                    error: function(xhr) {
                         Swal.fire({
                             icon: 'error',
                             title: 'Error!',
-                            text: response.message
+                            text: xhr.responseJSON?.message || 'Something went wrong!'
                         });
                     }
-                },
-                error: function(xhr) {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Error!',
-                        text: xhr.responseJSON?.message || 'Something went wrong!'
-                    });
-                }
-            });
+                });
+            }
+        });
+    }
+
+    // Edit Work
+    function editWork(workId) {
+        $.ajax({
+            url: `/daily-work/${workId}/show`,
+            method: 'GET',
+            success: function(work) {
+                $('#edit_work_id').val(work.id);
+                $('#edit_order_id').val(work.order_id).trigger('change');
+                $('#edit_work_date').val(work.work_date);
+                $('#edit_description').val(work.description);
+
+                $('#editWorkModal').modal('show');
+            },
+            error: function(xhr) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error!',
+                    text: 'Failed to load work details!'
+                });
+            }
+        });
+    }
+
+    // Delete Work
+    function deleteWork(workId) {
+        Swal.fire({
+            title: 'Delete Work?',
+            text: 'This action cannot be undone!',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Yes, delete it!'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: `/daily-work/${workId}`,
+                    method: 'DELETE',
+                    data: {
+                        _token: '{{ csrf_token() }}'
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Deleted!',
+                                text: response.message,
+                                timer: 2000,
+                                showConfirmButton: false
+                            }).then(() => {
+                                $(`#work-row-${workId}`).fadeOut(() => {
+                                    $(`#work-row-${workId}`).remove();
+                                });
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error!',
+                                text: response.message
+                            });
+                        }
+                    },
+                    error: function(xhr) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error!',
+                            text: xhr.responseJSON?.message || 'Something went wrong!'
+                        });
+                    }
+                });
+            }
+        });
+    }
+
+    // Show Full Description
+    function showFullDescription(description) {
+        $('#fullDescription').text(description);
+        $('#descriptionModal').modal('show');
+    }
+
+    // Apply Filters
+    function applyFilters() {
+        const params = new URLSearchParams();
+
+        const orderId = $('#filterOrder').val();
+        const status = $('#filterStatus').val();
+        // const dateFrom = $('#filterDateFrom').val();
+        // const dateTo = $('#filterDateTo').val();
+        const dateRange = $('#dateRange').val();
+
+        if (orderId) params.append('order_id', orderId);
+        if (status) params.append('status', status);
+        // if (dateFrom) params.append('date_from', dateFrom);
+        // if (dateTo) params.append('date_to', dateTo);
+
+        if (dateRange) {
+            const dates = dateRange.split(' to ');
+            if (dates.length === 2) {
+                // Convert DD-MM-YYYY to YYYY-MM-DD
+                const fromDate = moment(dates[0], 'DD-MM-YYYY').format('YYYY-MM-DD');
+                const toDate = moment(dates[1], 'DD-MM-YYYY').format('YYYY-MM-DD');
+                params.append('date_from', fromDate);
+                params.append('date_to', toDate);
+            }
         }
-    });
-}
 
-// Show Full Description
-function showFullDescription(description) {
-    $('#fullDescription').text(description);
-    $('#descriptionModal').modal('show');
-}
+        window.location.href = '{{ route("daily-work.index") }}?' + params.toString();
+    }
 
-// Apply Filters
-function applyFilters() {
-    const params = new URLSearchParams();
-    
-    const orderId = $('#filterOrder').val();
-    const status = $('#filterStatus').val();
-    const dateFrom = $('#filterDateFrom').val();
-    const dateTo = $('#filterDateTo').val();
-    
-    if (orderId) params.append('order_id', orderId);
-    if (status) params.append('status', status);
-    if (dateFrom) params.append('date_from', dateFrom);
-    if (dateTo) params.append('date_to', dateTo);
-    
-    window.location.href = '{{ route("daily-work.index") }}?' + params.toString();
-}
-
-// Clear Filters
-function clearFilters() {
-    window.location.href = '{{ route("daily-work.index") }}';
-}
+    // Clear Filters
+    function clearFilters() {
+        window.location.href = '{{ route("daily-work.index") }}';
+    }
 </script>
 @endsection

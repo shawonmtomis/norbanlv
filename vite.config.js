@@ -6,8 +6,8 @@ export default defineConfig({
         laravel({
             input: [
                 //js
-                'resources/js/config.js',
                 'resources/js/app.js',
+                'resources/js/config.js',
                 'resources/js/pages/dashboard.js',
                 'resources/js/pages/apps-calendar.js',
                 'resources/js/pages/apps-chat.js',
@@ -103,6 +103,7 @@ export default defineConfig({
                 'resources/js/pages/auth-password.js',
                 'resources/js/pages/auth-two-factor.js',
                 'resources/js/pages/landing.js',
+                'plugins/datatables/datatables.js',
                 'resources/js/pages/basic-datatable.js',
                 'resources/js/pages/datatables-add-rows.js',
                 'resources/js/pages/datatables-ajax.js',
@@ -157,6 +158,7 @@ export default defineConfig({
                 'node_modules/datatables.net-fixedheader-bs5/css/fixedHeader.bootstrap5.min.css',
                 'node_modules/spinkit/spinkit.min.css',
                 'node_modules/ladda/dist/ladda-themeless.min.css',
+                'plugins/datatables/datatables.css',
                 'public/plugins/select2/select2.min.css',
                 'public/plugins/select2/select2-bootstrap-5-theme.min.css',
                 'public/plugins/summernote/summernote-lite.css',

@@ -14,9 +14,9 @@ window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 
 import './echo';
 
-import $ from 'jquery'
+import $ from 'jquery';
 
-window.jQuery = window.$ = $
+window.$ = window.jQuery = $;
 
 import bootstrap from 'bootstrap/dist/js/bootstrap.min.js';
 window.bootstrap = bootstrap;
