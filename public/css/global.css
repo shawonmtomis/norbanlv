@@ -224,3 +224,7 @@ cropper-canvas {
 table.dataTable.nowrap td {
     white-space: initial;
 }
+
+.select2-results__option {
+    font-size: 14px !important;
+}
