@@ -221,3 +221,6 @@ cropper-canvas {
 }
 
 
+table.dataTable.nowrap td {
+    white-space: initial;
+}

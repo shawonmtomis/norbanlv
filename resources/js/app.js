@@ -8,15 +8,44 @@
 //
 // ------------------------------ Required main scripts ------------------------------
 //
+import axios from 'axios';
+window.axios = axios;
+window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
+
+import './echo';
+
 import $ from 'jquery'
 
 window.jQuery = window.$ = $
 
-import bootstrap from 'bootstrap/dist/js/bootstrap.min.js'
-
-import './bootstrap';
-
+import bootstrap from 'bootstrap/dist/js/bootstrap.min.js';
 window.bootstrap = bootstrap;
+
+// ========== Modal Configure For Jquery Enable ===============
+// ----- Modal -----
+$.fn.modal = function (action, options = {}) {
+    const instance = bootstrap.Modal.getOrCreateInstance(this[0], options);
+    if (action === 'show') instance.show();
+    if (action === 'hide') instance.hide();
+    if (action === 'toggle') instance.toggle();
+    return this;
+};
+// ----- Tooltip -----
+$.fn.tooltip = function (options = {}) {
+    this.each(function () {
+        bootstrap.Tooltip.getOrCreateInstance(this, options);
+    });
+    return this;
+};
+// ----- Popover -----
+$.fn.popover = function (options = {}) {
+    this.each(function () {
+        bootstrap.Popover.getOrCreateInstance(this, options);
+    });
+    return this;
+};
+// ============= End =================
+
 
 import moment from "moment"
 
@@ -35,7 +64,7 @@ import 'simplebar'
 import 'iconify-icon'
 // import 'select2/dist/js/select2.full.min.js'
 
-import Swal from 'sweetalert2'
+// import Swal from 'sweetalert2'
 
 import {createIcons, icons} from "lucide";
 // Common

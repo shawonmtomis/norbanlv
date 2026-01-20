@@ -19,7 +19,7 @@
                 <div class="row mb-3">
                     <div class="col-md-2">
                         <label class="form-label">User</label>
-                        <select class="form-select" id="filterUser">
+                        <select class="form-select form-select-sm select2-single" id="filterUser">
                             <option value="">All Users</option>
                             @foreach($users as $user)
                                 <option value="{{ $user->id }}">{{ $user->name }} @if($user->emp_id)({{ $user->emp_id }})@endif</option>
@@ -28,7 +28,7 @@
                     </div>
                     <div class="col-md-1">
                         <label class="form-label">Department</label>
-                        <select class="form-select" id="filterDepartment">
+                        <select class="form-select form-select-sm select2-single" id="filterDepartment">
                             <option value="">All</option>
                             @foreach(\App\Models\System\Department::where('is_active', true)->orderBy('name')->get() as $department)
                                 <option value="{{ $department->id }}">{{ $department->name }}</option>
@@ -37,7 +37,7 @@
                     </div>
                     <div class="col-md-1">
                         <label class="form-label">Designation</label>
-                        <select class="form-select" id="filterDesignation">
+                        <select class="form-select form-select-sm select2-single" id="filterDesignation">
                             <option value="">All</option>
                             @foreach(\App\Models\System\Designation::where('is_active', true)->orderBy('name')->get() as $designation)
                                 <option value="{{ $designation->id }}">{{ $designation->name }}</option>
@@ -46,7 +46,7 @@
                     </div>
                     <div class="col-md-2">
                         <label class="form-label">Order</label>
-                        <select class="form-select" id="filterOrder">
+                        <select class="form-select form-select-sm select2-single" id="filterOrder">
                             <option value="">All Orders</option>
                             @foreach(\App\Models\OrderMaster::whereNotNull('style_number_name')->orderBy('style_number_name')->get() as $order)
                                 <option value="{{ $order->id }}">{{ $order->style_number_name }}</option>
@@ -55,7 +55,7 @@
                     </div>
                     <div class="col-md-1">
                         <label class="form-label">Status</label>
-                        <select class="form-select" id="filterStatus">
+                        <select class="form-select form-select-sm select2-single" id="filterStatus">
                             <option value="">All</option>
                             <option value="working">Working</option>
                             <option value="completed">Pending</option>
@@ -65,7 +65,7 @@
                     </div>
                     <div class="col-md-2">
                         <label class="form-label">Date Range</label>
-                        <input type="text" class="form-control" id="dateRange" placeholder="Select date range" readonly>
+                        <input type="text" class="form-control form-control-sm" id="dateRange" placeholder="Select date range" readonly>
                     </div>
                     <div class="col-md-3 d-flex align-items-end">
                         <button type="button" class="btn btn-sm btn-outline-primary" onclick="applyFilters()">
@@ -193,6 +193,7 @@
 
 @push('css')
     <link rel="stylesheet" type="text/css" href="{{asset('plugins/datatables/datatables.css')}}">
+    @vite(['public/plugins/select2/select2.min.css', 'public/plugins/select2/select2-bootstrap-5-theme.min.css', 'node_modules/daterangepicker/daterangepicker.css'])
     <style>
         /* Custom styling for date range picker */
         #dateRange {
@@ -212,6 +213,9 @@
 
 @section('script')
 <script type="text/javascript" src="{{asset('plugins/datatables/datatables.js')}}"></script>
+@vite(['public/plugins/select2/select2.min.js'])
+@vite(['public/js/select2-config.js'])
+@vite(['resources/js/pages/form-date-range-picker.js'])
 <script>
 $(document).ready(function() {
     // Initialize DataTables
@@ -236,11 +240,11 @@ $(document).ready(function() {
 
 
     // Initialize Select2
-    $('#filterUser, #filterDepartment, #filterDesignation, #filterOrder, #filterStatus').select2({
-        theme: 'bootstrap-5',
-        allowClear: true,
-        width: '100%'
-    });
+    // $('#filterUser, #filterDepartment, #filterDesignation, #filterOrder, #filterStatus').select2({
+    //     theme: 'bootstrap-5',
+    //     allowClear: true,
+    //     width: '100%'
+    // });
 
     // Initialize Date Range Picker
     $('#dateRange').daterangepicker({
