@@ -1,4 +1,3 @@
-import Swal from 'sweetalert2';
 import 'https://unpkg.com/cropperjs@next';
 
 let selectedChatUserIds = [];

@@ -66,6 +66,10 @@ import 'iconify-icon'
 
 // import Swal from 'sweetalert2'
 
+import Swal from 'sweetalert2';
+
+window.Swal = Swal;
+
 import {createIcons, icons} from "lucide";
 // Common
 class App {
