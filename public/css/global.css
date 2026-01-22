@@ -226,5 +226,36 @@ table.dataTable.nowrap td {
 }
 
 .select2-results__option {
-    font-size: 14px !important;
+    font-size: 11px !important;
+}
+
+.select2-selection__choice {
+    font-size: 11px !important;
+    padding: 2px 3px !important;
+    margin-bottom: 1px !important;
+    margin-right: 2px !important;
+}
+
+.select2-selection--multiple {
+    min-height: calc(1.25em + .5rem + 2px);
+    padding: .125rem .35rem !important;
+    font-size: .75rem;
+    line-height: 1;
+    color: #212529;
+}
+
+
+.select2-container--bootstrap-5 .select2-selection--multiple .select2-selection__rendered .select2-selection__choice .select2-selection__choice__remove {
+    width: .5rem;
+    height: .6rem;
+    padding: .1rem;
+}
+.select2-selection--multiple .select2-search--inline {
+    width: auto !important;
+    display: inline-block !important;
+}
+
+.select2-selection--multiple .select2-selection__rendered {
+    display: inline-flex !important;
+    width: auto;
 }
