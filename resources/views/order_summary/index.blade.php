@@ -138,7 +138,7 @@
         </div>
     </div>
 
-    <div class="collapse show" id="summaryCardsCollapse">
+    <div class="collapse" id="summaryCardsCollapse">
         <div class="card-body py-2 px-2">
             <div class="row g-1 mx-0" id="orderSummaryKpi">
                 {{-- JS will render KPI cards here --}}
@@ -169,7 +169,7 @@
             </div>
         </div>
 
-        <div class="collapse show" id="filterPanelCollapse">
+        <div class="collapse" id="filterPanelCollapse">
             <div class="card-body">
             <form id="orderSummaryFilterForm" class="row g-2 align-items-end">
                 <div class="col-md-2">
