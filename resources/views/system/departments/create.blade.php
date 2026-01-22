@@ -1,3 +1,7 @@
+@extends('layouts.vertical', ['title' => 'Department Details'])
+
+@section('content')
+
 @include('system.departments.form')
 
 
@@ -83,7 +87,7 @@ $(document).ready(function() {
     console.log('Department create form initialized');
     console.log('jQuery version:', $.fn.jquery);
     console.log('Select2 available:', typeof $.fn.select2 !== 'undefined');
-    
+
     // Initialize Select2 if available; otherwise, use native selects
     var hasSelect2 = (typeof $.fn.select2 !== 'undefined');
     console.log('Select2 available:', hasSelect2);
@@ -97,7 +101,7 @@ $(document).ready(function() {
     // Load locations if factory is already selected (on validation error)
     var oldFactoryId = '{{ old("factory_id") }}';
     var oldLocationId = '{{ old("location_id") }}';
-    
+
     if(oldFactoryId) {
         console.log('Loading locations for factory:', oldFactoryId);
         loadLocations(oldFactoryId, oldLocationId);
@@ -107,7 +111,7 @@ $(document).ready(function() {
     $('#factory-select').on('change', function() {
         var factoryId = $(this).val();
         console.log('Factory selected:', factoryId);
-        
+
         if(factoryId) {
             loadLocations(factoryId);
         } else {
@@ -121,11 +125,11 @@ $(document).ready(function() {
     // Load locations function
     function loadLocations(factoryId, selectedLocationId = null) {
         console.log('loadLocations called with factoryId:', factoryId, 'selectedLocationId:', selectedLocationId);
-        
+
     $('#location-select').prop('disabled', true);
         $('#location-select').empty();
         $('#location-select').append('<option value="">Loading...</option>');
-        
+
         $.ajax({
             url: "{{ url('apps/system/api/locations') }}/" + factoryId,
             type: 'GET',
@@ -134,7 +138,7 @@ $(document).ready(function() {
                 console.log('Locations loaded:', data);
                 $('#location-select').empty();
                 $('#location-select').append('<option value="">Select Location</option>');
-                
+
                 if(data && data.length > 0) {
                     $.each(data, function(key, value) {
                         var selected = (selectedLocationId && selectedLocationId == value.id) ? 'selected' : '';

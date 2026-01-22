@@ -1,3 +1,7 @@
+@extends('layouts.vertical', ['title' => 'Department Details'])
+
+@section('content')
+
 @include('system.departments.form')
 
 
