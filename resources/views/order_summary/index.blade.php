@@ -22,7 +22,7 @@
             font-size: 12px;
             font-weight: 600;
         }
-        
+
         #orderSummaryGrid .datatable {
             height: 100%;
             overflow: hidden !important;
@@ -112,7 +112,7 @@
         #orderSummaryGrid .dt-body {
             min-width: max-content !important;
         }
-        
+
     </style>
 
     @include('layouts.partials.page-title', [
@@ -123,17 +123,17 @@
     {{-- Summary Cards (Top KPI) with Collapse --}}
     <div class="card mb-2">
     <div class="card-header py-2 px-3 bg-light border-bottom">
-        <div class="d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center justify-content-between gap-3">
             <h6 class="card-title mb-0 fw-semibold text-dark">
                 <i class="mdi mdi-chart-box text-primary"></i> Summary Cards (KPI)
             </h6>
 
-            <button class="btn btn-sm btn-outline-primary" type="button"
+            <button class="btn btn-sm btn-thin btn-primary" type="button"
                 data-bs-toggle="collapse"
                 data-bs-target="#summaryCardsCollapse"
                 aria-expanded="true"
                 aria-controls="summaryCardsCollapse">
-                <i class="mdi mdi-chevron-up" id="summaryCardsIcon"></i>
+                <i class="bi bi-chevron-down" id="summaryCardsIcon"></i>
             </button>
         </div>
     </div>
@@ -150,20 +150,20 @@
     {{-- Filter Panel with Collapse --}}
     <div class="card mb-3">
         <div class="card-header py-2 px-3 bg-light border-bottom">
-            <div class="d-flex align-items-center justify-content-between">
-                
+            <div class="d-flex align-items-center justify-content-between gap-3">
+
                 <h6 class="card-title mb-0 d-flex align-items-center gap-2 text-dark fw-semibold">
                     <i class="mdi mdi-filter-variant text-secondary"></i>
                     <span>Filter Panel</span>
                 </h6>
 
-                <button class="btn btn-sm btn-outline-secondary px-2 py-1"
+                <button class="btn btn-sm btn-thin btn-secondary"
                         type="button"
                         data-bs-toggle="collapse"
                         data-bs-target="#filterPanelCollapse"
                         aria-expanded="true"
                         aria-controls="filterPanelCollapse">
-                    <i class="mdi mdi-chevron-up" id="filterPanelIcon"></i>
+                    <i class="bi bi-chevron-down" id="filterPanelIcon"></i>
                 </button>
 
             </div>
@@ -410,7 +410,7 @@
             $('#summaryCardsCollapse').on('show.bs.collapse', function() {
                 $('#summaryCardsIcon').removeClass('mdi-chevron-down').addClass('mdi-chevron-up');
             });
-            
+
             $('#summaryCardsCollapse').on('hide.bs.collapse', function() {
                 $('#summaryCardsIcon').removeClass('mdi-chevron-up').addClass('mdi-chevron-down');
             });
@@ -419,7 +419,7 @@
             $('#filterPanelCollapse').on('show.bs.collapse', function() {
                 $('#filterPanelIcon').removeClass('mdi-chevron-down').addClass('mdi-chevron-up');
             });
-            
+
             $('#filterPanelCollapse').on('hide.bs.collapse', function() {
                 $('#filterPanelIcon').removeClass('mdi-chevron-up').addClass('mdi-chevron-down');
             });

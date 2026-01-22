@@ -259,3 +259,9 @@ table.dataTable.nowrap td {
     display: inline-flex !important;
     width: auto;
 }
+
+
+.btn-thin.btn-sm {
+    padding-top: 2px;
+    padding-bottom: 2px;
+}
