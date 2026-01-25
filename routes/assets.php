@@ -30,11 +30,15 @@ Route::middleware(['web','auth'])->group(function () {
     // Vendors
     Route::resource('vendors', VendorController::class);
     // Assignments: index/create/store and return
-    Route::resource('assignments', AssignmentController::class)->only(['index','create','store']);
+
+    Route::prefix('assign-assets')->name('assets.')->group(function () {
+        Route::resource('/assign', AssignmentController::class)->only(['index','create','store']);
+    });
+
     Route::post('assignments/{assignment}/return', [AssignmentController::class, 'returnAsset'])->name('assignments.return');
     // Maintenance tickets
     Route::resource('maintenance', MaintenanceController::class);
-    
+
     // Maintenance status actions
     Route::patch('maintenance/{maintenance}/mark-in-progress', [MaintenanceController::class, 'markInProgress'])
          ->name('maintenance.mark-in-progress');
@@ -47,7 +51,7 @@ Route::middleware(['web','auth'])->group(function () {
     Route::post('audits/{audit}/start', [AuditController::class, 'start'])->name('audits.start');
     Route::post('audits/{audit}/complete', [AuditController::class, 'complete'])->name('audits.complete');
     Route::get('audits/{audit}/report', [AuditController::class, 'report'])->name('audits.report');
-    
+
     // Audit items
     Route::put('audit-items/{auditItem}', [\App\Http\Controllers\AuditItemController::class, 'update'])->name('audit-items.update');
     // Asset requests

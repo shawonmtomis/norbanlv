@@ -15,7 +15,7 @@
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center w-100">
                 <h4 class="card-title mb-0">Asset Assignments</h4>
-                <a href="{{ route('assignments.create') }}" class="btn btn-primary btn-sm">
+                <a href="{{ route('assets.assign.create') }}" class="btn btn-primary btn-sm">
                     <i class="ti ti-plus me-1"></i> New Assignment
                 </a>
             </div>

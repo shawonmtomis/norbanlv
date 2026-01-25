@@ -220,33 +220,21 @@
                             </a>
                         </li>
                         <li class="side-nav-item">
+                            <a href="{{ route('requests.index') }}" class="side-nav-link">
+                                <span class="menu-icon"><i class="ti ti-file-plus"></i></span>
+                                <span class="menu-text">Requests Asset</span>
+                            </a>
+                        </li>
+                        <li class="side-nav-item">
+                            <a href="{{ route('assets.assign.index') }}" class="side-nav-link">
+                                <span class="menu-icon"><i class="ti ti-user-check"></i></span>
+                                <span class="menu-text">Asset Assigned</span>
+                            </a>
+                        </li>
+                        <li class="side-nav-item">
                             <a href="{{ route('asset-types.index') }}" class="side-nav-link">
                                 <span class="menu-icon"><i class="ti ti-category"></i></span>
                                 <span class="menu-text">Asset Types</span>
-                            </a>
-                        </li>
-                        <li class="side-nav-item">
-                            <a href="{{ route('assignments.index') }}" class="side-nav-link">
-                                <span class="menu-icon"><i class="ti ti-user-check"></i></span>
-                                <span class="menu-text">Assignments</span>
-                            </a>
-                        </li>
-                        <li class="side-nav-item">
-                            <a href="{{ route('maintenance.index') }}" class="side-nav-link">
-                                <span class="menu-icon"><i class="ti ti-tools"></i></span>
-                                <span class="menu-text">Maintenance</span>
-                            </a>
-                        </li>
-                        <li class="side-nav-item">
-                            <a href="{{ route('audits.index') }}" class="side-nav-link">
-                                <span class="menu-icon"><i class="ti ti-clipboard-check"></i></span>
-                                <span class="menu-text">Audits</span>
-                            </a>
-                        </li>
-                        <li class="side-nav-item">
-                            <a href="{{ route('requests.index') }}" class="side-nav-link">
-                                <span class="menu-icon"><i class="ti ti-file-plus"></i></span>
-                                <span class="menu-text">Requests</span>
                             </a>
                         </li>
                         <li class="side-nav-item">
@@ -255,6 +243,20 @@
                                 <span class="menu-text">Vendors</span>
                             </a>
                         </li>
+
+                        <li class="side-nav-item">
+                            <a href="{{ route('audits.index') }}" class="side-nav-link">
+                                <span class="menu-icon"><i class="ti ti-clipboard-check"></i></span>
+                                <span class="menu-text">Audits</span>
+                            </a>
+                        </li>
+                        <li class="side-nav-item">
+                            <a href="{{ route('maintenance.index') }}" class="side-nav-link">
+                                <span class="menu-icon"><i class="ti ti-tools"></i></span>
+                                <span class="menu-text">Maintenance</span>
+                            </a>
+                        </li>
+
                         <li class="side-nav-item">
                             <a href="{{ route('depreciation.index') }}" class="side-nav-link">
                                 <span class="menu-icon"><i class="ti ti-chart-line"></i></span>

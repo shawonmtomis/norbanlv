@@ -83,7 +83,7 @@ class AssetController extends Controller
     public function show(Asset $asset)
     {
         $asset->load(['status', 'type', 'vendor', 'department', 'factory', 'location', 'assignments', 'maintenanceTickets', 'auditItems']);
-        
+
         return view('assets.show', compact('asset'));
     }
 
@@ -94,7 +94,7 @@ class AssetController extends Controller
     {
         $data = $request->validated();
         $asset = Asset::create($data);
-        
+
         // Handle file uploads to dedicated columns
         if ($request->hasFile('invoice')) {
             $invoiceFile = $request->file('invoice');
@@ -109,20 +109,20 @@ class AssetController extends Controller
                 \Log::error('Invoice upload failed', ['error' => $e->getMessage()]);
             }
         }
-        
+
         if ($request->hasFile('photo')) {
             $photoFile = $request->file('photo');
             try {
                 $extension = $photoFile->getClientOriginalExtension();
                 $filename = 'photo.' . $extension;
-                
+
                 $path = $photoFile->storeAs(
                     "assets/{$asset->id}",
                     $filename,
                     'public'
                 );
                 $asset->update(['photo_path' => $path]);
-                
+
                 \Log::info('Photo uploaded successfully', [
                     'asset_id' => $asset->id,
                     'original_name' => $photoFile->getClientOriginalName(),
@@ -160,10 +160,10 @@ class AssetController extends Controller
             'photo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'invoice' => 'nullable|file|mimes:pdf|max:5120',
         ]);
-        
+
         $data = $request->validated();
         $asset->update($data);
-        
+
         // Handle file uploads to dedicated columns
         if ($request->hasFile('invoice')) {
             $invoiceFile = $request->file('invoice');
@@ -178,20 +178,20 @@ class AssetController extends Controller
                 \Log::error('Invoice upload failed', ['error' => $e->getMessage()]);
             }
         }
-        
+
         if ($request->hasFile('photo')) {
             $photoFile = $request->file('photo');
             try {
                 $extension = $photoFile->getClientOriginalExtension();
                 $filename = 'photo.' . $extension;
-                
+
                 $path = $photoFile->storeAs(
                     "assets/{$asset->id}",
                     $filename,
                     'public'
                 );
                 $asset->update(['photo_path' => $path]);
-                
+
                 \Log::info('Photo updated successfully', [
                     'asset_id' => $asset->id,
                     'original_name' => $photoFile->getClientOriginalName(),

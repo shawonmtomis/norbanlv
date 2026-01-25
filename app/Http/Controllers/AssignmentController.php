@@ -68,7 +68,7 @@ class AssignmentController extends Controller
                 'current_holder_id'   => $validated['assignee_id'],
             ]);
         });
-        return redirect()->route('assignments.index')->with('ok', 'Asset assigned successfully');
+        return redirect()->route('assets.assign.index')->with('ok', 'Asset assigned successfully');
     }
     public function returnAsset(Request $request, AssetAssignment $assignment)
     {
@@ -93,6 +93,6 @@ class AssignmentController extends Controller
                 'current_holder_id'    => null,
             ]);
         });
-        return redirect()->route('assignments.index')->with('ok', 'Asset returned successfully');
+        return redirect()->route('assets.assign.index')->with('ok', 'Asset returned successfully');
     }
 }

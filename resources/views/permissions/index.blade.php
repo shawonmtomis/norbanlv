@@ -12,14 +12,19 @@
     <div class="col-12">
         <div class="card">
             <div class="card-header">
-                <div class="row">
-                    <div class="col">
-                        <h4 class="card-title">Permission List</h4>
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <div class="d-flex align-items-center gap-3">
+                            <h4 class="card-title">Permission List</h4>
+                            <div>
+                                <a href="{{ route('permissions.create') }}" class="btn btn-sm btn-primary">
+                                    <i class="ti ti-plus me-1"></i>Add New Permission
+                                </a>
+                            </div>
+                        </div>
                     </div>
-                    <div class="col-auto">
-                        <a href="{{ route('permissions.create') }}" class="btn btn-primary">
-                            <i class="ti ti-plus me-1"></i>Add New Permission
-                        </a>
+                    <div>
+                        <input type="search" data-input="filter" data-target=".permission-item" placeholder="Search permission ..." class="form-control form-control-sm">
                     </div>
                 </div>
             </div>
@@ -44,7 +49,7 @@
                     </thead>
                     <tbody>
                         @foreach($permissions as $permission)
-                        <tr>
+                        <tr class="permission-item">
                             <td>{{ $permission->id }}</td>
                             <td><strong>{{ $permission->name }}</strong></td>
                             <td>{{ $permission->description ?? '-' }}</td>
@@ -53,14 +58,14 @@
                             </td>
                             <td>{{ $permission->created_at->format('d M Y') }}</td>
                             <td>
-                                <div class="btn-group" role="group">
+                                <div>
                                     <a href="{{ route('permissions.show', $permission) }}" class="btn btn-sm btn-info" title="View">
                                         <i class="ti ti-eye"></i>
                                     </a>
                                     <a href="{{ route('permissions.edit', $permission) }}" class="btn btn-sm btn-primary" title="Edit">
                                         <i class="ti ti-edit"></i>
                                     </a>
-                                    <form action="{{ route('permissions.destroy', $permission) }}" method="POST" class="d-inline" 
+                                    <form action="{{ route('permissions.destroy', $permission) }}" method="POST" class="d-inline"
                                           onsubmit="return confirm('Are you sure you want to delete this permission?');">
                                         @csrf
                                         @method('DELETE')
