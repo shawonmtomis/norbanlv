@@ -76,38 +76,123 @@ Asset Management System (AMS) ব্যবহৃত হয়:
 
 ---
 
-## 4. 📦 Assets Module (বিস্তারিত)
+## 4. Detailed User Workflow – কে কোন দায়িত্ব পালন করবে
 
-### Index (টেবিল কলাম)
-- Asset Tag / Barcode
-- Name (Model)
-- Type
-- Serial No.
-- Dept / Location
-- Status (In Stock / Assigned / In Maintenance / Retired / Lost / Disposed)
-- Current Holder
-- Purchase Date / Cost
-- Warranty End (≤90 days badge)
-- NBV (if enabled)
-- Actions (View/Edit/Assign/Files/History)
+এই অংশে **প্রতিটি Role কোন কোন মডিউল ব্যবহার করবে এবং কী দায়িত্ব পালন করবে** তা পরিষ্কারভাবে দেখানো হলো।
 
-**Filters**: Type, Status, Dept, Location, Vendor, Holder, Warranty (30/60/90), Cost range, Purchase date range
+---
 
-**Bulk Actions**: Export CSV, Change Status (Retire/Dispose), Move Dept/Location, Print Barcodes/QR
+### 👤 Employee (সাধারণ ব্যবহারকারী)
 
-### Create/Edit (ফিল্ড)
-- Identity: asset_tag (auto/scan), barcode (QR optional), Name, Model, Serial No.
-- Classification: type_id, status_id
-- Ownership/Placement: department_id, location_id, vendor_id
-- Finance: purchase_date, purchase_cost, warranty_months
-- Depreciation: method (straight_line/declining), useful_life_months, residual_value
-- Holder (optional/read-only if assigned via Assignment)
-- Files: Invoice PDF, Photos
-- Notes
+**ব্যবহৃত মডিউল**
+- Dashboard (My Assets, My Requests)
+- Requests (User Asset Request)
+- Assignments (Read-only: Own Assets)
+- Notifications
 
-**Validation**: asset_tag unique; purchase_cost ≥ 0; useful_life_months ≥ 0
+**দায়িত্ব / কাজ**
+- নিজের বা অন্যের জন্য Asset Request তৈরি করা
+- Request Submit, Withdraw করা
+- Request Status ও Timeline দেখা
+- নিজের কাছে Assign করা Asset দেখা
+- Asset Return এর জন্য Asset Manager কে জানানো
 
-**Auto**: warranty_end = purchase_date + warranty_months
+**Employee Workflow**
+```
+Dashboard → New Request → Submit
+→ Track Status → Receive Asset → Use Asset
+```
+
+---
+
+### 👔 Manager (Department Head)
+
+**ব্যবহৃত মডিউল**
+- Dashboard (Dept Pending Requests)
+- Requests → Approvals
+- Notifications
+
+**দায়িত্ব / কাজ**
+- নিজের Department-এর Asset Request রিভিউ করা
+- Business justification যাচাই করা
+- Approve / Reject করা (Comment সহ)
+- SLA অনুযায়ী সিদ্ধান্ত দেওয়া
+
+**Manager Workflow**
+```
+Notification → Approvals → Review → Approve / Reject
+```
+
+---
+
+### 🧑‍🔧 Asset Manager (System Operator)
+
+**ব্যবহৃত মডিউল**
+- Dashboard (All KPIs)
+- Assets (Create/Edit/Bulk/History)
+- Assignments (Assign/Return/Overdue)
+- Maintenance (Tickets & Cost)
+- Requests (Fulfillment)
+- Audits
+- Depreciation & Warranty
+- Reports
+- Notifications
+
+**দায়িত্ব / কাজ**
+- Asset Register ও Lifecycle Maintain করা
+- Approved Request Fulfill করা
+- Asset Assign ও Return Process করা
+- Maintenance Ticket Manage করা
+- Warranty ও Depreciation মনিটর করা
+- Audit Session পরিচালনা করা
+- Management Reports প্রস্তুত করা
+
+**Asset Manager Workflow**
+```
+Assets → Requests Fulfillment → Assignment
+→ Maintenance → Audit → Reports
+```
+
+---
+
+### 🧑‍💼 Auditor
+
+**ব্যবহৃত মডিউল**
+- Audits (Scan/Check)
+- Assets (Read-only)
+- Reports (Audit Results)
+
+**দায়িত্ব / কাজ**
+- নির্ধারিত Audit Session এ অংশগ্রহণ
+- Physical Asset Verification করা
+- Missing / Damaged Asset রিপোর্ট করা
+- Audit Result Submit করা
+
+**Auditor Workflow**
+```
+Audit Session → Scan Assets → Submit Result
+```
+
+---
+
+### 👨‍💻 Admin
+
+**ব্যবহৃত মডিউল**
+- Catalog & Masters
+- Users & Roles
+- Settings
+- Reports
+
+**দায়িত্ব / কাজ**
+- Master Data Setup (Asset Type, Location, Dept)
+- User & Role Management
+- Depreciation Policy, Workflow, SLA সেট করা
+- System Configuration ও Governance
+
+**Admin Workflow**
+```
+Setup Masters → Configure Policies → Monitor System
+```
 
 ---
 
@@ -334,3 +419,4 @@ Draft
 ---
 
 **End of AMS – Complete Development & User Workflow Document**
+
